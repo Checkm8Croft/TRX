@@ -25,10 +25,10 @@
 // How many runs of draws a batch holds. The opaque pass draws the faces that
 // need no alpha test as run 0 and the others as run 1.
 #define M_RUN_COUNT 2
-// The vertex that the startup check draws, and the base vertex it draws it
-// with.
+// The vertex that the startup check draws, and the slot of the first of its
+// two draws; the second draw uses the slot after it.
 #define M_VERTEX_ID_TEST_INDEX 5
-#define M_VERTEX_ID_TEST_BASE (3 << M_BATCH_VERTEX_BITS)
+#define M_VERTEX_ID_TEST_SLOT 3
 
 typedef float M_MESH_SHADE;
 
@@ -136,6 +136,9 @@ typedef struct {
     int32_t light_offset;
     int32_t light_count;
     float depth_adjust;
+    // Whether the instances of the batch are reflected, which reverses the
+    // winding of their faces.
+    bool reflected;
     // The faded group whose solid faces the batch draws, or -1.
     int32_t faded_group;
 } M_BATCH_STEP;
@@ -220,6 +223,8 @@ typedef struct MESH_BATCHER {
     OUTPUT_MESH_LIGHT *single_lights;
 } MESH_BATCHER;
 
+static bool m_IsWindingReversed = false;
+
 static M_MESH_BUF_BINDING *M_GetBinding(
     const MESH_BATCHER *const batcher, const OUTPUT_MESH *const mesh)
 {
@@ -303,6 +308,27 @@ static void M_FillSlot(
     }
 }
 
+// Returns whether the instance is drawn reflected, as a mirror shows it.
+static bool M_IsReflected(const MESH_INSTANCE *const inst)
+{
+    const MATRIX *const m = &inst->wmatrix;
+    const int64_t det = m->_00 * (m->_11 * m->_22 - m->_12 * m->_21)
+        - m->_01 * (m->_10 * m->_22 - m->_12 * m->_20)
+        + m->_02 * (m->_10 * m->_21 - m->_11 * m->_20);
+    return det < 0;
+}
+
+// Sets which winding faces the camera. A reflection reverses the winding of
+// every face it draws, so its faces would otherwise be culled.
+static void M_SetWindingReversed(const bool reversed)
+{
+    if (reversed == m_IsWindingReversed) {
+        return;
+    }
+    glFrontFace(reversed ? GL_CW : GL_CCW);
+    m_IsWindingReversed = reversed;
+}
+
 // Puts the instance up in slot 0 for the draws that follow, placed by the
 // matrix given.
 static void M_UploadInstance(
@@ -320,6 +346,7 @@ static void M_UploadInstance(
     slot.water[3] = wibble ? 1.0f : 0.0f;
     Output_MeshShader_UploadSlot(
         batcher->shader, &slot, lights.data, lights.count);
+    M_SetWindingReversed(M_IsReflected(inst));
 }
 
 static void M_AnimateBinding(
@@ -635,7 +662,7 @@ static size_t M_ReserveBlock(
 // start.
 static void M_OpenBatch(
     MESH_BATCHER *const batcher, M_BATCH_STEP *const open,
-    const float depth_adjust, const int32_t vertex_base)
+    const float depth_adjust, const bool reflected, const int32_t vertex_base)
 {
     const size_t align = (size_t)batcher->batch.slot_align;
     const size_t slot_offset = M_ReserveBlock(
@@ -655,6 +682,7 @@ static void M_OpenBatch(
         .slot_offset = (int32_t)slot_offset,
         .light_offset = (int32_t)light_offset,
         .depth_adjust = depth_adjust,
+        .reflected = reflected,
         .faded_group = -1,
     };
     for (int32_t run = 0; run < M_RUN_COUNT; run++) {
@@ -755,18 +783,20 @@ static int32_t M_PlaceInBatch(
     ASSERT(
         bind->vertex_start - vertex_base + bind->vertex_count
         <= (int32_t)M_BATCH_VERTEX_MASK + 1);
+    const bool reflected = M_IsReflected(inst);
     if (open->slot_count > 0
         && (open->depth_adjust != inst->depth_adjust
+            || open->reflected != reflected
             || open->vertex_base != vertex_base)) {
         M_CloseBatch(batcher, open);
     }
     if (open->slot_count == 0) {
-        M_OpenBatch(batcher, open, inst->depth_adjust, vertex_base);
+        M_OpenBatch(batcher, open, inst->depth_adjust, reflected, vertex_base);
     }
     int32_t slot_idx = M_GetBatchSlot(batcher, open, inst, bind);
     if (slot_idx < 0) {
         M_CloseBatch(batcher, open);
-        M_OpenBatch(batcher, open, inst->depth_adjust, vertex_base);
+        M_OpenBatch(batcher, open, inst->depth_adjust, reflected, vertex_base);
         slot_idx = M_GetBatchSlot(batcher, open, inst, bind);
     }
     return slot_idx;
@@ -956,6 +986,7 @@ static void M_DrawBatch(
         });
     glBindVertexArray(batcher->batch.vao);
     Output_AdjustDepth(0.0f, step->depth_adjust * 2.0f / 0.005f);
+    M_SetWindingReversed(step->reflected);
     const M_DRAW_LIST *const list = &batcher->batch_draws[run];
 #if defined(TRX_TARGET_IOS)
     // Never reached on iOS: M_CanBatch() is always false there, as GLES 3.0
@@ -1298,6 +1329,7 @@ static void M_RenderPass(
     } else if (pass == SCENE_PASS_BLEND_ADD) {
         M_BlendPass(batcher, pass);
     }
+    M_SetWindingReversed(false);
 }
 
 static bool M_IsDirty(const SCENE_SOURCE *const source, const SCENE_PASS pass)
@@ -1404,10 +1436,12 @@ static void M_SetupVertexArray(
         OUTPUT_MESH_ATTR_SHADE, 1, GL_FLOAT, GL_FALSE, sizeof(M_MESH_SHADE), 0);
 }
 
-// Reports whether gl_VertexID includes the base vertex of an indexed draw, as
-// the batches need. The specification says that it does, but some drivers
-// have left it out. The check draws one point into a framebuffer of one
-// pixel and reads back whether the vertex shader saw the expected value.
+// Reports whether gl_VertexID includes the base vertex of each draw of an
+// indexed multi-draw, as the batches need. The specification says that it
+// does, but some drivers leave it out, or apply the first draw's base vertex
+// to every draw. The check makes the same call as the batches, with two draws
+// of one point each into a framebuffer of two pixels, and reads back whether
+// the vertex shader saw the expected value in both.
 static bool M_IsBaseVertexInVertexID(void)
 {
 #if defined(TRX_TARGET_IOS)
@@ -1442,14 +1476,14 @@ static bool M_IsBaseVertexInVertexID(void)
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
     glTexImage2D(
-        GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+        GL_TEXTURE_2D, 0, GL_RGBA8, 2, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE,
         nullptr);
     GLuint fbo = 0;
     glGenFramebuffers(1, &fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
     glFramebufferTexture2D(
         GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
-    glViewport(0, 0, 1, 1);
+    glViewport(0, 0, 2, 1);
     const GLfloat clear[4] = {};
     glClearBufferfv(GL_COLOR, 0, clear);
 
@@ -1466,11 +1500,20 @@ static bool M_IsBaseVertexInVertexID(void)
     Output_Shader_Bind(shader);
     glUniform1i(
         Output_Shader_LookupUniform(shader, "uExpected"),
-        M_VERTEX_ID_TEST_INDEX + M_VERTEX_ID_TEST_BASE);
-    glDrawElementsBaseVertex(
-        GL_POINTS, 1, GL_UNSIGNED_INT, nullptr, M_VERTEX_ID_TEST_BASE);
-    uint8_t pixel[4] = {};
-    glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
+        M_VERTEX_ID_TEST_INDEX);
+    glUniform1i(
+        Output_Shader_LookupUniform(shader, "uFirstSlot"),
+        M_VERTEX_ID_TEST_SLOT);
+    const GLsizei counts[2] = { 1, 1 };
+    const void *const offsets[2] = { nullptr, nullptr };
+    const GLint bases[2] = {
+        M_VERTEX_ID_TEST_SLOT << M_BATCH_VERTEX_BITS,
+        (M_VERTEX_ID_TEST_SLOT + 1) << M_BATCH_VERTEX_BITS,
+    };
+    glMultiDrawElementsBaseVertex(
+        GL_POINTS, counts, GL_UNSIGNED_INT, offsets, 2, bases);
+    uint8_t pixels[2][4] = {};
+    glReadPixels(0, 0, 2, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
     TRX_GL_CheckError();
 
     glBindVertexArray(prev_vao);
@@ -1490,7 +1533,7 @@ static bool M_IsBaseVertexInVertexID(void)
     glUseProgram(prev_program);
     Output_Shader_Free(shader);
 
-    const bool result = pixel[0] == 255;
+    const bool result = pixels[0][0] == 255 && pixels[1][0] == 255;
     if (!result) {
         LOG_WARNING(
             "gl_VertexID leaves out the base vertex; meshes draw unbatched");

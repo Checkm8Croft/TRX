@@ -32,6 +32,11 @@ RESULT Sparks_Load(JSON_READ_IO *io);
 void Sparks_DetachEffect(int16_t effect_num);
 void Sparks_DetachItem(int16_t item_num);
 
+// Returns the position of the node that an attached spark follows, where that
+// node moves with Lara's drawn meshes. Such a position follows her arm's own
+// animation and is interpolated for the frame last drawn. Returns false for
+// any other spark, or while Lara has no drawn meshes.
+bool Sparks_GetDrawnNodePos(const SPARK *spark, XYZ_32 *out_pos);
 XYZ_32 Sparks_GetWorldPos(const SPARK *spark);
 
 SPARK *Sparks_GetSpark(int32_t idx);
@@ -43,9 +48,15 @@ TRX_HANDLE Sparks_GetHandle(const SPARK *spark);
 // Resolves a handle to a live spark, or nullptr where the slot has been taken
 // for another spark, or holds one whose life has run out.
 SPARK *Sparks_FromHandle(TRX_HANDLE handle);
+// Takes a free slot for a new spark. When the pool is full, a rain spark
+// replaces the oldest rain spark, and any other spark replaces the oldest rain
+// spark first. Returns nullptr where a rain spark finds the pool full of other
+// sparks.
 SPARK *Sparks_InitialiseSpark(SPARK_CONTEXT context);
 SPARK *Sparks_InitialiseSpriteSpark(
     SPARK_SPRITE_TYPE type, SPARK_CONTEXT context);
+// Frees the spark's slot and its dynamic light.
+void Sparks_Kill(SPARK *spark);
 int32_t Sparks_GetSpriteIndex(SPARK_SPRITE_TYPE offset);
 void Sparks_Sync(SPARK *spark);
 void Sparks_FinishSetup(SPARK *spark);
@@ -56,3 +67,5 @@ void Sparks_FreeDynamic(int8_t idx);
 XZ_32 Sparks_GetSmokeWind(void);
 void Sparks_SetSmokeWind(XZ_32 wind);
 int32_t Sparks_GetHairWindZ(void);
+
+bool Sparks_IsPosInRange(XYZ_32 pos, int32_t num_sectors);

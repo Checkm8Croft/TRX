@@ -3,6 +3,7 @@
 #include <trx/core/json/util/read_io.h>
 #include <trx/core/json/util/write_io.h>
 #include <trx/core/utils.h>
+#include <trx/game/fx/water.h>
 #include <trx/game/gun.h>
 #include <trx/game/items/anim.h>
 #include <trx/game/matrix.h>
@@ -10,6 +11,7 @@
 #include <trx/game/objects/general/pickup.h>
 #include <trx/game/output.h>
 #include <trx/game/random.h>
+#include <trx/game/rooms.h>
 #include <trx/game/sound.h>
 #include <trx/game/sparks.h>
 #include <trx/game/spawn.h>
@@ -79,6 +81,7 @@ static void M_Control(const int16_t item_num)
 {
     ITEM *const item = Item_Get(item_num);
     const ROOM *const room = Room_Get(item->room_num);
+    const bool was_underwater = room->flags.underwater;
     if (room->flags.swamp) {
         Item_Destroy(item_num);
         return;
@@ -105,6 +108,13 @@ static void M_Control(const int16_t item_num)
 
     Collide_DoProperDetection(item, old_pos);
 
+    const ROOM *const new_room = Room_Get(item->room_num);
+    const bool is_underwater = new_room->flags.underwater;
+    if (is_underwater && !was_underwater) {
+        FX_Water_SmallSplash(
+            (XYZ_32) { item->pos.x, new_room->max_ceiling, item->pos.z });
+    }
+
     int32_t flare_age = FlareItem_GetAge(item);
     bool is_active = FlareItem_IsActive(item);
     if (flare_age < Flare_GetMaxAge()) {
@@ -115,6 +125,9 @@ static void M_Control(const int16_t item_num)
     }
 
     if (Flare_GenerateLight(item->pos, flare_age)) {
+        if (Room_IsMirror(item->room_num)) {
+            Flare_GenerateLight(Room_ReflectInMirror(item->pos), flare_age);
+        }
         is_active = true;
         Flare_GenerateEffects(&item->pos, item->pos, item->room_num);
     }
@@ -165,9 +178,27 @@ static void M_Control(const int16_t item_num)
     FlareItem_SetAge(item, flare_age, is_active);
 }
 
-static void M_DrawFlash(const CLIP clip)
+static void M_DrawFlash(void)
 {
-    Gun_DrawFlashMirrored(Gun_GetFlareType(), clip);
+    Gun_DrawFlashMirrored(Gun_GetFlareType(), CLIP_PARTIALLY_VISIBLE);
+}
+
+static BOUNDS_16 M_GetMeshBounds(const OBJECT_MESH *const mesh)
+{
+    BOUNDS_16 bounds = {
+        .min = { INT16_MAX, INT16_MAX, INT16_MAX },
+        .max = { INT16_MIN, INT16_MIN, INT16_MIN },
+    };
+    for (int32_t i = 0; i < mesh->num_vertices; i++) {
+        const XYZ_16 *const vertex = &mesh->vertices[i];
+        bounds.min.x = MIN(bounds.min.x, vertex->x);
+        bounds.min.y = MIN(bounds.min.y, vertex->y);
+        bounds.min.z = MIN(bounds.min.z, vertex->z);
+        bounds.max.x = MAX(bounds.max.x, vertex->x);
+        bounds.max.y = MAX(bounds.max.y, vertex->y);
+        bounds.max.z = MAX(bounds.max.z, vertex->z);
+    }
+    return bounds;
 }
 
 static bool M_Draw(const ITEM *const item)
@@ -178,8 +209,6 @@ static bool M_Draw(const ITEM *const item)
     Matrix_Push();
     Matrix_TranslateAbs32(item->interp.result.pos);
     Matrix_Rot16(item->interp.result.rot);
-    const CLIP clip = Output_CheckBoundsClip(&frames[0]->bounds);
-
     const XYZ_32 flare_size = {
         .x = frames[0]->bounds.max.x - frames[0]->bounds.min.x,
         .y = frames[0]->bounds.max.y - frames[0]->bounds.min.y,
@@ -192,23 +221,19 @@ static bool M_Draw(const ITEM *const item)
     };
     Matrix_TranslateRel32(flare_offset);
 
-    if (clip == CLIP_NOT_VISIBLE) {
-        goto end;
+    const OBJECT_MESH *const mesh =
+        Object_GetMesh(Object_Get(O_FLARE_ITEM)->mesh_idx);
+    const BOUNDS_16 mesh_bounds = M_GetMeshBounds(mesh);
+    const CLIP clip = Output_CheckBoundsClip(&mesh_bounds);
+    if (clip != CLIP_NOT_VISIBLE) {
+        Output_CalculateObjectLighting(item, &frames[0]->bounds);
+        Object_DrawMesh(Object_Get(O_FLARE_ITEM)->mesh_idx, clip, false);
     }
 
-    Output_CalculateObjectLighting(item, &frames[0]->bounds);
-    Object_DrawMesh(Object_Get(O_FLARE_ITEM)->mesh_idx, clip, false);
-    if (!FlareItem_IsActive(item)) {
-        goto end;
+    if (FlareItem_IsActive(item) && g_TRVersion < 3) {
+        M_DrawFlash();
     }
 
-    if (g_TRVersion >= 3) {
-        goto end;
-    }
-
-    M_DrawFlash(clip);
-
-end:
     Matrix_Pop();
     return true;
 }
@@ -414,6 +439,7 @@ static void M_Setup(OBJECT *const obj)
     obj->priv_save_func = M_SavePriv;
     obj->save_position = true;
     obj->save_flags = true;
+    obj->shows_in_mirror = true;
     OBJECT_PROPERTIES(
         obj,
         OBJECT_PROPERTY_STORED(

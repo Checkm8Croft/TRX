@@ -4,6 +4,7 @@
 #include <trx/core/utils.h>
 #include <trx/debug.h>
 #include <trx/game/camera.h>
+#include <trx/game/camera/flyby_mode.h>
 #include <trx/game/effects.h>
 #include <trx/game/game/state.h>
 #include <trx/game/lara.h>
@@ -65,11 +66,6 @@ static XYZ_32 M_GetItemMaxDelta(const ITEM *const item)
     int32_t max_xz = 128;
     int32_t max_y = MAX(128, ABS(item->fall_speed) * 2);
     switch (item->object_id) {
-    case O_BAT:
-        max_xz = 0;
-        max_y = 0;
-        break;
-
     case O_DART:
     case O_DISC:
     case O_BOAT:
@@ -79,6 +75,10 @@ static XYZ_32 M_GetItemMaxDelta(const ITEM *const item)
     case O_SKIDOO_FAST:
     case O_SKIDOO_DRIVER:
     case O_GRENADE:
+    case O_SENET_PIECE_1:
+    case O_SENET_PIECE_2:
+    case O_SENET_PIECE_3:
+    case O_SENET_ENEMY_PIECE:
         max_xz = 200;
         break;
 
@@ -536,10 +536,16 @@ void Interpolation_Interpolate(void)
         // though the motion is a smooth rotation — keep interpolating.
         const bool sustained_binoculars = g_Camera.type == CAM_BINOCULARS
             && m_PrevCameraType == CAM_BINOCULARS;
+        // A flyby spline routinely moves the camera more than CAM_MAX_DELTA
+        // in one tick even while running smoothly, so only an actual cut
+        // within the sequence, signalled by Camera_FlybyMode_IsCut(), should
+        // snap instead of interpolate.
+        const bool sustained_flyby = g_Camera.type == CAM_FLYBY_MODE
+            && m_PrevCameraType == CAM_FLYBY_MODE && !Camera_FlybyMode_IsCut();
         g_Camera.fov = Viewport_GetEffectiveFOV();
         INTERPOLATE(&g_Camera, fov, m_CameraRate, FOV_MAX_DELTA);
 
-        const bool snap = !sustained_binoculars
+        const bool snap = !sustained_binoculars && !sustained_flyby
             && (DIFF(&g_Camera, shift) >= 128
                 || DIFF(&g_Camera, pos.x) >= CAM_MAX_DELTA
                 || DIFF(&g_Camera, pos.y) >= CAM_MAX_DELTA

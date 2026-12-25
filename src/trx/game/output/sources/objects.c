@@ -168,6 +168,17 @@ static bool M_MeshReflects(const OBJECT_MESH *const obj_mesh)
     }
     return false;
 }
+
+// See Output_Textures_UpdateEnvironmentMap(): on iOS the environment map is
+// only updated after a frame that drew a mesh that reflects.
+static void M_NoteReflections(const OBJECT_MESH *const obj_mesh)
+{
+    if (g_Config.visuals.enable_reflections
+        && !Output_Textures_IsReflectiveDrawNoted()
+        && M_MeshReflects(obj_mesh)) {
+        Output_Textures_NoteReflectiveDraw();
+    }
+}
 #endif
 
 static void M_AddObjectFace(
@@ -454,7 +465,9 @@ static void M_ResyncGeometry(
     M_ForEachFaceVertex(mesh, batch, M_ResyncVertexGeometry, &update);
 }
 
-static void M_Stage(const OBJECT_MESH *const mesh)
+static void M_Stage(
+    const OBJECT_MESH *const mesh, const XYZ_F *const joint_shift,
+    const XYZ_F item_shift)
 {
     M_PRIV *const p = &m_Priv;
     M_MESH *const batch = &p->meshes[Object_GetMeshIndex(mesh)];
@@ -472,6 +485,11 @@ static void M_Stage(const OBJECT_MESH *const mesh)
         }
     }
     Output_Lights_FillInstanceLight(&light_info);
+    if (joint_shift != nullptr) {
+        light_info.tr4.has_joint_shift = true;
+        light_info.tr4.joint_shift = *joint_shift;
+    }
+    light_info.tr4.item_shift = item_shift;
 
     const VIEWPORT_RECT *const scissor = Output_GetObjectScissor();
     OUTPUT_WATER_LINE water_line = {};
@@ -483,10 +501,13 @@ static void M_Stage(const OBJECT_MESH *const mesh)
         span_from.g / 255.0f,
         span_from.b / 255.0f,
     };
+    MATRIX cwmatrix = *g_MatrixPtr;
+    MATRIX wmatrix = *g_WMatrixPtr;
+    Output_ApplyMirror(&cwmatrix, &wmatrix);
     const MESH_INSTANCE inst = {
         .mesh = batch->mesh_batch,
-        .cwmatrix = *g_MatrixPtr,
-        .wmatrix = *g_WMatrixPtr,
+        .cwmatrix = cwmatrix,
+        .wmatrix = wmatrix,
         .tint = Output_GetTint(),
         .has_water_line = has_water_line,
         .water_line = water_line.world_y,
@@ -626,14 +647,19 @@ void OutputSource_Objects_ObserveObjectMeshGeometry(
 void OutputSource_Objects_StageObjectMesh(const OBJECT_MESH *const mesh)
 {
 #if defined(TRX_TARGET_IOS)
-    // See Output_Textures_UpdateEnvironmentMap(): on iOS the environment map
-    // is only updated after a frame that drew a mesh that reflects.
-    if (g_Config.visuals.enable_reflections
-        && !Output_Textures_IsReflectiveDrawNoted() && M_MeshReflects(mesh)) {
-        Output_Textures_NoteReflectiveDraw();
-    }
+    M_NoteReflections(mesh);
 #endif
-    M_Stage(mesh);
+    M_Stage(mesh, nullptr, (XYZ_F) {});
+}
+
+void OutputSource_Objects_StageJointMesh(
+    const OBJECT_MESH *const mesh, const XYZ_F parent_shift,
+    const XYZ_F child_shift)
+{
+#if defined(TRX_TARGET_IOS)
+    M_NoteReflections(mesh);
+#endif
+    M_Stage(mesh, &parent_shift, child_shift);
 }
 
 const SCENE_SOURCE *OutputSource_Objects_GetSource(void)

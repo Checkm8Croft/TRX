@@ -6,7 +6,7 @@
         },
         "ammo": {
             "initial_shots": 6,
-            "box_shots": 6,
+            "box_shots": 12,
         },
         "flash": {
             "shade": 2048,
@@ -25,6 +25,13 @@
         },
         "glow": {
             "color": [1, 0.75, 0.125],
+        },
+    },
+
+    "torch": {
+        "kind": "torch",
+        "objects": {
+            "anim": "torch_anim",
         },
     },
 

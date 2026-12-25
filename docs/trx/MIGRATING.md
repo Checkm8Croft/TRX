@@ -7,6 +7,52 @@ order: 3
 
 ## TRX
 
+### Version 1.12 to 1.13
+
+1. **`trx.weapons.all` lists the TR4 torch**
+   The torch Lara carries in TR4 is a weapon of the kind
+   `trx.weapons.Kind.TORCH`. It has no pickup object, no ammunition and no
+   draw key, and it never enters the inventory. A script that goes through
+   `trx.weapons.all` to hand out or show weapons should leave it out.
+
+2. **TR4 cutscenes leave Lara at the scene's origin**
+   When a cutscene ends, Lara now stays at the scene's origin, facing angle
+   0, as in the original game. Before this, she went back to the place where
+   she stood when the scene started. A script that needs her somewhere else
+   must name the place with `trx.cutscenes.set_lara_return`.
+
+3. **End-level triggers count every AI object in TR4**
+   The timer of an end-level trigger names the point where Lara starts the
+   next level. In TR4, it now counts all of that level's AI objects, in the
+   order the level file lists them, as the original game does. Before this,
+   it counted only Lara's start positions. A TR4 level that lists other AI
+   objects before its start positions needs its timers checked. TR1, TR2 and
+   TR3 levels have no AI object list, so their timers still count only the
+   `lara_start_pos` items. These games have no slot for `lara_start_pos`, so
+   a level must add one to its `cfg/catalog_objects.csv`.
+
+4. **A level keeps its state for Lara's return**
+   A level that Lara leaves keeps its items, rooms and `trx.store.level` until
+   a `reset_hub` event or a new game. When she comes back, the level is as she
+   left it. A script that sets up a starting state in
+   `trx.events.on_game_start` should check
+   `trx.game.current_level.is_remembered` first, so it does not overwrite the
+   kept state.
+
+5. **TR4 has no boat sample names**
+   TR4 has no boat, so the TR4 sample catalog no longer names samples 195 and
+   197 after it. Sample 197 now has the name the original game gives it, and
+   sample 195 has no name:
+   - `trx.catalog.samples.rib_moving` → `trx.catalog.samples.electric_arcing_loop`
+   - `trx.catalog.samples.rib_idle` → nothing
+
+6. **Allies are registered outside `on_game_start`**
+   The kill count in the statistics now leaves allies out only if the level
+   script registers them at its top level. A script that calls
+   `trx.creatures.add_ally` or `trx.creatures.add_ally_target` inside
+   `trx.events.on_game_start` still works in game, but the statistics count
+   those allies as enemies. Move the calls out of the handler.
+
 ### Version 1.11 to 1.12
 
 1. **`display_time` no longer counts the fades**

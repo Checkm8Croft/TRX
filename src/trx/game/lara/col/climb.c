@@ -37,22 +37,29 @@ typedef enum {
     // clang-format on
 } M_CLIMB_RESULT;
 
-static int32_t M_GetDestinationClearance(const ITEM *const item)
+// Measures the head room above the ledge floor at floor_y. The room lookup
+// starts just above that floor, so that a hand below the ledge does not
+// select the room under it.
+static int32_t M_GetDestinationClearance(
+    const ITEM *const item, const int32_t floor_y)
 {
     XYZ_32 pos = {
         .x = 0,
-        .y = -STEP_L / 2,
+        .y = 0,
         .z = 0,
     };
     Collide_GetJointAbsPosition(item, &pos, LM_HAND_R);
+
     int16_t room_num = item->room_num;
-    Room_GetSector(pos, &room_num);
+    Room_GetSector(
+        (XYZ_32) { .x = item->pos.x, .y = floor_y - 1, .z = item->pos.z },
+        &room_num);
 
     pos = XYZ_32_OffsetYaw(pos, item->rot.y, LARA_RADIUS * 2);
+    pos.y = floor_y - 1;
     const SECTOR *const sector = Room_GetSector(pos, &room_num);
     const int32_t height = Room_GetHeight(sector, pos);
     const int32_t ceiling = Room_GetCeiling(sector, pos);
-
     if (height == NO_HEIGHT || ceiling == NO_HEIGHT) {
         return NO_HEIGHT;
     }
@@ -739,6 +746,7 @@ static M_CLIMB_RESULT M_TestClimbUpPos(
         return CLIMB_RESULT_POS;
     }
 
+    const int32_t floor_y = height;
     height -= y;
     *ledge = height;
     if (height > STEP_L / 2) {
@@ -747,7 +755,7 @@ static M_CLIMB_RESULT M_TestClimbUpPos(
             return CLIMB_RESULT_POS;
         }
 
-        if (M_GetDestinationClearance(item) > LARA_HEIGHT) {
+        if (M_GetDestinationClearance(item, floor_y) > LARA_HEIGHT) {
             *shift = height;
             return CLIMB_RESULT_NEG;
         }
@@ -818,7 +826,7 @@ static bool M_IsDestinationBlocked(
         item->pos, Lara_GetLaraInfo()->move_angle, coll->radius);
     pos.y += coll->side_front.floor;
     return Room_IsPathBlocked(
-        item->pos, pos, item->room_num, LARA_HEIGHT, LARA_RADIUS);
+        item->pos, pos, item->room_num, MOVER_LARA, LARA_HEIGHT, LARA_RADIUS);
 }
 
 static bool M_CanHangDownLadder(ITEM *const item, const COLL_INFO *const coll)
@@ -845,7 +853,9 @@ static void M_Hang(ITEM *const item, COLL_INFO *const coll)
     }
 
     Lara_Col_HangTest(item, coll);
-    if (item->goal_anim_state != LS(LS_HANG)) {
+    const bool on_ladder_grab =
+        g_TRVersion >= 4 && item->goal_anim_state == LS(LS_CLIMB_STANCE);
+    if (item->goal_anim_state != LS(LS_HANG) && !on_ladder_grab) {
         return;
     }
 
@@ -855,9 +865,17 @@ static void M_Hang(ITEM *const item, COLL_INFO *const coll)
         return;
     }
 
+    if (g_TRVersion >= 4
+        && (!Item_TestAnimEqual(item, LA(LA_REACH_TO_HANG))
+            || !Item_TestFrameEqual(item, M_LF_HANG))) {
+        return;
+    }
+
     if (g_Input.forward) {
         if (coll->side_front.floor > -850 && coll->side_front.floor < -650
-            && M_GetDestinationClearance(item) > LARA_HEIGHT
+            && M_GetDestinationClearance(
+                   item, item->pos.y + coll->side_front.floor)
+                > LARA_HEIGHT
             && !M_IsDestinationBlocked(item, coll)
             && coll->side_front.floor - coll->side_front.ceiling >= 0
             && coll->side_left2.floor - coll->side_left2.ceiling >= 0
@@ -871,6 +889,8 @@ static void M_Hang(ITEM *const item, COLL_INFO *const coll)
                                                              : LS_PULL_UP);
             }
             return;
+        } else if (on_ladder_grab) {
+            return;
         } else if (
             lara->climb_status && Item_TestAnimEqual(item, LA(LA_REACH_TO_HANG))
             && Item_TestFrameEqual(item, M_LF_HANG)
@@ -880,6 +900,10 @@ static void M_Hang(ITEM *const item, COLL_INFO *const coll)
             Item_SwitchToAnim(item, LA(LA_LADDER_UP_HANGING), 0);
             return;
         }
+    }
+
+    if (on_ladder_grab) {
+        return;
     }
 
     if (g_Config.gameplay.enable_crawling && (g_Input.forward || g_Input.crouch)
@@ -950,7 +974,7 @@ static void M_StanceLadder(ITEM *const item, COLL_INFO *const coll)
             if (ABS(ledge_l - ledge_r) > 120) {
                 return;
             }
-            if (result_r == CLIMB_RESULT_NEG && result_l == CLIMB_RESULT_NEG) {
+            if (result_r == CLIMB_RESULT_NEG || result_l == CLIMB_RESULT_NEG) {
                 item->goal_anim_state = LS(LS_PULL_UP);
                 item->pos.y += (ledge_l + ledge_r) / 2 - STEP_L;
             } else {

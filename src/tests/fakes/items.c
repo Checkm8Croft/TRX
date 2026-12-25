@@ -16,6 +16,7 @@
 #include <trx/debug.h>
 #include <trx/game/catalog/manager.h>
 #include <trx/game/const.h>
+#include <trx/game/items/actions.h>
 #include <trx/core/handle.h>
 #include <trx/core/strings.h>
 #include <trx/game/anims.h>
@@ -965,6 +966,11 @@ void Creature_Die(const int16_t item_num, const CREATURE_DIE_ARGS args)
     m_Items[item_num].hit_points = 0;
 }
 
+void ItemAction_Run(const ITEM_ACTION_ID action_id, ITEM *const item)
+{
+    FAKE_RECORD("run_action", FV(action_id));
+}
+
 // Records the blow and takes the hit points; the events the real function
 // fires are driven directly in the item tests.
 void Item_TakeDamage(
@@ -1004,4 +1010,10 @@ void LOT_DisableBaddieAI(const int16_t item_num)
 int16_t Room_GetIndexFromPos(const XYZ_32 pos)
 {
     return pos.x < 0 ? NO_ROOM : 0;
+}
+
+int16_t Room_FindByTraversal(
+    const XYZ_32 old_pos, const XYZ_32 new_pos, const int16_t start_room)
+{
+    return new_pos.x < 0 ? NO_ROOM : start_room;
 }

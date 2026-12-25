@@ -7,6 +7,9 @@
 --   local cutscenes = require("tr4.cutscenes")
 --
 --   cutscenes.register(7, {
+--     hide = { trx.catalog.objects.door_5 },
+--     hidden_actors = { 3, 4 },
+--     actor_cues = { [906] = { show = { 3, 4 }, hide = { 1 } } },
 --     on_start = function() end,
 --     frames = { [675] = function() end },
 --     on_frame = function(frame) end,
@@ -54,6 +57,40 @@ end
 function M.set_items_visible(object, visible)
   for _, item in ipairs(trx.items.query:of_object(object):matches()) do
     item.is_visible = visible
+  end
+end
+
+-- Hides the items of the objects a scene names in its `hide` entry while it
+-- plays, and shows each one again when it ends. A scene draws its own copy of
+-- some level items, and the original engine hides the level's copy for the
+-- length of the scene. An item that is hidden already stays hidden.
+local function hide_for_scene(objects)
+  local hidden = {}
+  for _, object in ipairs(objects) do
+    for _, item in
+      ipairs(trx.items.query:of_object(object):visible():matches())
+    do
+      item.is_visible = false
+      hidden[#hidden + 1] = item
+    end
+  end
+  return hidden
+end
+
+-- Sets which actors are drawn. A scene brings its whole cast on from its first
+-- frame, so the actors a scene names in `hidden_actors` start hidden, and its
+-- `actor_cues` show and hide actors on the frames the original game does.
+local function set_actors_visible(actors, visible)
+  for _, actor in ipairs(actors or {}) do
+    trx.cutscenes.set_actor_visible(actor, visible)
+  end
+end
+
+local function show_after_scene(hidden)
+  for _, item in ipairs(hidden) do
+    if item:is_valid() then
+      item.is_visible = true
+    end
   end
 end
 
@@ -167,13 +204,22 @@ function M.register(num, def)
   local state = {}
 
   trx.cutscenes[num]:on_start(function()
-    state = { speakers = def.chat and prepare_chat(def.chat) or {} }
+    state = {
+      speakers = def.chat and prepare_chat(def.chat) or {},
+      hidden = def.hide and hide_for_scene(def.hide) or {},
+    }
+    set_actors_visible(def.hidden_actors, false)
     if def.on_start then
       def.on_start()
     end
   end)
 
   trx.cutscenes[num]:on_frame(function(_, frame)
+    local cue = def.actor_cues and def.actor_cues[frame]
+    if cue then
+      set_actors_visible(cue.show, true)
+      set_actors_visible(cue.hide, false)
+    end
     local handler = def.frames and def.frames[frame]
     if handler then
       handler(frame)
@@ -187,6 +233,8 @@ function M.register(num, def)
   end)
 
   trx.cutscenes[num]:on_end(function()
+    show_after_scene(state.hidden or {})
+    state.hidden = nil
     for _, speaker in ipairs(state.speakers or {}) do
       if speaker.lara then
         clear_head(speaker)

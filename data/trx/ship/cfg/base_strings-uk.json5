@@ -68,6 +68,10 @@
             "heading_items": "РЕЧІ",
             "heading_option": "НАЛАШТУВАННЯ",
         },
+        "legal": {
+            "tr4_core": "\\{review}(C) & TM Core Design Limited 1999.",
+            "tr4_eidos": "\\{review}(C) & видано Eidos Interactive Limited 1999. Усі права захищено.",
+        },
         "misc": {
             "demo_mode": "Демо режим",
             "empty_slot_fmt": "- ПУСТИЙ СЛОТ -",
@@ -333,6 +337,13 @@
                 "help": "Сушить Лару, припиняючи капання після плавання.",
                 "success": "Лара витерта насухо – більше не крапає",
                 "underwater": "Лара трохи зайнята – вона під водою",
+            },
+            "electric": {
+                "already_off": "\\{review}Лара наразі не електрифікована",
+                "already_on": "\\{review}Лара вже електрифікована",
+                "help": "\\{review}Перемикає ефекти електрики на Ларі",
+                "off": "\\{review}Лара більше не відчуває електрики",
+                "on": "\\{review}Лара відчуває електрику",
             },
             "end_level": {
                 "help": "Закінчує поточний рівень.",
@@ -919,6 +930,11 @@
         "stats_style": {
             "bare": "Простий",
             "bordered": "З рамкою",
+        },
+        "stats_transition_style": {
+            "immediate": "\\{review}Негайний",
+            "tr2": "\\{review}TR2",
+            "tr3": "\\{review}TR3",
         },
         "sunglasses_mode": {
             "off": "Вимкнено",
@@ -1963,6 +1979,10 @@
             "title": "Ефекти згасання статистики",
             "description": "Дозволяє тонко налаштувати ефекти згасання (появи) на екрані статистики наприкінці рівня. Для роботи вимагає, щоб загальна опція «Ефекти згасання» була увімкнена.",
         },
+        "ui.stats_transition_style": {
+            "title": "\\{review}Стиль статистики",
+            "description": "\\{review}Визначає, коли та як відображатиметься статистика наприкінці рівня. Варіант «Негайний» відображатиме її до завершення ефекту згасання. Два інші варіанти відображатимуть її лише після завершення ефекту згасання. У TR2 при цьому також затримуватиметься відтворення музики, тоді як у TR3 музика відтворюватиметься негайно. Для роботи цієї функції потрібно ввімкнути параметр «Ефекти згасання статистики».",
+        },
         "ui.text_scale": {
             "title": "Масштаб тексту",
             "description": "Змінює розмір тексту інтерфейсу користувача.",
@@ -2391,6 +2411,9 @@
         "big_pod": {
             "name": "\\{review}Великий кокон",
         },
+        "big_scorpion": {
+            "name": "\\{review}Великий скорпіон",
+        },
         "big_spider": {
             "name": "\\{review}Гігантський павук",
         },
@@ -2408,6 +2431,9 @@
         },
         "blade": {
             "name": "\\{review}Настінне лезо",
+        },
+        "blade_ring": {
+            "name": "\\{review}Кільце лез",
         },
         "blood": {
             "name": "\\{review}Кров",
@@ -2451,11 +2477,23 @@
         "bubble_emitter": {
             "name": "\\{review}Джерело бульбашок",
         },
+        "bull_guardian": {
+            "name": "\\{review}Вартовий-бик",
+        },
+        "burning_floor": {
+            "name": "\\{review}Палаюча підлога",
+        },
+        "burning_torch_item": {
+            "name": "\\{review}Палаючий смолоскип",
+        },
         "camera_target": {
             "name": "\\{review}Ціль камери",
         },
         "carcass": {
             "name": "\\{review}Туша",
+        },
+        "catwalk_blade": {
+            "name": "\\{review}Лезо переходу",
         },
         "ceiling_spikes": {
             "name": "\\{review}Стеля з шипами",
@@ -2523,6 +2561,9 @@
         "crocodile": {
             "name": "\\{review}Крокодил",
         },
+        "crocodile_tr4": {
+            "name": "\\{review}Крокодил (TR4)",
+        },
         "crossbow_ammo_1_item": {
             "name": "Болти для арбалета",
         },
@@ -2570,6 +2611,9 @@
         },
         "dart_emitter": {
             "name": "\\{review}Дротикомет",
+        },
+        "demigod_3": {
+            "name": "\\{review}Напівбог 3",
         },
         "desert_eagle_ammo_item": {
             "name": "Магазини на Дезерт Ігл",
@@ -2624,6 +2668,18 @@
         },
         "door_8": {
             "name": "\\{review}Двері 8",
+        },
+        "door_9": {
+            "name": "\\{review}Двері 9",
+        },
+        "door_10": {
+            "name": "\\{review}Двері 10",
+        },
+        "door_11": {
+            "name": "\\{review}Двері 11",
+        },
+        "door_12": {
+            "name": "\\{review}Двері 12",
         },
         "double_doors": {
             "name": "\\{review}Подвійні двері",
@@ -2721,6 +2777,9 @@
         "fire_head": {
             "name": "\\{review}Вогняна голова",
         },
+        "fire_rope": {
+            "name": "\\{review}Палаюча мотузка",
+        },
         "fish_mutant": {
             "name": "\\{review}Риба-мутант",
         },
@@ -2745,6 +2804,9 @@
         "flame_emitter_tr4_ground": {
             "name": "\\{review}Джерело полум'я (TR4, на підлозі)",
         },
+        "flame_emitter_tr4_spread": {
+            "name": "\\{review}Джерело полум'я (TR4, розсіяне)",
+        },
         "flame_emitter_tr4_wall": {
             "name": "\\{review}Джерело полум'я (TR4, на стіні)",
         },
@@ -2759,6 +2821,9 @@
         },
         "flickering_light": {
             "name": "\\{review}Мерехтливе світло",
+        },
+        "floor_blade": {
+            "name": "\\{review}Підлогове лезо",
         },
         "floor_trapdoor_1": {
             "name": "\\{review}Люк у підлозі 1",
@@ -2789,6 +2854,9 @@
         },
         "glow_reserved": {
             "name": "\\{review}Сяйво карти",
+        },
+        "god_head": {
+            "name": "\\{review}Голова бога",
         },
         "gondola": {
             "name": "\\{review}Гондола",
@@ -2823,6 +2891,12 @@
         "gun_shell": {
             "name": "\\{review}Гільза",
         },
+        "hammer": {
+            "name": "\\{review}Молот",
+        },
+        "hammerhead": {
+            "name": "\\{review}Акула-молот",
+        },
         "harpoon_bolt": {
             "name": "Гарпунний болт",
         },
@@ -2844,6 +2918,12 @@
         "hook": {
             "name": "\\{review}Гак",
         },
+        "horus": {
+            "name": "\\{review}Гор",
+        },
+        "horus_statue": {
+            "name": "\\{review}Статуя Гора",
+        },
         "hot_liquid": {
             "name": "\\{review}Додатковий вогонь",
         },
@@ -2861,6 +2941,9 @@
         },
         "jackal": {
             "name": "\\{review}Собака|Шакал",
+        },
+        "jean_yves": {
+            "name": "\\{review}Жан-Ів",
         },
         "jeep": {
             "name": "\\{review}Джип",
@@ -3124,6 +3207,9 @@
         "lift": {
             "name": "\\{review}Ліфт",
         },
+        "lightning_conductor": {
+            "name": "\\{review}Громовідвід",
+        },
         "lightning_emitter": {
             "name": "\\{review}Джерело блискавок",
         },
@@ -3153,6 +3239,9 @@
         },
         "magnums_item": {
             "name": "Магнуми",
+        },
+        "mapper": {
+            "name": "\\{review}Вказівник",
         },
         "mesh_swap_1": {
             "name": "\\{review}Заміна моделі 1",
@@ -3205,6 +3294,9 @@
         "moored_boat": {
             "name": "\\{review}Човен",
         },
+        "motorbike": {
+            "name": "\\{review}Мотоцикл",
+        },
         "mounted_gun": {
             "name": "\\{review}Станковий кулемет",
         },
@@ -3249,6 +3341,9 @@
         },
         "natla_gun": {
             "name": "\\{review}Зброя Натли",
+        },
+        "obelisk": {
+            "name": "\\{review}Обеліск",
         },
         "on_off_light": {
             "name": "\\{review}Світло з вимикачем",
@@ -3354,6 +3449,9 @@
         },
         "player_10": {
             "name": "\\{review}Актор кат-сцени 10",
+        },
+        "plinth_blade": {
+            "name": "\\{review}Лезо постаменту",
         },
         "plough": {
             "name": "\\{review}Плуг",
@@ -3649,6 +3747,9 @@
         "rolling_spikes": {
             "name": "\\{review}Шипи, що котяться",
         },
+        "roof_blade": {
+            "name": "\\{review}Покрівельне лезо",
+        },
         "rope": {
             "name": "\\{review}Мотузка",
         },
@@ -3706,8 +3807,35 @@
         "security_laser_killer": {
             "name": "\\{review}Охоронний лазер (вбивчий)",
         },
+        "senet_enemy_piece": {
+            "name": "\\{review}Фішка суперника в сенет",
+        },
+        "senet_piece_1": {
+            "name": "\\{review}Фішка сенет 1",
+        },
+        "senet_piece_2": {
+            "name": "\\{review}Фішка сенет 2",
+        },
+        "senet_piece_3": {
+            "name": "\\{review}Фішка сенет 3",
+        },
+        "senet_spinner": {
+            "name": "\\{review}Вертушка сенет",
+        },
         "sentry_gun": {
             "name": "\\{review}Автоматична турель",
+        },
+        "sequence_door": {
+            "name": "\\{review}Двері послідовності",
+        },
+        "sequence_switch_1": {
+            "name": "\\{review}Перемикач послідовності 1",
+        },
+        "sequence_switch_2": {
+            "name": "\\{review}Перемикач послідовності 2",
+        },
+        "sequence_switch_3": {
+            "name": "\\{review}Перемикач послідовності 3",
         },
         "seth_sarcophagus": {
             "name": "\\{review}Саркофаг Сета",
@@ -3754,6 +3882,9 @@
         "sliding_pillar": {
             "name": "\\{review}Ковзна колона",
         },
+        "small_beetle": {
+            "name": "\\{review}Маленький жук|Скарабей",
+        },
         "small_medipack_item": {
             "name": "\\{review}Мала аптечка",
         },
@@ -3772,6 +3903,9 @@
         "smashable_4": {
             "name": "\\{review}Руйнівний об'єкт 4|Вікно, що розбивається, 4",
         },
+        "smashable_switch_2": {
+            "name": "\\{review}Руйнівний перемикач 2|Перемикач-мішень 2|Перемикач",
+        },
         "smashable_vehicle_wall": {
             "name": "\\{review}Стіна, яку руйнує транспорт",
         },
@@ -3783,6 +3917,9 @@
         },
         "snow_sprite": {
             "name": "\\{review}Слід снігохода",
+        },
+        "soldier_1": {
+            "name": "\\{review}Солдат 1",
         },
         "sophia": {
             "name": "\\{review}Софія",
@@ -3802,6 +3939,9 @@
         "spider": {
             "name": "\\{review}Павук",
         },
+        "spike_ball": {
+            "name": "\\{review}Куля з шипами",
+        },
         "spike_wall": {
             "name": "\\{review}Стіна з шипами",
         },
@@ -3819,6 +3959,9 @@
         },
         "springboard": {
             "name": "\\{review}Трамплін",
+        },
+        "sprinkler": {
+            "name": "\\{review}Розбризкувач",
         },
         "steam_emitter": {
             "name": "\\{review}Джерело пари",
@@ -3916,6 +4059,9 @@
         "tony": {
             "name": "\\{review}Тоні",
         },
+        "torch_anim": {
+            "name": "\\{review}Анімація смолоскипа",
+        },
         "torso": {
             "name": "\\{review}Торс|Адам|Велетенський мутант",
         },
@@ -3930,6 +4076,33 @@
         },
         "trapdoor_3": {
             "name": "\\{review}Люк 3",
+        },
+        "trapdoor_4": {
+            "name": "\\{review}Люк 4",
+        },
+        "trapdoor_5": {
+            "name": "\\{review}Люк 5",
+        },
+        "trapdoor_6": {
+            "name": "\\{review}Люк 6",
+        },
+        "trapdoor_7": {
+            "name": "\\{review}Люк 7",
+        },
+        "trapdoor_8": {
+            "name": "\\{review}Люк 8",
+        },
+        "trapdoor_9": {
+            "name": "\\{review}Люк 9",
+        },
+        "trapdoor_10": {
+            "name": "\\{review}Люк 10",
+        },
+        "trapdoor_11": {
+            "name": "\\{review}Люк 11",
+        },
+        "trapdoor_12": {
+            "name": "\\{review}Люк 12",
         },
         "trex": {
             "name": "\\{review}Тиранозавр",
@@ -3951,6 +4124,9 @@
         },
         "tropical_fish": {
             "name": "\\{review}Тропічна риба",
+        },
+        "turn_switch": {
+            "name": "\\{review}Поворотний перемикач",
         },
         "twinkle": {
             "name": "\\{review}Іскри",
@@ -4035,6 +4211,18 @@
         },
         "worker_5": {
             "name": "\\{review}Бандит із вогнеметом",
+        },
+        "wraith_1": {
+            "name": "\\{review}Привид 1",
+        },
+        "wraith_2": {
+            "name": "\\{review}Привид 2",
+        },
+        "wraith_3": {
+            "name": "\\{review}Привид 3",
+        },
+        "wraith_4": {
+            "name": "\\{review}Привид 4",
         },
         "xian_knight": {
             "name": "\\{review}Ксіанський лицар",

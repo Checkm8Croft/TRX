@@ -2,11 +2,13 @@
 
 #include <trx/config.h>
 #include <trx/core/math/geom.h>
+#include <trx/core/utils.h>
 #include <trx/game/camera.h>
 #include <trx/game/cutseq/playback.h>
 #include <trx/game/gun.h>
 #include <trx/game/gun/common.h>
 #include <trx/game/gun/registry.h>
+#include <trx/game/input.h>
 #include <trx/game/items/utils.h>
 #include <trx/game/lara.h>
 #include <trx/game/lara/electric.h>
@@ -21,6 +23,9 @@
 #include <trx/game/rooms.h>
 #include <trx/version.h>
 
+#define M_LOOK_HEAD_HEIGHT 512
+#define M_LOOK_FADE_IN_STEP 8
+
 typedef enum {
     M_ARMS_EMPTY,
     M_ARMS_PISTOLS,
@@ -30,6 +35,12 @@ typedef enum {
 
 static bool m_CacheMatrices = false;
 static bool m_IsLara = true;
+// Lara's opacity, out of 255. TR4 makes her translucent while the look key is
+// held, by how close the camera is to her head, and fades her back in after.
+// Her reflection in a mirror measures the distance to its own reflected head,
+// so it stays almost opaque.
+static int32_t m_LookAlpha = 255;
+static int32_t m_MirrorLookAlpha = 255;
 
 static M_ARMS M_GetArms(const LARA_GUN_TYPE gun_type)
 {
@@ -43,6 +54,7 @@ static M_ARMS M_GetArms(const LARA_GUN_TYPE gun_type)
     case WEAPON_TYPE_RIFLE:
         return M_ARMS_RIFLE;
     case WEAPON_TYPE_FLARE:
+    case WEAPON_TYPE_TORCH:
         return M_ARMS_EMPTY;
     default:
         return M_ARMS_OTHER;
@@ -69,8 +81,49 @@ static XYZ_32 M_GetPosedTorsoPos(
     return pos;
 }
 
+// Returns the position of Lara's torso in the blend of two animation frames,
+// as the meshes are drawn.
+static XYZ_32 M_GetTorsoPos(
+    const ITEM *const item, const ANIM_FRAME *const frame1,
+    const ANIM_FRAME *const frame2, const int32_t frac, const int32_t rate)
+{
+    const ANIM_BONE *const bone = Lara_Skin_GetBoneBase();
+    Matrix_PushUnit();
+    Matrix_Rot16(item->interp.result.rot);
+    Matrix_InitInterpolate(frac, rate);
+    Matrix_TranslateRel16_ID(frame1->offset, frame2->offset);
+    Matrix_Rot16_ID(frame1->mesh_rots[LM_HIPS], frame2->mesh_rots[LM_HIPS]);
+    Matrix_TranslateRel32_I(bone[LM_TORSO - 1].pos);
+    Matrix_Interpolate();
+    const XYZ_32 pos = {
+        .x = item->interp.result.pos.x + (g_MatrixPtr->_03 >> W2V_SHIFT),
+        .y = item->interp.result.pos.y + (g_MatrixPtr->_13 >> W2V_SHIFT),
+        .z = item->interp.result.pos.z + (g_MatrixPtr->_23 >> W2V_SHIFT),
+    };
+    Matrix_Pop();
+    return pos;
+}
+
+// Returns how far above her position TR4 takes Lara's light while she stands,
+// crouches or crawls still, or 0 where it takes the light at her torso.
+static int32_t M_GetIdleLightHeight(const ITEM *const item)
+{
+    if (g_TRVersion != 4) {
+        return 0;
+    }
+    if (Item_TestAnimEqual(item, LA(LA_STAND_IDLE))) {
+        return 512;
+    }
+    if (Item_TestAnimEqual(item, LA(LA_CROUCH_IDLE))
+        || Item_TestAnimEqual(item, LA(LA_CRAWL_IDLE))) {
+        return 192;
+    }
+    return 0;
+}
+
 static void M_CalculateLight(
-    const ITEM *const item, const ANIM_FRAME *const frame)
+    const ITEM *const item, const ANIM_FRAME *const frame1,
+    const ANIM_FRAME *const frame2, const int32_t frac, const int32_t rate)
 {
     if (g_TRVersion >= 3) {
         GAME_VECTOR sample_pos = {
@@ -83,8 +136,8 @@ static void M_CalculateLight(
         const LARA_POSE *const pose = Lara_Pose_Get();
         if (pose != nullptr) {
             sample_pos.pos = M_GetPosedTorsoPos(item, pose);
-        } else if (!Lara_GetMeshPos(LM_TORSO, &sample_pos.pos)) {
-            Lara_GetJointAbsPosition(&sample_pos.pos, LM_TORSO);
+        } else {
+            sample_pos.pos = M_GetTorsoPos(item, frame1, frame2, frac, rate);
         }
 
         // Lights Lara in a cutscene from the room her torso is in. Her item
@@ -98,21 +151,73 @@ static void M_CalculateLight(
             return;
         }
 
+        const int32_t idle_height = M_GetIdleLightHeight(item);
+        if (idle_height != 0) {
+            sample_pos.pos = item->interp.result.pos;
+            sample_pos.pos.y -= idle_height;
+        }
         Room_GetSector(sample_pos.pos, &sample_pos.room_num);
         Output_CalculateObjectLightingAt(item, sample_pos);
     } else {
-        Output_CalculateObjectLighting(item, &frame->bounds);
+        Output_CalculateObjectLighting(item, &frame1->bounds);
     }
 }
 
-static void M_CacheMatrix(const LARA_MESH mesh)
+static int32_t *M_GetLookAlpha(void)
+{
+    return Output_IsMirrored() ? &m_MirrorLookAlpha : &m_LookAlpha;
+}
+
+static void M_UpdateLookAlpha(const ITEM *const item)
+{
+    if (g_TRVersion != 4) {
+        return;
+    }
+
+    // The original game clears the input while a cutscene and its fades run,
+    // so look does not fade Lara until the cutscene is over.
+    int32_t *const alpha = M_GetLookAlpha();
+    if (g_Input.look && !CutSeq_IsActive()) {
+        XYZ_32 head = {
+            .x = item->pos.x,
+            .y = item->pos.y - M_LOOK_HEAD_HEIGHT,
+            .z = item->pos.z,
+        };
+        if (Output_IsMirrored()) {
+            head = Room_ReflectInMirror(head);
+        }
+        *alpha = XYZ_32_GetDistance(head, g_Camera.pos.pos) >> 2;
+        CLAMP(*alpha, 0, 255);
+    } else if (Output_IsControlFrame() && *alpha < 255) {
+        *alpha = MIN(*alpha + M_LOOK_FADE_IN_STEP, 255);
+    }
+}
+
+static bool M_PushLookAlpha(void)
+{
+    const int32_t alpha = *M_GetLookAlpha();
+    if (!m_IsLara || alpha >= 255) {
+        return false;
+    }
+    RGBA_F tint = Output_GetTint();
+    tint.a *= alpha / 255.0f;
+    Output_PushTintOverride(tint);
+    return true;
+}
+
+static void M_CacheMatrix(const LARA_MESH mesh, const bool interpolated)
 {
     if (!m_CacheMatrices) {
         return;
     }
 
     LARA_INFO *const lara = Lara_GetLaraInfo();
+    Matrix_Push();
+    if (interpolated) {
+        Matrix_Interpolate();
+    }
     lara->mesh_pos_matrices[mesh] = *g_WMatrixPtr;
+    Matrix_Pop();
 }
 
 static void M_DrawEquipmentMesh(
@@ -216,12 +321,12 @@ static void M_DrawBodyPart(
     if (mesh_rots_2 != nullptr) {
         Matrix_TranslateRel32_I(bone[mesh - 1].pos);
         Matrix_Rot16_ID(mesh_rots_1[mesh], mesh_rots_2[mesh]);
-        M_CacheMatrix(mesh);
+        M_CacheMatrix(mesh, true);
         M_DrawLaraMesh(Lara_GetItem(), mesh, clip, true);
     } else {
         Matrix_TranslateRel32(bone[mesh - 1].pos);
         Matrix_Rot16(mesh_rots_1[mesh]);
-        M_CacheMatrix(mesh);
+        M_CacheMatrix(mesh, false);
         M_DrawLaraMesh(Lara_GetItem(), mesh, clip, false);
     }
 }
@@ -256,6 +361,7 @@ static bool M_Draw_I(
     if (!Lara_Vehicle_IsMounted()) {
         OutputSource_Shadows_Draw(obj->shadow_size, shadow_bounds, item);
     }
+    const bool is_faded = M_PushLookAlpha();
 
     MATRIX saved_matrix = *g_MatrixPtr;
     MATRIX wsaved_matrix = *g_WMatrixPtr;
@@ -278,7 +384,7 @@ static bool M_Draw_I(
 
     m_CacheMatrices = m_IsLara;
     Matrix_Push();
-    M_CalculateLight(item, frame1);
+    M_CalculateLight(item, frame1, frame2, frac, rate);
     if (m_CacheMatrices) {
         lara->mesh_pos_matrices_valid = false;
     }
@@ -291,7 +397,7 @@ static bool M_Draw_I(
     Matrix_InitInterpolate(frac, rate);
     Matrix_TranslateRel16_ID(frame1->offset, frame2->offset);
     Matrix_Rot16_ID(mesh_rots_1[LM_HIPS], mesh_rots_2[LM_HIPS]);
-    M_CacheMatrix(LM_HIPS);
+    M_CacheMatrix(LM_HIPS, true);
     M_DrawLaraMesh(item, LM_HIPS, clip, true);
     M_DrawEquipment(LM_HIPS, clip, true);
 
@@ -318,7 +424,7 @@ static bool M_Draw_I(
 
     Matrix_Rot16_ID(mesh_rots_1[LM_TORSO], mesh_rots_2[LM_TORSO]);
     Matrix_Rot16_I(lara->interp.result.torso_rot);
-    M_CacheMatrix(LM_TORSO);
+    M_CacheMatrix(LM_TORSO, true);
     M_DrawLaraMesh(item, LM_TORSO, clip, true);
     M_DrawEquipment(LM_TORSO, clip, true);
 
@@ -326,7 +432,7 @@ static bool M_Draw_I(
     Matrix_TranslateRel32_I(bone[LM_HEAD - 1].pos);
     Matrix_Rot16_ID(mesh_rots_1[LM_HEAD], mesh_rots_2[LM_HEAD]);
     Matrix_Rot16_I(lara->interp.result.head_rot);
-    M_CacheMatrix(LM_HEAD);
+    M_CacheMatrix(LM_HEAD, true);
     M_DrawLaraMesh(item, LM_HEAD, clip, true);
     M_DrawEquipment(LM_HEAD, clip, true);
 
@@ -364,7 +470,7 @@ static bool M_Draw_I(
         }
 
         Matrix_Rot16_ID(mesh_rots_1[LM_UARM_L], mesh_rots_2[LM_UARM_L]);
-        M_CacheMatrix(LM_UARM_L);
+        M_CacheMatrix(LM_UARM_L, true);
         M_DrawLaraMesh(item, LM_UARM_L, clip, true);
 
         M_DrawBodyPart(LM_LARM_L, bone, mesh_rots_1, mesh_rots_2, clip);
@@ -394,7 +500,7 @@ static bool M_Draw_I(
                 .frame_base[lara->right_arm.frame_num - anim->frame_base]
                 .mesh_rots;
         Matrix_Rot16(mesh_rots_1[LM_UARM_R]);
-        M_CacheMatrix(LM_UARM_R);
+        M_CacheMatrix(LM_UARM_R, false);
         M_DrawLaraMesh(item, LM_UARM_R, clip, false);
 
         M_DrawBodyPart(LM_LARM_R, bone, mesh_rots_1, nullptr, clip);
@@ -421,7 +527,7 @@ static bool M_Draw_I(
                 .frame_base[lara->left_arm.frame_num - anim->frame_base]
                 .mesh_rots;
         Matrix_Rot16(mesh_rots_1[LM_UARM_L]);
-        M_CacheMatrix(LM_UARM_L);
+        M_CacheMatrix(LM_UARM_L, false);
         M_DrawLaraMesh(item, LM_UARM_L, clip, false);
 
         M_DrawBodyPart(LM_LARM_L, bone, mesh_rots_1, nullptr, clip);
@@ -447,7 +553,7 @@ static bool M_Draw_I(
             lara->right_arm.frame_base[lara->right_arm.frame_num].mesh_rots;
         mesh_rots_2 = mesh_rots_1;
         Matrix_Rot16_ID(mesh_rots_1[LM_UARM_R], mesh_rots_2[LM_UARM_R]);
-        M_CacheMatrix(LM_UARM_R);
+        M_CacheMatrix(LM_UARM_R, true);
         M_DrawLaraMesh(item, LM_UARM_R, clip, true);
 
 // NOTE: gcc wrongly complains about mesh_rots_1 possibly being nullptr.
@@ -494,6 +600,9 @@ static bool M_Draw_I(
 
     Matrix_Pop();
     Matrix_Pop();
+    if (is_faded) {
+        Output_PopTintOverride();
+    }
     return true;
 }
 
@@ -502,7 +611,10 @@ bool Lara_Draw(const ITEM *const item)
     const ITEM *const lara_item = Lara_GetItem();
     m_IsLara = item == lara_item;
     if (m_IsLara) {
-        Output_Water_ObserveLaraFrame();
+        if (!Output_IsMirrored()) {
+            Output_Water_ObserveLaraFrame();
+        }
+        M_UpdateLookAlpha(item);
     }
     if (m_IsLara
         && (!item->is_visible || item->trigger.spent || item->mesh_bits == 0)) {
@@ -545,6 +657,7 @@ bool Lara_Draw(const ITEM *const item)
     if (!Lara_Vehicle_IsMounted()) {
         OutputSource_Shadows_Draw(obj->shadow_size, shadow_bounds, item);
     }
+    const bool is_faded = M_PushLookAlpha();
 
     MATRIX saved_matrix = *g_MatrixPtr;
     MATRIX wsaved_matrix = *g_WMatrixPtr;
@@ -568,7 +681,7 @@ bool Lara_Draw(const ITEM *const item)
 
     m_CacheMatrices = m_IsLara;
     Matrix_Push();
-    M_CalculateLight(item, frame);
+    M_CalculateLight(item, frame, frame, 0, 1);
     if (m_CacheMatrices) {
         lara->mesh_pos_matrices_valid = false;
     }
@@ -580,7 +693,7 @@ bool Lara_Draw(const ITEM *const item)
 
     Matrix_TranslateRel16(pose != nullptr ? pose->offset : frame->offset);
     Matrix_Rot16(mesh_rots[LM_HIPS]);
-    M_CacheMatrix(LM_HIPS);
+    M_CacheMatrix(LM_HIPS, false);
     M_DrawLaraMesh(item, LM_HIPS, clip, false);
     M_DrawEquipment(LM_HIPS, clip, false);
 
@@ -606,7 +719,7 @@ bool Lara_Draw(const ITEM *const item)
 
     Matrix_Rot16(mesh_rots[LM_TORSO]);
     Matrix_Rot16(lara->interp.result.torso_rot);
-    M_CacheMatrix(LM_TORSO);
+    M_CacheMatrix(LM_TORSO, false);
     M_DrawLaraMesh(item, LM_TORSO, clip, false);
     M_DrawEquipment(LM_TORSO, clip, false);
 
@@ -614,7 +727,7 @@ bool Lara_Draw(const ITEM *const item)
     Matrix_TranslateRel32(bone[LM_HEAD - 1].pos);
     Matrix_Rot16(mesh_rots[LM_HEAD]);
     Matrix_Rot16(lara->interp.result.head_rot);
-    M_CacheMatrix(LM_HEAD);
+    M_CacheMatrix(LM_HEAD, false);
     M_DrawLaraMesh(item, LM_HEAD, clip, false);
     M_DrawEquipment(LM_HEAD, clip, false);
 
@@ -749,7 +862,7 @@ bool Lara_Draw(const ITEM *const item)
                     .mesh_rots;
         }
         Matrix_Rot16(mesh_rots[LM_UARM_L]);
-        M_CacheMatrix(LM_UARM_L);
+        M_CacheMatrix(LM_UARM_L, false);
         M_DrawLaraMesh(item, LM_UARM_L, clip, false);
 
         M_DrawBodyPart(LM_LARM_L, bone, mesh_rots, nullptr, clip);
@@ -777,7 +890,7 @@ bool Lara_Draw(const ITEM *const item)
                 lara->right_arm.frame_base[lara->right_arm.frame_num].mesh_rots;
         }
         Matrix_Rot16(mesh_rots[LM_UARM_R]);
-        M_CacheMatrix(LM_UARM_R);
+        M_CacheMatrix(LM_UARM_R, false);
         M_DrawLaraMesh(item, LM_UARM_R, clip, false);
 
         M_DrawBodyPart(LM_LARM_R, bone, mesh_rots, nullptr, clip);
@@ -816,6 +929,9 @@ bool Lara_Draw(const ITEM *const item)
 
     Matrix_Pop();
     Matrix_Pop();
+    if (is_faded) {
+        Output_PopTintOverride();
+    }
 
 finish:
     if (m_IsLara && lara->electric != 0) {

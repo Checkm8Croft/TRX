@@ -4,6 +4,7 @@
 #include <trx/debug.h>
 #include <trx/game/game.h>
 #include <trx/game/game_flow/sequencer_events.h>
+#include <trx/game/hub.h>
 #include <trx/game/inventory.h>
 #include <trx/game/lara/common.h>
 #include <trx/game/level.h>
@@ -20,7 +21,7 @@ static RESULT M_RunEvent(
     GF_COMMAND gf_cmd = { .action = GF_NOOP };
     const GF_SEQUENCE_EVENT *const event = &sequence->events[event_idx];
     LOG_DEBUG(
-        "event type=%s(%d) data=0x%x",
+        "event type=%s(%d) data=%p",
         ENUM_MAP_TO_STRING(GF_SEQUENCE_EVENT_TYPE, event->type), event->type,
         event->data);
 
@@ -34,7 +35,7 @@ static RESULT M_RunEvent(
     MUST(event_handler(
         level, sequence, event_idx, seq_ctx, seq_ctx_arg, &gf_cmd));
     LOG_DEBUG(
-        "event type=%s(%d) data=0x%x finished, result: action=%s, "
+        "event type=%s(%d) data=%p finished, result: action=%s, "
         "param=%d",
         ENUM_MAP_TO_STRING(GF_SEQUENCE_EVENT_TYPE, event->type), event->type,
         event->data, ENUM_MAP_TO_STRING(GF_ACTION, gf_cmd.action),
@@ -131,6 +132,7 @@ void GF_ResetLevelSetup(const GF_SEQUENCE_CONTEXT seq_ctx)
     Output_SetSunsetEnabled(false);
     Output_Sky_Reset();
     Output_LensFlares_Reset();
+    Room_ResetMirror();
     Output_Flash_Reset();
     Output_SetUVRotateSpeed(0);
     Lara_SetControllable(false);
@@ -173,6 +175,7 @@ RESULT GF_InterpretSequence(
         break;
 
     case GFSC_RESTART:
+        Hub_RepeatEntry(level);
         if (level == GF_GetGymLevel() || level == GF_GetFirstLevel()) {
             SG_Resume_ResetAllEntries();
         } else {
@@ -251,6 +254,7 @@ RESULT GF_InterpretSequence(
                     if (tmp_level == level) {
                         break;
                     }
+                    SG_Resume_GetEntry(tmp_level)->level_completed = true;
 
                     const GF_LEVEL *const next_level =
                         M_GetCanonicalNextLevel(tmp_level);

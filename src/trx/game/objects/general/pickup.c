@@ -4,14 +4,17 @@
 #include <trx/core/json/util/read_io.h>
 #include <trx/core/json/util/write_io.h>
 #include <trx/game/camera.h>
+#include <trx/game/cutseq.h>
 #include <trx/game/effects.h>
 #include <trx/game/game.h>
+#include <trx/game/game_flow.h>
 #include <trx/game/gun.h>
 #include <trx/game/input.h>
 #include <trx/game/inventory.h>
 #include <trx/game/lara.h>
 #include <trx/game/lua.h>
 #include <trx/game/objects/families.h>
+#include <trx/game/objects/general/burning_torch.h>
 #include <trx/game/objects/general/flare_item.h>
 #include <trx/game/objects/links.h>
 #include <trx/game/output.h>
@@ -51,6 +54,8 @@ typedef struct {
     bool show_pickup_aid;
     bool snap_to_sector;
     bool keep_simulated;
+    bool respawn;
+    bool was_collected;
     int16_t rotation;
     RGB_888 glow_color;
 } M_PRIV;
@@ -156,6 +161,7 @@ static RESULT M_LoadPriv(ITEM *const item, JSON_READ_IO *const io)
 {
     M_PRIV *const p = item->priv;
     MUST(JSON_READ_OPT(io, "animate", &p->animate));
+    MUST(JSON_READ_OPT(io, "was_collected", &p->was_collected));
     return OK;
 }
 
@@ -163,6 +169,7 @@ static void M_SavePriv(const ITEM *const item, JSON_WRITE_IO *const io)
 {
     const M_PRIV *const p = item->priv;
     JSONW_WRITE(io, "animate", p->animate);
+    JSONW_WRITE_NZ(io, "was_collected", p->was_collected);
 }
 
 static const char *M_CheckRotation(const TRX_VALUE *const in)
@@ -240,10 +247,9 @@ static bool M_Trigger(ITEM *const item, const ITEM_TRIGGER *const trigger)
 
 static void M_SpawnPickupAid(const ITEM *const item)
 {
-    const OBJECT_ID obj_id =
-        ObjectLink_Get(item->object_id, OBJ_LINK_ITEM_TO_OPTION);
+    OBJECT_ID obj_id = ObjectLink_Get(item->object_id, OBJ_LINK_ITEM_TO_OPTION);
     if (obj_id == NO_OBJECT) {
-        return;
+        obj_id = item->object_id;
     }
 
     const OBJECT *const obj = Object_Get(obj_id);
@@ -286,33 +292,6 @@ static void M_SpawnPickupAid(const ITEM *const item)
     }
 }
 
-static void M_ControlPickupAids(ITEM *const item)
-{
-    const ITEM *const lara = Lara_GetItem();
-    if (item->fall_speed != 0 || lara == nullptr
-        || !Object_Get(O_PICKUP_AID)->loaded) {
-        return;
-    }
-
-    const int32_t distance = Item_GetDistance(lara, item->pos);
-    if (distance < M_AID_DIST_MIN || distance > M_AID_DIST_MAX) {
-        return;
-    }
-
-    M_PRIV *const p = item->priv;
-    int32_t timer = p->aid_timer;
-    if (timer <= 0
-        || (timer < M_AID_WAIT_MIN
-            && Random_GetDraw() < M_AID_WAIT_BREAK_CHANCE)) {
-        M_SpawnPickupAid(item);
-        timer = M_AID_WAIT_MAX;
-    } else {
-        timer--;
-    }
-
-    p->aid_timer = timer;
-}
-
 static void M_ControlPickupLights(ITEM *const item)
 {
     const M_PRIV *const p = item->priv;
@@ -351,9 +330,37 @@ static bool M_CanShowPickupAid(const M_PRIV *const p)
     }
 }
 
+static bool M_IsCutscenePlaying(void)
+{
+    return GF_GetCurrentLevel()->type == GFL_CUTSCENE || CutSeq_IsActive();
+}
+
+static bool M_IsAwaitingRespawn(const ITEM *const item)
+{
+    const M_PRIV *const p = item->priv;
+    return p->respawn && p->was_collected && !item->is_visible;
+}
+
+static bool M_CanRespawn(const ITEM *const item)
+{
+    if (!ObjectFamily_Has(item->object_id, OBJ_FAMILY_AMMO)) {
+        return !Inv_IsCarried(item->object_id);
+    }
+    const LARA_GUN_TYPE gun_type = Gun_GetType(
+        ObjectLink_GetInverse(item->object_id, OBJ_LINK_GUN_TO_AMMO));
+    return Inv_GetKindAmmo(gun_type, item->object_id) == 0;
+}
+
 static void M_Control(const int16_t item_num)
 {
     ITEM *const item = Item_Get(item_num);
+    if (M_IsAwaitingRespawn(item)) {
+        if (M_CanRespawn(item)) {
+            Item_SetVisible(item, true);
+        }
+        return;
+    }
+
     if (!item->is_visible || item->is_finished) {
         Item_RemoveSimulated(item_num);
         return;
@@ -378,8 +385,8 @@ static void M_Control(const int16_t item_num)
         M_ControlPickupLights(item);
     }
 
-    if (g_Config.gameplay.enable_pickup_aids && M_CanShowPickupAid(p)) {
-        M_ControlPickupAids(item);
+    if (M_CanShowPickupAid(p)) {
+        Pickup_ControlAids(item, &p->aid_timer);
     }
 }
 
@@ -417,10 +424,44 @@ static bool M_IsPickupEraseFrame(const ITEM *const lara_item)
     }
 }
 
+// Whether the item is one that Lara takes into her hand, which keeps a state
+// of its own in place of the pickup's.
+static bool M_IsHeldItem(const ITEM *const item)
+{
+    return item->object_id == O_FLARE_ITEM
+        || item->object_id == O_BURNING_TORCH_ITEM;
+}
+
+static PICKUP_MODE M_GetPickupMode(const ITEM *const item)
+{
+    if (item->object_id == O_FLARE_ITEM) {
+        return PICKUP_MODE_NORMAL;
+    }
+    if (item->object_id == O_BURNING_TORCH_ITEM) {
+        return BurningTorch_GetPickupMode(item);
+    }
+    const M_PRIV *const p = item->priv;
+    return p->pickup_mode;
+}
+
+static void M_DoTorchPickup(const int16_t item_num)
+{
+    ITEM *const item = Item_Get(item_num);
+    UI_ShowPickup(item->object_id);
+    Gun_Torch_Take(BurningTorch_IsLit(item));
+    Item_SetVisible(item, false);
+    Item_Destroy(item_num);
+    Lara_GetLaraInfo()->interact_target.is_moving = false;
+}
+
 static void M_DoPickup(const int16_t item_num)
 {
     ITEM *const item = Item_Get(item_num);
     if (item->object_id == O_FLARE_ITEM) {
+        return;
+    }
+    if (item->object_id == O_BURNING_TORCH_ITEM) {
+        M_DoTorchPickup(item_num);
         return;
     }
 
@@ -433,12 +474,18 @@ static void M_DoPickup(const int16_t item_num)
     } else {
         Inv_AddItem(item->object_id);
     }
-    Stats_AddPickup();
+    M_PRIV *const p = item->priv;
+    if (!p->was_collected) {
+        Stats_AddPickup();
+    }
+    p->was_collected = true;
     // Notify Lua pickup listeners
     LUA_FireEventInt32(LUA_EVENT_PICKUP, item_num);
 
     Item_SetVisible(item, false);
-    Item_Destroy(item_num);
+    if (!p->respawn) {
+        Item_Destroy(item_num);
+    }
 
     LARA_INFO *const lara = Lara_GetLaraInfo();
     lara->interact_target.is_moving = false;
@@ -466,8 +513,8 @@ static void M_CollectAllAtPos(
         const int16_t next_item_num = check_item->next_item;
         if (Object_Get(check_item->object_id)->collision_func
                 != Pickup_Collision
-            || check_item->object_id == O_FLARE_ITEM
-            || check_item->pos.x != pos.x || check_item->pos.z != pos.z) {
+            || M_IsHeldItem(check_item) || check_item->pos.x != pos.x
+            || check_item->pos.z != pos.z || M_IsAwaitingRespawn(check_item)) {
             goto loop_end;
         }
 
@@ -493,6 +540,8 @@ static void M_Collect(const ITEM *const item, const bool controlled)
     const int16_t item_num = Item_GetIndex(item);
     if (item->object_id == O_FLARE_ITEM) {
         M_DoFlarePickup(item_num);
+    } else if (item->object_id == O_BURNING_TORCH_ITEM) {
+        M_DoTorchPickup(item_num);
     } else if (M_UseMultiplePickups(item) && controlled) {
         const M_PRIV *const p = item->priv;
         M_CollectAllAtPos(item->pos, item->room_num, p->pickup_mode);
@@ -524,8 +573,8 @@ static bool M_CanCollect(
         return false;
     }
 
-    if (item->object_id == O_FLARE_ITEM) {
-        return lara->interact_target.item_num == NO_ITEM;
+    if (M_IsHeldItem(item)) {
+        return false;
     }
 
     if (lara_item->current_anim_state == LS(LS_FLARE_PICKUP)) {
@@ -537,6 +586,9 @@ static bool M_CanCollect(
     }
 
     const ITEM *const current_item = Item_Get(lara->interact_target.item_num);
+    if (M_IsHeldItem(current_item)) {
+        return false;
+    }
     const M_PRIV *const p1 = current_item->priv;
     const M_PRIV *const p2 = item->priv;
     return p1->pickup_mode == p2->pickup_mode;
@@ -566,8 +618,7 @@ static void M_BeginPickupAnimation(const ITEM *const item, const bool is_ducked)
     } else if (is_ducked) {
         goal_state = LS_PICKUP;
     } else {
-        M_PRIV *const p = item->priv;
-        switch (p->pickup_mode) {
+        switch (M_GetPickupMode(item)) {
         case PICKUP_MODE_PLINTH_LOW:
             goal_state = LS_PLINTH_LOW_PICKUP;
             break;
@@ -578,10 +629,12 @@ static void M_BeginPickupAnimation(const ITEM *const item, const bool is_ducked)
             goal_state = LS_HIDDEN_PICKUP;
             required_state = LS_HIDDEN_PICKUP;
             break;
-        case PICKUP_MODE_CROWBAR:
+        case PICKUP_MODE_CROWBAR: {
             goal_state = LS_CROWBAR_PICKUP;
+            M_PRIV *const p = item->priv;
             p->animate = true;
             break;
+        }
         case PICKUP_MODE_PLINTH_SCION:
             M_BeginScionAnimation(item, lara_item);
             return;
@@ -646,13 +699,9 @@ static const BOUNDS_16 *M_FindPlinthBounds(const ITEM *const item)
 
 static bool M_TestLaraPosition(const ITEM *const item, const bool controlled)
 {
-    OBJECT_BOUNDS test_bounds = *Object_Get(item->object_id)->bounds_func();
-    if (item->object_id == O_FLARE_ITEM) {
-        goto finish;
-    }
-
-    const M_PRIV *const p = item->priv;
-    switch (p->pickup_mode) {
+    OBJECT_BOUNDS test_bounds = Object_Get(item->object_id)->bounds_func(item);
+    const PICKUP_MODE mode = M_GetPickupMode(item);
+    switch (mode) {
     case PICKUP_MODE_HIDDEN:
         test_bounds = m_HiddenPickupBounds;
         break;
@@ -662,7 +711,7 @@ static bool M_TestLaraPosition(const ITEM *const item, const bool controlled)
     case PICKUP_MODE_PLINTH_LOW:
     case PICKUP_MODE_PLINTH_HIGH:
     case PICKUP_MODE_PLINTH_SCION: {
-        if (p->pickup_mode == PICKUP_MODE_PLINTH_SCION && !controlled) {
+        if (mode == PICKUP_MODE_PLINTH_SCION && !controlled) {
             test_bounds = m_ScionBounds;
             break;
         }
@@ -670,7 +719,7 @@ static bool M_TestLaraPosition(const ITEM *const item, const bool controlled)
         const ITEM *const lara_item = Lara_GetItem();
         const int32_t delta = lara_item->pos.y - item->pos.y;
         const int32_t offset =
-            STEP_L * (p->pickup_mode == PICKUP_MODE_PLINTH_LOW ? 2 : 3);
+            STEP_L * (mode == PICKUP_MODE_PLINTH_LOW ? 2 : 3);
         if (ABS(ABS(delta) - offset) > STEP_L / 2) {
             return false;
         }
@@ -689,7 +738,6 @@ static bool M_TestLaraPosition(const ITEM *const item, const bool controlled)
         break;
     }
 
-finish:
     return Lara_TestPosition(item, &test_bounds);
 }
 
@@ -697,17 +745,12 @@ static XYZ_32 M_GetAlignmentPosition(
     const ITEM *const item, const bool controlled)
 {
     XYZ_32 pos;
-    if (item->object_id == O_FLARE_ITEM) {
-        pos = m_PickupPosition;
-        goto finish;
-    }
-
-    const M_PRIV *const p = item->priv;
-    switch (p->pickup_mode) {
+    const PICKUP_MODE mode = M_GetPickupMode(item);
+    switch (mode) {
     case PICKUP_MODE_PLINTH_LOW:
     case PICKUP_MODE_PLINTH_HIGH:
     case PICKUP_MODE_PLINTH_SCION:
-        if (p->pickup_mode == PICKUP_MODE_PLINTH_SCION && !controlled) {
+        if (mode == PICKUP_MODE_PLINTH_SCION && !controlled) {
             pos = m_PickupPositionScion;
             break;
         }
@@ -729,7 +772,6 @@ static XYZ_32 M_GetAlignmentPosition(
         break;
     }
 
-finish:
     pos.y = Lara_GetItem()->pos.y - item->pos.y;
     return pos;
 }
@@ -757,14 +799,9 @@ static XYZ_16 M_PrepareAndCacheRot(
         item->rot.z = lara_item->rot.z;
     }
 
-    if (item->object_id == O_FLARE_ITEM) {
+    const PICKUP_MODE mode = M_GetPickupMode(item);
+    if (mode != PICKUP_MODE_HIDDEN && mode != PICKUP_MODE_CROWBAR) {
         item->rot.y = lara_item->rot.y;
-    } else {
-        const M_PRIV *const p = item->priv;
-        if (p->pickup_mode != PICKUP_MODE_HIDDEN
-            && p->pickup_mode != PICKUP_MODE_CROWBAR) {
-            item->rot.y = lara_item->rot.y;
-        }
     }
 
     return old_rot;
@@ -786,7 +823,7 @@ static bool M_ShowCrowbarInventory(void)
 
 static bool M_CanBeginPickup(const ITEM *const item)
 {
-    if (item->object_id == O_FLARE_ITEM) {
+    if (M_IsHeldItem(item)) {
         return true;
     }
     const M_PRIV *const p = item->priv;
@@ -857,11 +894,8 @@ static void M_DoAboveWater(const int16_t item_num, ITEM *const lara_item)
         return;
     }
 
-    if (item->object_id != O_FLARE_ITEM) {
-        const M_PRIV *const p = item->priv;
-        if (is_ducked && p->pickup_mode != PICKUP_MODE_NORMAL) {
-            return;
-        }
+    if (is_ducked && M_GetPickupMode(item) != PICKUP_MODE_NORMAL) {
+        return;
     }
 
     const XYZ_16 old_rot = M_PrepareAndCacheRot(item, lara_item, false);
@@ -879,7 +913,7 @@ static void M_DoAboveWater(const int16_t item_num, ITEM *const lara_item)
 
     const bool is_flare_item = item->object_id == O_FLARE_ITEM;
     if (g_Input.action && lara_item->current_anim_state == LS(LS_CRAWL_IDLE)
-        && (is_flare_item || !g_Config.gameplay.enable_responsive_crawl)) {
+        && (M_IsHeldItem(item) || !g_Config.gameplay.enable_responsive_crawl)) {
         lara_item->goal_anim_state = LS(LS_CROUCH_IDLE);
         goto cleanup;
     }
@@ -927,7 +961,8 @@ static void M_DoUnderwater(const int16_t item_num, ITEM *const lara_item)
     item->rot.y = lara_item->rot.y;
     item->rot.z = 0;
 
-    if (!Lara_TestPosition(item, obj->bounds_func())) {
+    const OBJECT_BOUNDS bounds = obj->bounds_func(item);
+    if (!Lara_TestPosition(item, &bounds)) {
         goto cleanup;
     }
 
@@ -973,6 +1008,9 @@ static bool M_CanCollide(const int16_t item_num)
 
     if (item->object_id == O_FLARE_ITEM) {
         return !Gun_IsFlareType(Lara_GetLaraInfo()->gun_type);
+    }
+    if (item->object_id == O_BURNING_TORCH_ITEM) {
+        return true;
     }
 
     const M_PRIV *const p = item->priv;
@@ -1024,6 +1062,11 @@ void Pickup_Setup(OBJECT *const obj)
             "Simulate the item again once it becomes visible, so that it goes "
             "on rotating, glowing and showing its twinkle after a carrier "
             "drops it or a trigger brings it back."),
+        OBJECT_PROPERTY(
+            M_PRIV, respawn, false,
+            "Put the item back in its place each time Lara has none of it. "
+            "For ammo, this means no rounds of its kind left. TR4 levels set "
+            "this with OCB 128."),
         OBJECT_PROPERTY_CHECKED(
             M_PRIV, rotation, 0, M_CheckRotation,
             "How much to rotate the item by each frame while it's active, in "
@@ -1035,16 +1078,16 @@ void Pickup_Setup(OBJECT *const obj)
             "glow."));
 }
 
-const OBJECT_BOUNDS *Pickup_Bounds(void)
+OBJECT_BOUNDS Pickup_Bounds(const ITEM *const item)
 {
     const LARA_INFO *const lara = Lara_GetLaraInfo();
     if (lara->water_status == LWS_UNDERWATER
         || lara->water_status == LWS_CHEAT) {
-        return &m_PickUpBoundsUW;
+        return m_PickUpBoundsUW;
     } else if (g_Config.gameplay.enable_walk_to_items) {
-        return &m_PickUpBoundsControlled;
+        return m_PickUpBoundsControlled;
     } else {
-        return &m_PickUpBounds;
+        return m_PickUpBounds;
     }
 }
 
@@ -1059,7 +1102,9 @@ bool Pickup_Trigger(const int16_t item_num)
     ITEM *const item = Item_Get(item_num);
     // is_visible prevents the trigger activating before the item has been
     // collected, while is_finished prevents it running more than once.
-    if (item->is_visible || item->is_finished) {
+    const M_PRIV *const p = item->priv;
+    if (item->is_visible || item->is_finished
+        || (!M_IsHeldItem(item) && p->respawn)) {
         return false;
     }
 
@@ -1079,9 +1124,34 @@ void Pickup_Collision(
         || lara->water_status == LWS_WADE) {
         M_DoAboveWater(item_num, lara_item);
     } else if (
-        lara->water_status == LWS_UNDERWATER
-        || lara->water_status == LWS_CHEAT) {
+        (lara->water_status == LWS_UNDERWATER
+         || lara->water_status == LWS_CHEAT)
+        && Item_Get(item_num)->object_id != O_BURNING_TORCH_ITEM) {
         M_DoUnderwater(item_num, lara_item);
+    }
+}
+
+void Pickup_ControlAids(const ITEM *const item, int32_t *const timer)
+{
+    const ITEM *const lara = Lara_GetItem();
+    if (!g_Config.gameplay.enable_pickup_aids || item->fall_speed != 0
+        || item->speed != 0 || lara == nullptr
+        || !Object_Get(O_PICKUP_AID)->loaded || M_IsCutscenePlaying()) {
+        return;
+    }
+
+    const int32_t distance = Item_GetDistance(lara, item->pos);
+    if (distance < M_AID_DIST_MIN || distance > M_AID_DIST_MAX) {
+        return;
+    }
+
+    if (*timer <= 0
+        || (*timer < M_AID_WAIT_MIN
+            && Random_GetDraw() < M_AID_WAIT_BREAK_CHANCE)) {
+        M_SpawnPickupAid(item);
+        *timer = M_AID_WAIT_MAX;
+    } else {
+        (*timer)--;
     }
 }
 
@@ -1090,8 +1160,8 @@ int16_t Pickup_FindNearbyCrowbarPryPickup(void)
     for (int16_t item_num = 0; item_num < Item_GetLevelCount(); item_num++) {
         const ITEM *const item = Item_Get(item_num);
         if (Object_Get(item->object_id)->collision_func != Pickup_Collision
-            || item->object_id == O_FLARE_ITEM
-            || !Lara_IsNearItem(&item->pos, WALL_L) || !Item_IsInPlay(item)) {
+            || M_IsHeldItem(item) || !Lara_IsNearItem(&item->pos, WALL_L)
+            || !Item_IsInPlay(item)) {
             continue;
         }
 

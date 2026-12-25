@@ -10,7 +10,7 @@
 11,  pushable_stop
 12,  metal_scrape_loop_1
 20,  metal_scrape_loop_2
-23,  upv_harpoon
+23,  blade_ring
 27,  lara_bodysl
 30,  lara_fall
 31,  lara_injury
@@ -18,6 +18,7 @@
 34,  lara_get_out
 36,  lara_breath
 37,  lara_bubbles
+38,  spinning_puzzle
 39,  lara_key
 41,  lara_general_death
 43,  lara_uzi_fire
@@ -30,6 +31,7 @@
 56,  lara_flesh_wound
 60,  underwater
 63,  pushable_move
+65,  helicopter_loop
 66,  rock_fall_crumble
 67,  rock_fall_land
 69,  icicle
@@ -70,10 +72,12 @@
 157, bats_1
 163, flood
 182, thunder
+183, thunder_crack
+184, wraith_whispers
 191, cleaner_loop
 194, guide_scare
-195, rib_idle
-197, rib_moving
+197, electric_arcing_loop
+198, electric_one_shot
 202, quad_front_impact
 204, flame_thrower_loop
 208, alarm_1
@@ -89,6 +93,7 @@
 235, lara_crossbow
 247, blowpipe_blow
 251, shockwave
+255, door_thud
 255, earthquake_2
 257, huge_rocket_loop
 258, shiva_sword_1
@@ -102,11 +107,14 @@
 290, footsteps_gravel
 291, footsteps_sand_or_grass
 292, footsteps_wood
+292, footsteps_old_wood
 293, footsteps_snow
 294, footsteps_metal
+294, footsteps_old_metal
 299, english_hoy
 300, american_hoy
 305, security_guard_fire
+308, mapper_laser
 318, macaque_roll
 325, blowpipe_blow
 334, doorbell
@@ -122,8 +130,11 @@
 352, sophia_summon
 353, sophia_take_hit
 354, sophia_summon_not
+355, mapper_pyramid_open
 361, triboss_take_hit
 362, triboss_turn_chair
+363, sprinkler
 366, vehicle_hit_object
+368, flame_emitter
 370, lara_barefoot
 371, lara_barefoot_land

@@ -40,6 +40,12 @@
 // How many of the light lists put in batches last a new list is matched
 // against.
 #define M_BATCH_RUNS 32
+// The beam light of the OG InitDynamicLighting: how far it reaches, and the
+// full angles in radians of its fully lit cone and of its cone edge, as
+// Direct3D takes them.
+#define M_BEAM_RANGE 20480.0f
+#define M_BEAM_UMBRA 0.25f
+#define M_BEAM_PENUMBRA 1.25f
 
 // Room light baked at level load (the OG PCLIGHT_INFO, drawroom.cpp
 // ProcessRoomData).
@@ -116,6 +122,7 @@ typedef struct {
         float range;
         float att1;
         float cone; // cosine of a spot's cone edge
+        float cone_inner; // cosine of a spot's fully lit cone
     } lights[OUTPUT_TR4_MAX_STAGED_LIGHTS];
 } M_STAGED_LIST;
 
@@ -129,6 +136,7 @@ static const ITEM *m_LooseLightKeys[M_MAX_LOOSE_LIGHTS] = {};
 static M_ITEM_LIGHT m_LooseLights[M_MAX_LOOSE_LIGHTS] = {};
 static M_ITEM_LIGHT *m_CurrentItemLight = nullptr;
 static bool m_CurrentIsProp = false; // the OG SetupLight_thing
+static float m_CurrentAmbientScale = 1.0f;
 static bool m_CurrentHasList = false;
 static bool m_InventoryMode = false;
 
@@ -224,7 +232,7 @@ static void M_BakeRoomLights(void)
             baked->r = light->color.r * (1.0f / 255.0f) * intensity;
             baked->g = light->color.g * (1.0f / 255.0f) * intensity;
             baked->b = light->color.b * (1.0f / 255.0f) * intensity;
-            if (quirk_light->type != LIGHT_TYPE_SUN) {
+            if (quirk_light->type == LIGHT_TYPE_SHADOW) {
                 baked->shadow = (int32_t)(intensity * 255.0f);
             }
             baked->pos = (XYZ_F) {
@@ -431,7 +439,17 @@ static void M_CreateLightList(M_ITEM_LIGHT *const il, const int16_t room_num)
     }
 
     M_FadeLightList(cur, il->n_lights[il->cur]);
-    M_FadeLightList(il->lights[1 - il->cur], il->n_lights[1 - il->cur]);
+
+    // Turns off each light of the previous room when its fade-out ends. The
+    // float fade can stop just above zero and leave the light active.
+    M_ITEM_ROOM_LIGHT *const prev = il->lights[1 - il->cur];
+    const int32_t prev_count = il->n_lights[1 - il->cur];
+    M_FadeLightList(prev, prev_count);
+    for (int32_t i = 0; i < prev_count; i++) {
+        if (prev[i].fcnt == 0) {
+            prev[i].active = false;
+        }
+    }
 }
 
 static bool M_HasRoom(const M_STAGED_LIST *const list)
@@ -439,18 +457,27 @@ static bool M_HasRoom(const M_STAGED_LIST *const list)
     return list->count < OUTPUT_TR4_MAX_STAGED_LIGHTS;
 }
 
-// Port of the retail SetupLight. Every light sits where it is relative to
-// the item, which the shader carries into the object space of the mesh being
-// drawn; the shadow lights only darken the ambient. A light fading out of the
-// previous room keeps the position it had when the item left that room.
+// Port of the retail SetupLight. The shader carries each light into the
+// object space of the mesh being drawn; the shadow lights only darken the
+// ambient. A light of the current room stays where it is in the world, as
+// the original measures it from the item in every frame. A light fading out
+// of the previous room keeps the position it had relative to the item when
+// the item left that room.
 static void M_StageLight(
-    const M_ITEM_ROOM_LIGHT *const light, M_STAGED_LIST *const list)
+    const M_ITEM_ROOM_LIGHT *const light, const bool is_current,
+    M_STAGED_LIST *const list)
 {
-    const XYZ_F pos = {
-        (float)(list->item_pos.x + light->rlp.x),
-        (float)(list->item_pos.y + light->rlp.y),
-        (float)(list->item_pos.z + light->rlp.z),
-    };
+    const XYZ_F pos = is_current
+        ? (XYZ_F) {
+              (float)light->ipos.x,
+              (float)light->ipos.y,
+              (float)light->ipos.z,
+          }
+        : (XYZ_F) {
+              (float)(list->item_pos.x + light->rlp.x),
+              (float)(list->item_pos.y + light->rlp.y),
+              (float)(list->item_pos.z + light->rlp.z),
+          };
     const XYZ_F dir = { light->nx, light->ny, light->nz };
 
     switch (light->type) {
@@ -512,6 +539,7 @@ static void M_StageLight(
             .range = light->cutoff,
             .att1 = m_CurrentIsProp ? 2.0f : 1.0f,
             .cone = light->outer,
+            .cone_inner = light->outer,
         };
         break;
 
@@ -522,6 +550,9 @@ static void M_StageLight(
             val2 = (int32_t)((val - light->outer)
                              / ((light->outer - light->inner) / (float)-val2));
         }
+        // Darkens only. Past the outer radius, the original formula turns
+        // negative and washes the item out to white while the shadow fades.
+        val2 = MAX(val2, 0);
         for (int32_t i = 0; i < 3; i++) {
             list->ambient[i] -= (float)val2;
             CLAMP(list->ambient[i], 0.0f, 255.0f);
@@ -544,6 +575,27 @@ static void M_StageDynamicLights(M_STAGED_LIST *const list)
         }
         const OUTPUT_DYNAMIC_LIGHT *const entry = Vector_Get(dynamic_lights, i);
         const LIGHT *const light = &entry->light;
+        const XYZ_F pos = {
+            (float)light->pos.x,
+            (float)light->pos.y,
+            (float)light->pos.z,
+        };
+        if (entry->kind == OUTPUT_DYNAMIC_LIGHT_SPOT) {
+            list->lights[list->count++] = (typeof(list->lights[0])) {
+                .type = M_STAGED_SPOT,
+                .pos = pos,
+                .dir = light->u.tr4.dir,
+                .r = light->color.r / 255.0f,
+                .g = light->color.g / 255.0f,
+                .b = light->color.b / 255.0f,
+                .range = light->u.tr4.cutoff,
+                .att1 = 1.0f,
+                .cone = light->u.tr4.outer_radius,
+                .cone_inner = light->u.tr4.inner_radius,
+            };
+            continue;
+        }
+
         const int32_t raw_falloff = light->u.legacy.falloff.value_1;
         const float range = (raw_falloff >> 1) + (raw_falloff >> 3);
         if (range <= 0.0f) {
@@ -552,11 +604,7 @@ static void M_StageDynamicLights(M_STAGED_LIST *const list)
 
         list->lights[list->count++] = (typeof(list->lights[0])) {
             .type = M_STAGED_POINT,
-            .pos = {
-                (float)light->pos.x,
-                (float)light->pos.y,
-                (float)light->pos.z,
-            },
+            .pos = pos,
             .r = light->color.r / 255.0f,
             .g = light->color.g / 255.0f,
             .b = light->color.b / 255.0f,
@@ -603,6 +651,17 @@ static M_ITEM_LIGHT *M_GetItemLight(const ITEM *const item)
     return M_GetLooseItemLight(item);
 }
 
+static float M_GetAmbientScale(const ITEM *const item)
+{
+    if (item == nullptr) {
+        return 1.0f;
+    }
+    const OBJECT *const obj = Object_Get(item->object_id);
+    return obj->get_ambient_scale_func != nullptr
+        ? obj->get_ambient_scale_func(item)
+        : 1.0f;
+}
+
 static void M_PrepareItemLight(M_ITEM_LIGHT *const il)
 {
     if (!il->used) {
@@ -640,6 +699,7 @@ static void M_CalculateItemLighting(
     m_CurrentIsProp = item != nullptr
         && Catalog_IDToSlot(CATALOG_OBJECTS, item->object_id, -1)
             >= M_FIRST_PROP_SLOT;
+    m_CurrentAmbientScale = M_GetAmbientScale(item);
     m_CurrentHasList = true;
 
     M_SetScalarFallback(il->ambient);
@@ -674,6 +734,7 @@ static void M_CalculateLight(const XYZ_32 pos, const int16_t room_num)
 
     m_CurrentItemLight = il;
     m_CurrentIsProp = false;
+    m_CurrentAmbientScale = 1.0f;
     m_CurrentHasList = true;
 
     M_SetScalarFallback(il->ambient);
@@ -703,9 +764,12 @@ static void M_FillInstanceLight(OUTPUT_LIGHT_INFO *const info)
         const M_ITEM_ROOM_LIGHT *const lights = il->lights[l];
         for (int32_t i = 0; i < il->n_lights[l]; i++) {
             if (lights[i].active) {
-                M_StageLight(&lights[i], &list);
+                M_StageLight(&lights[i], l == il->cur, &list);
             }
         }
+    }
+    for (int32_t i = 0; i < 3; i++) {
+        list.ambient[i] *= m_CurrentAmbientScale;
     }
     M_StageDynamicLights(&list);
 
@@ -757,8 +821,9 @@ static int32_t M_PlaceInstanceLights(
 }
 
 // Fills the slot with the light of the instance. Row 0 holds the ambient,
-// row 1 the item position, and row 2 where the lights start in the draw's
-// list and how many there are.
+// row 1 the item position, row 2 where the lights start in the draw's list
+// and how many there are, and row 3 the item position for the parent-side
+// ring of a joint. A joint mesh moves both item positions by its shifts.
 static void M_FillSlotLight(
     const OUTPUT_LIGHT_INFO *const info, const bool own, float out[7][4],
     OUTPUT_MESH_LIGHT_LIST *const lights)
@@ -784,9 +849,15 @@ static void M_FillSlotLight(
     for (int32_t i = 0; i < 3; i++) {
         out[0][i] = list->ambient[i] / 255.0f;
     }
-    out[1][0] = (float)list->item_pos.x;
-    out[1][1] = (float)list->item_pos.y;
-    out[1][2] = (float)list->item_pos.z;
+    out[1][0] = list->item_pos.x + info->tr4.item_shift.x;
+    out[1][1] = list->item_pos.y + info->tr4.item_shift.y;
+    out[1][2] = list->item_pos.z + info->tr4.item_shift.z;
+    if (info->tr4.has_joint_shift) {
+        out[3][0] = list->item_pos.x + info->tr4.joint_shift.x;
+        out[3][1] = list->item_pos.y + info->tr4.joint_shift.y;
+        out[3][2] = list->item_pos.z + info->tr4.joint_shift.z;
+        out[3][3] = 1.0f;
+    }
     if (list->count == 0) {
         return;
     }
@@ -799,7 +870,7 @@ static void M_FillSlotLight(
                      (float)light->type },
             .color = { light->r, light->g, light->b, light->range },
             .dir = { light->dir.x, light->dir.y, light->dir.z, light->att1 },
-            .cone = { light->cone },
+            .cone = { light->cone, light->cone_inner },
         };
     }
     out[2][0] = (float)M_PlaceInstanceLights(lights, src, list->count);
@@ -888,6 +959,37 @@ static void M_AddDynamicLightRGB(
     Vector_Add(Output_GetDynamicLights(), &light);
 }
 
+// Port of the beam light of the OG InitDynamicLighting and
+// InitItemDynamicLighting, a Direct3D spotlight that the binocular torch sets
+// up through LaraTorch.
+static void M_AddBeamLight(
+    const XYZ_32 start, const XYZ_32 end, const int32_t intensity)
+{
+    const float dx = (float)(end.x - start.x);
+    const float dy = (float)(end.y - start.y);
+    const float dz = (float)(end.z - start.z);
+    const float len = sqrtf(SQUARE(dx) + SQUARE(dy) + SQUARE(dz));
+
+    int32_t value = intensity;
+    CLAMP(value, 0, 255);
+    const OUTPUT_DYNAMIC_LIGHT light = {
+        .light = {
+            .pos = start,
+            .color = { .r = value, .g = value, .b = 0 },
+            .layout = LIGHT_LAYOUT_TR4,
+            .type = LIGHT_TYPE_SPOT,
+            .u.tr4 = {
+                .inner_radius = cosf(M_BEAM_UMBRA / 2.0f),
+                .outer_radius = cosf(M_BEAM_PENUMBRA / 2.0f),
+                .cutoff = M_BEAM_RANGE,
+                .dir = { dx / len, dy / len, dz / len },
+            },
+        },
+        .kind = OUTPUT_DYNAMIC_LIGHT_SPOT,
+    };
+    Vector_Add(Output_GetDynamicLights(), &light);
+}
+
 static void M_Init(void)
 {
     if (m_StagedPool == nullptr) {
@@ -965,6 +1067,7 @@ const LIGHTING_MODEL g_LightingModelTR4 = {
     .calculate_static_mesh_light = M_CalculateStaticMeshLight,
     .add_dynamic_light = Output_Lights_TR3_AddDynamicLight,
     .add_dynamic_light_rgb = M_AddDynamicLightRGB,
+    .add_beam_light = M_AddBeamLight,
     .begin_scene = M_BeginScene,
     .prepare_scene = Output_FogBulbs_PrepareScene,
     .animate = M_Animate,

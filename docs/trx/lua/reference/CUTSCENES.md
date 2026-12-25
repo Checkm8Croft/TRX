@@ -181,6 +181,22 @@ end)
   end)
   ```
 
+- <a id="cutscenes.set_node_visible" name="cutscenes.set_node_visible"></a>[lua]`trx.cutscenes.set_node_visible(actor, node, visible)`  
+  Whether one node of an actor is drawn. The original game hides a single
+  mesh of some actors for all or part of a scene.
+
+  It lasts as long as the cutscene, and every node starts out visible.
+
+  Parameters:
+  - <a id="cutscenes.set_node_visible.actor" name="cutscenes.set_node_visible.actor"></a>**`actor`** ([trx.cutscenes.ActorNum](#cutscenes.ActorNum)).
+  - <a id="cutscenes.set_node_visible.node" name="cutscenes.set_node_visible.node"></a>**`node`** ([trx.cutscenes.NodeNum](#cutscenes.NodeNum)).
+  - <a id="cutscenes.set_node_visible.visible" name="cutscenes.set_node_visible.visible"></a>**`visible`** (boolean). Whether the node is drawn.
+
+  Example:
+  ```lua
+  trx.cutscenes.set_node_visible(6, 0, false)
+  ```
+
 - <a id="cutscenes.set_node_mesh" name="cutscenes.set_node_mesh"></a>[lua]`trx.cutscenes.set_node_mesh(actor, node, object, [mesh_num])`  
   Draws another object's mesh in place of the one an actor's node carries.
   This is how a talking head goes on a body: the speech-head objects hold a
@@ -239,9 +255,9 @@ end)
 
 - <a id="cutscenes.set_lara_return" name="cutscenes.set_lara_return"></a>[lua]`trx.cutscenes.set_lara_return(pos, [rot])`  
   Places Lara where the next cutscene to end leaves her. A cutscene stands
-  her at its own origin while it plays and puts her back where it found her
-  afterwards; this says to put her somewhere else instead, as the original
-  game does for the scenes that carry her along.
+  her at its own origin, facing angle 0, while it plays and leaves her there
+  afterwards, as the original game does; this says to put her somewhere else
+  instead, as the original game does for the scenes that carry her along.
 
   It holds for one cutscene, whether named before [`trx.cutscenes.play`](#cutscenes.play) or
   while the scene runs, and is forgotten once she has been placed.

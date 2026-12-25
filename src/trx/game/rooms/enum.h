@@ -100,6 +100,16 @@ typedef enum {
     TT_CLIMB,
 } TRIGGER_TYPE;
 
+// Selects the commands of a key trigger that fire while Lara is still busy with
+// the animation that uses the receptacle.
+typedef enum {
+    KTP_ALL,
+    // Fires every command except the item commands.
+    KTP_CAMERA,
+    // Fires every command except the camera and flyby commands.
+    KTP_ITEMS,
+} KEY_TRIGGER_PART;
+
 typedef enum {
     // clang-format off
     LADDER_NONE    = 0,
@@ -118,3 +128,8 @@ typedef enum {
     MINE_CART_STOP,
     NUM_MINE_CART_TYPES,
 } MINE_CART_TYPE;
+
+typedef enum {
+    MOVER_LARA,
+    MOVER_OTHER,
+} ROOM_BLOCK_MOVER;

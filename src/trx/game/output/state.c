@@ -7,6 +7,7 @@
 #include <trx/game/const.h>
 #include <trx/game/game/state.h>
 #include <trx/game/interpolation.h>
+#include <trx/game/matrix.h>
 #include <trx/game/output/common.h>
 #include <trx/game/output/const.h>
 #include <trx/game/output/lights.h>
@@ -45,6 +46,8 @@ static float m_DepthUnits = 0.0f;
 static const ROOM *m_CurrentRoom = nullptr;
 static VIEWPORT_RECT m_ObjectScissor = {};
 static bool m_ObjectScissorEnabled = false;
+static bool m_IsMirrored = false;
+static int32_t m_MirrorPlane = 0;
 static int32_t m_LsAdder = 0;
 static int32_t m_LsDivider = 0;
 static XYZ_32 m_LsVectorView = {};
@@ -165,6 +168,40 @@ int32_t Output_GetFogStart(void)
 int32_t Output_GetFogEnd(void)
 {
     return m_FogEnd;
+}
+
+float Output_GetFogAmount(const XYZ_32 pos)
+{
+    if (!g_Config.rendering.enable_lighting) {
+        return 0.0f;
+    }
+
+    Matrix_Push();
+    *g_MatrixPtr = g_ViewMatrix;
+    Matrix_TranslateAbs32(pos);
+    const float x = (float)(g_MatrixPtr->_03 >> W2V_SHIFT);
+    const float y = (float)(g_MatrixPtr->_13 >> W2V_SHIFT);
+    const float z = (float)(g_MatrixPtr->_23 >> W2V_SHIFT);
+    Matrix_Pop();
+    const float dist = g_Config.visuals.enable_spherical_fog
+        ? sqrtf((x * x) + (y * y) + (z * z))
+        : z;
+    const float start = (float)Output_GetFogStart();
+    const float end = (float)Output_GetFogEnd();
+
+    float amount;
+    if (g_Config.rendering.enable_ps1_fog) {
+        const float near_dist = MAX(start, 1.0f);
+        const float far_dist = MAX(end, near_dist + 1.0f);
+        const float dqa = (1.0f / far_dist) - (1.0f / near_dist);
+        amount = ((1.0f / MAX(dist, 1.0f)) - (1.0f / near_dist)) / dqa;
+    } else if (end <= start) {
+        amount = dist >= end ? 1.0f : 0.0f;
+    } else {
+        amount = (dist - start) / (end - start);
+    }
+    CLAMP(amount, 0.0f, 1.0f);
+    return amount;
 }
 
 void Output_SetFogStart(const int32_t dist)
@@ -353,6 +390,31 @@ void Output_SetCurrentRoom(const ROOM *const room)
 const ROOM *Output_GetCurrentRoom(void)
 {
     return m_CurrentRoom;
+}
+
+void Output_BeginMirror(const int32_t z_plane)
+{
+    ASSERT(!m_IsMirrored);
+    m_IsMirrored = true;
+    m_MirrorPlane = z_plane;
+}
+
+void Output_EndMirror(void)
+{
+    ASSERT(m_IsMirrored);
+    m_IsMirrored = false;
+}
+
+bool Output_IsMirrored(void)
+{
+    return m_IsMirrored;
+}
+
+void Output_ApplyMirror(MATRIX *const cwmatrix, MATRIX *const wmatrix)
+{
+    if (m_IsMirrored) {
+        Matrix_ReflectZ_M(cwmatrix, wmatrix, m_MirrorPlane);
+    }
 }
 
 void Output_SetObjectScissor(const VIEWPORT_RECT *const rect)

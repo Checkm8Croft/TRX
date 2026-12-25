@@ -18,10 +18,12 @@
 #include <trx/game/items/carrier.h>
 #include <trx/game/lara.h>
 #include <trx/game/level/settings.h>
+#include <trx/game/lua/store.h>
 #include <trx/game/music.h>
 #include <trx/game/objects.h>
 #include <trx/game/objects/families.h>
 #include <trx/game/objects/general/flare_item.h>
+#include <trx/game/objects/general/switch_sequence.h>
 #include <trx/game/objects/links.h>
 #include <trx/game/output.h>
 #include <trx/game/pathing.h>
@@ -361,6 +363,8 @@ static RESULT M_ReadLara(JSON_READ_IO *const io)
     MUST(JSON_READ(io, "flare_age", &lara->flare.age));
     MUST(JSON_READ(io, "flare_frame", &lara->flare.frame_num));
     MUST(JSON_READ(io, "flare_control_left", &lara->flare.control));
+    lara->lit_torch = false;
+    SHOULD(JSON_READ_OPT(io, "lit_torch", &lara->lit_torch));
 
     // Read before the equipment, which draws the weapon in Lara's hand by
     // whether it carries its attachment.
@@ -1298,6 +1302,22 @@ static RESULT M_ReadMusicTrackFlags(JSON_READ_IO *const io)
     return OK;
 }
 
+static RESULT M_ReadLevelStats(JSON_READ_IO *const io, LEVEL_STATS *const stats)
+{
+    MUST(JSON_READ(io, "timer", &stats->timer));
+    MUST(JSON_READ(io, "ammo_hits", &stats->ammo_hits));
+    MUST(JSON_READ(io, "ammo_used", &stats->ammo_used));
+    MUST(JSON_READ(io, "medipacks_used", &stats->medipacks_used));
+    int32_t distance;
+    MUST(JSON_READ(io, "distance_travelled", &distance));
+    stats->distance_travelled = (uint32_t)distance;
+    MUST(JSON_READ(io, "kills", &stats->counts[STATS_CAT_KILLS]));
+    SHOULD(JSON_READ(io, "crystals", &stats->counts[STATS_CAT_CRYSTALS]));
+    MUST(JSON_READ(io, "pickups", &stats->counts[STATS_CAT_PICKUPS]));
+    MUST(JSON_READ(io, "secrets", &stats->secret_flags));
+    return OK;
+}
+
 static RESULT M_ReadResumeInfo(
     JSON_READ_IO *const io, RESUME_INFO *const resume)
 {
@@ -1374,18 +1394,7 @@ static RESULT M_ReadResumeInfo(
     resume->flare_age = 0;
     SHOULD(JSON_READ_OPT(io, "flare_age", &resume->flare_age));
 
-    MUST(JSON_READ(io, "timer", &resume->stats.timer));
-    MUST(JSON_READ(io, "ammo_hits", &resume->stats.ammo_hits));
-    MUST(JSON_READ(io, "ammo_used", &resume->stats.ammo_used));
-    MUST(JSON_READ(io, "medipacks_used", &resume->stats.medipacks_used));
-    int32_t distance;
-    MUST(JSON_READ(io, "distance_travelled", &distance));
-    resume->stats.distance_travelled = (uint32_t)distance;
-    MUST(JSON_READ(io, "kills", &resume->stats.counts[STATS_CAT_KILLS]));
-    SHOULD(
-        JSON_READ(io, "crystals", &resume->stats.counts[STATS_CAT_CRYSTALS]));
-    MUST(JSON_READ(io, "pickups", &resume->stats.counts[STATS_CAT_PICKUPS]));
-    MUST(JSON_READ(io, "secrets", &resume->stats.secret_flags));
+    MUST(M_ReadLevelStats(io, &resume->stats));
     SHOULD(JSON_READ_OPT(io, "death_count", &resume->stats.death_count));
     Stats_UpdateSecrets(&resume->stats);
     return OK;
@@ -1430,6 +1439,65 @@ static RESULT M_LoadWaypoints(JSON_READ_IO *const io)
         MUST(JSON_READ(io, "waypoint_highest", &waypoint_highest));
         Waypoint_SetHighest(waypoint_highest);
     }
+    return OK;
+}
+
+static RESULT M_LoadSwitchSequence(JSON_READ_IO *const io)
+{
+    // Introduced in TRX 1.13
+    SwitchSequence_Reset();
+    if (!JSON_ReadIO_HasKey(io, "switch_sequence")) {
+        return OK;
+    }
+
+    SWITCH_SEQUENCE_STATE state = {};
+    MUST(JSON_PUSH(io, "switch_sequence"));
+    MUST(JSON_READ_OPT(io, "step", &state.step));
+    MUST(JSON_READ_OPT(io, "used_mask", &state.used_mask));
+    if (JSON_ReadIO_HasKey(io, "entries")) {
+        MUST(JSON_PUSH(io, "entries"));
+        const int32_t count = MIN(JSON_ARRAY_LEN(io), SWITCH_SEQUENCE_LENGTH);
+        for (int32_t i = 0; i < count; i++) {
+            MUST(JSON_READ_A(io, i, &state.entries[i]));
+        }
+        MUST(JSON_POP(io));
+    }
+    MUST(JSON_POP(io));
+
+    SwitchSequence_SetState(&state);
+    return OK;
+}
+
+static RESULT M_ReadMusicFlags(JSON_READ_IO *const io)
+{
+    // Prefer named music flags when present. Positional flags remain for saves
+    // that do not carry names.
+    if (JSON_ReadIO_HasKey(io, "track_flags")) {
+        MUST(JSON_PUSH(io, "track_flags"));
+        MUST(M_ReadMusicTrackFlagsByTrack(io));
+        MUST(JSON_POP(io));
+    } else {
+        MUST(JSON_PUSH(io, "flags"));
+        MUST(M_ReadMusicTrackFlags(io));
+        MUST(JSON_POP(io));
+    }
+    return OK;
+}
+
+static RESULT M_ReadSpentAIMarkers(JSON_READ_IO *const io)
+{
+    // Introduced in TRX 1.11
+    if (!JSON_ReadIO_HasKey(io, "spent_ai_markers")) {
+        return OK;
+    }
+    MUST(JSON_PUSH(io, "spent_ai_markers"));
+    const size_t count = JSON_ARRAY_LEN(io);
+    for (size_t i = 0; i < count; i++) {
+        int32_t item_num = NO_ITEM;
+        MUST(JSON_READ_A(io, i, &item_num));
+        Creature_SetAIObjectSpent(Item_Get(item_num));
+    }
+    MUST(JSON_POP(io));
     return OK;
 }
 
@@ -1517,7 +1585,7 @@ RESULT SG_File_LoadFlipmaps(JSON_READ_IO *const io)
     const size_t count = JSON_ARRAY_LEN(io);
     if (count != MAX_FLIP_MAPS) {
         return JSON_ReadIO_Fail(
-            io, "expected %d flipmap elements, got %d", MAX_FLIP_MAPS, count);
+            io, "expected %d flipmap elements, got %zu", MAX_FLIP_MAPS, count);
     }
     for (size_t i = 0; i < count; i++) {
         uint32_t flags;
@@ -1539,8 +1607,8 @@ RESULT SG_File_LoadCameras(JSON_READ_IO *const io)
         const size_t count = JSON_ARRAY_LEN(io);
         if (count != (size_t)Camera_GetFixedObjectCount()) {
             return JSON_ReadIO_Fail(
-                io, "expected %d cameras, got %d", Camera_GetFixedObjectCount(),
-                count);
+                io, "expected %d cameras, got %zu",
+                Camera_GetFixedObjectCount(), count);
         }
         for (size_t i = 0; i < count; i++) {
             OBJECT_VECTOR *const object = Camera_GetFixedObject(i);
@@ -1555,7 +1623,7 @@ RESULT SG_File_LoadCameras(JSON_READ_IO *const io)
         const int32_t expected_count = Camera_GetSequenceCount();
         if (count != (size_t)expected_count) {
             return JSON_ReadIO_Fail(
-                io, "expected %d flyby sequences, got %d", expected_count,
+                io, "expected %d flyby sequences, got %zu", expected_count,
                 count);
         }
         for (size_t i = 0; i < count; i++) {
@@ -1646,17 +1714,7 @@ RESULT SG_File_LoadMusic(JSON_READ_IO *const io)
     MUST(JSON_PUSH(io, "current"));
     MUST(M_ReadMusicTracks(io));
     MUST(JSON_POP(io));
-    // Prefer named music flags when present. Positional flags remain for saves
-    // that do not carry names.
-    if (JSON_ReadIO_HasKey(io, "track_flags")) {
-        MUST(JSON_PUSH(io, "track_flags"));
-        MUST(M_ReadMusicTrackFlagsByTrack(io));
-        MUST(JSON_POP(io));
-    } else {
-        MUST(JSON_PUSH(io, "flags"));
-        MUST(M_ReadMusicTrackFlags(io));
-        MUST(JSON_POP(io));
-    }
+    MUST(M_ReadMusicFlags(io));
     MUST(JSON_POP(io));
     return OK;
 }
@@ -1740,6 +1798,23 @@ RESULT SG_File_LoadMisc(JSON_READ_IO *const io)
         Output_SetTimeInGame(sunset_timer);
     }
 
+    if (JSON_ReadIO_HasKey(io, "sky_layer_pos")) {
+        MUST(JSON_PUSH(io, "sky_layer_pos"));
+        const size_t count = JSON_ARRAY_LEN(io);
+        for (size_t i = 0; i < count && i < OUTPUT_SKY_LAYER_COUNT; i++) {
+            int32_t pos = 0;
+            MUST(JSON_READ_A(io, i, &pos));
+            Output_Sky_SetLayerPos(i, pos);
+        }
+        MUST(JSON_POP(io));
+    }
+
+    if (JSON_ReadIO_HasKey(io, "train_floor_pos")) {
+        int32_t train_floor_pos = 0;
+        MUST(JSON_READ(io, "train_floor_pos", &train_floor_pos));
+        Output_TrainFloor_SetMapPos(train_floor_pos);
+    }
+
     {
         // Introduced in TRX 1.4
         int32_t rng_control_seed = 0;
@@ -1762,18 +1837,13 @@ RESULT SG_File_LoadMisc(JSON_READ_IO *const io)
 
     MUST(M_LoadWaypoints(io));
 
+    MUST(M_LoadSwitchSequence(io));
+    MUST(M_ReadSpentAIMarkers(io));
+
     {
-        // Introduced in TRX 1.11
-        if (JSON_ReadIO_HasKey(io, "spent_ai_markers")) {
-            MUST(JSON_PUSH(io, "spent_ai_markers"));
-            const size_t count = JSON_ARRAY_LEN(io);
-            for (size_t i = 0; i < count; i++) {
-                int32_t item_num = NO_ITEM;
-                MUST(JSON_READ_A(io, i, &item_num));
-                Creature_SetAIObjectSpent(Item_Get(item_num));
-            }
-            MUST(JSON_POP(io));
-        }
+        int32_t hub_entry_start = 0;
+        MUST(JSON_READ_OPT(io, "hub_entry_start", &hub_entry_start));
+        Hub_SetEntryStartIndex(Game_GetCurrentLevel(), hub_entry_start);
     }
 
     {
@@ -1826,6 +1896,50 @@ RESULT SG_File_LoadLevelEndMisc(JSON_READ_IO *const io)
     MUST(JSON_READ(io, "hub_lara_start", &hub_lara_start));
     Hub_SetLaraStartIndex(hub_lara_start);
 
+    OBJECT_ID hub_vehicle = NO_OBJECT;
+    if (JSON_ReadIO_HasKey(io, "hub_vehicle")) {
+        MUST(SaveGame_ReadIdentity(
+            io, "hub_vehicle", "hub_vehicle_key", CATALOG_OBJECTS,
+            &hub_vehicle));
+    }
+    Hub_SetVehicle(hub_vehicle);
+
     MUST(JSON_POP(io));
+    return OK;
+}
+
+RESULT SG_File_LoadLevelState(
+    JSON_READ_IO *const io, const GF_LEVEL *const level)
+{
+    MUST(SG_File_LoadFlipmaps(io));
+    MUST(Room_LoadShatteredStatics(io));
+    MUST(SG_File_LoadCameras(io));
+    MUST(SG_File_LoadItems(io));
+
+    MUST(JSON_PUSH(io, "music"));
+    MUST(M_ReadMusicFlags(io));
+    MUSIC_SLOT ambient_track = MX_INACTIVE;
+    MUST(JSON_READ_OPT(io, "ambient", &ambient_track));
+    if (ambient_track != MX_INACTIVE) {
+        Music_PlayBySlot(ambient_track, MPM_LOOP);
+    }
+    MUST(JSON_POP(io));
+
+    MUST(M_ReadSpentAIMarkers(io));
+    MUST(M_LoadSwitchSequence(io));
+
+    // The level's statistics are those Lara left it with. A death since then
+    // still counts.
+    RESUME_INFO *const resume = SG_Resume_GetEntry(level);
+    if (resume != nullptr && JSON_ReadIO_HasKey(io, "stats")) {
+        const int32_t death_count = resume->stats.death_count;
+        MUST(JSON_PUSH(io, "stats"));
+        MUST(M_ReadLevelStats(io, &resume->stats));
+        MUST(JSON_POP(io));
+        resume->stats.death_count = death_count;
+        Stats_UpdateSecrets(&resume->stats);
+    }
+
+    MUST(LUA_Store_LoadLevel(io));
     return OK;
 }

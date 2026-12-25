@@ -55,6 +55,10 @@ void Matrix_ShearW2V(float kx, float ky);
 // fit its screen.
 void Matrix_SquashW2V(void);
 
+// Reflects a mesh placement across the plane at the given world z position.
+// The camera matrix takes the same reflection through the view.
+void Matrix_ReflectZ_M(MATRIX *cwmatrix, MATRIX *wmatrix, int32_t z_plane);
+
 bool Matrix_Push(void);
 bool Matrix_PushUnit(void);
 void Matrix_Pop(void);
@@ -81,6 +85,11 @@ void Matrix_Slerp3x3_M(MATRIX *lhs_out, const MATRIX *rhs, double t);
 // on X, two triples half a turn apart on Y and Z can name the same rotation,
 // and meeting them in the middle points the other way.
 XYZ_16 Matrix_SlerpRot16(XYZ_16 rotation_1, XYZ_16 rotation_2, double t);
+
+// Returns the angle of the shortest turn from one rotation to the other, from
+// 0 to half a turn. The three angles apart from each other do not give it:
+// two triples far apart on each axis can name nearly the same rotation.
+int32_t Matrix_GetTurnRot16(XYZ_16 rotation_1, XYZ_16 rotation_2);
 
 void Matrix_Mul3x3(const MATRIX *rhs);
 

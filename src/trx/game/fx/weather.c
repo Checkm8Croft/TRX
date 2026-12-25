@@ -14,6 +14,7 @@
 #include <trx/game/objects/families.h>
 #include <trx/game/output.h>
 #include <trx/game/output/shaders/mesh.h>
+#include <trx/game/output/sky.h>
 #include <trx/game/output/sources/poly_fx.h>
 #include <trx/game/output/state.h>
 #include <trx/game/output/vars.h>
@@ -35,7 +36,6 @@
 #define M_RAIN_NEAR 4096
 #define M_RAIN_MAX_REACH (32 * WALL_L)
 #define M_RAIN_TURN_MARGIN (DEG_45 / 2)
-#define M_RAIN_FALL_SPAN (4 * WALL_L)
 #define M_RAIN_BASE_Y_OFF (-WALL_L)
 #define M_RAIN_BASE_YV 16
 #define M_RAIN_YV_RND_MASK 7
@@ -45,7 +45,8 @@
 #define M_MAX_SPLASHES 1024
 #define M_BASE_SPLASHES 8
 #define M_SPLASH_SCALE 0.3f
-#define M_MAX_SPARK_SPLASHES 50
+#define M_MAX_SPARK_SPLASHES 12
+#define M_MAX_SPARK_SPLASH_SPOTS (M_MAX_SPARK_SPLASHES * 2)
 #define M_SPARK_SPLASH_REACH (8 * WALL_L)
 
 #define M_SNOW_SPAWN_DIST_MASK 0xFFF
@@ -59,7 +60,6 @@ typedef struct {
     XYZ_32 prev_pos;
     int32_t prev_yv;
     XYZ_32 vel;
-    int32_t land_y;
     uint8_t life;
 } M_RAINDROP;
 
@@ -69,6 +69,11 @@ typedef struct {
     int16_t frame_num;
     bool on;
 } M_SPLASH;
+
+typedef struct {
+    XYZ_32 pos;
+    float depth;
+} M_SPLASH_SPOT;
 
 typedef struct {
     XYZ_32 pos;
@@ -218,14 +223,23 @@ static bool M_SpawnParticle(XYZ_32 *const pos)
 
 // Finds where rain falling through a point lands: the floor below it, or the
 // water surface where the floor is under water. Reports failure where the
-// landing is not in an outside room.
+// landing is not in an outside room, or where no drop that spawns around the
+// base position can fall to it.
 static bool M_FindLanding(
-    const XYZ_32 pos, int32_t *const out_ceiling, XYZ_32 *const out_pos,
+    const XYZ_32 base_pos, const XYZ_32 pos, XYZ_32 *const out_pos,
     int16_t *const out_room_num)
 {
     int32_t ceiling;
     int32_t floor;
     if (!Room_GetOutsideColumn(pos.x, pos.z, &ceiling, &floor)) {
+        return false;
+    }
+
+    const int32_t top = MAX(ceiling + 1, base_pos.y - M_RAIN_Y_RND_MASK);
+    if (top > base_pos.y || top >= floor
+        || Room_GetOutsideStatus(
+               (XYZ_32) { pos.x, top, pos.z }, nullptr, nullptr)
+            != 1) {
         return false;
     }
 
@@ -241,16 +255,13 @@ static bool M_FindLanding(
             return false;
         }
     }
-    *out_ceiling = ceiling;
     *out_pos = (XYZ_32) { pos.x, height, pos.z };
     *out_room_num = room_num;
     return true;
 }
 
-// Starts a drop over a random spot of open sky, up to a few blocks above
-// where it lands, so that it lands within its life wherever the floor stands.
-// The drop keeps the height it lands at rather than testing the rooms as it
-// falls.
+// Starts a drop over a random spot of the rain, up to two blocks above the
+// base position, where that spot is in an outside room.
 static void M_SpawnRainDrop(
     M_RAINDROP *const drop, const int32_t reach, const int32_t wedge)
 {
@@ -260,19 +271,11 @@ static void M_SpawnRainDrop(
     }
 
     XYZ_32 pos = M_GetSpreadPos(base_pos, reach, wedge);
-    int32_t ceiling;
-    XYZ_32 landing;
-    int16_t room_num;
-    if (!M_FindLanding(pos, &ceiling, &landing, &room_num)) {
+    pos.y -= Random_GetDraw() & M_RAIN_Y_RND_MASK;
+    if (pos.x == 0 || Room_GetOutsideStatus(pos, nullptr, nullptr) != 1) {
         return;
     }
-    const int32_t span = MIN(landing.y - ceiling - 1, M_RAIN_FALL_SPAN);
-    if (span <= 0 || pos.x == 0) {
-        return;
-    }
-    pos.y = landing.y - 1 - ((Random_GetDraw() * span) >> 15);
     drop->pos = pos;
-    drop->land_y = landing.y;
 
     drop->vel.y =
         (uint8_t)((Random_GetDraw() & M_RAIN_YV_RND_MASK) + M_RAIN_BASE_YV);
@@ -298,12 +301,46 @@ static void M_AddSplash(const XYZ_32 pos, const int16_t room_num)
     }
 }
 
+// Returns how far the spot lies ahead of the camera along the view direction
+// in the horizontal plane, or a negative value where the spot lies outside the
+// wedge in view.
+static float M_GetSplashDepth(
+    const XYZ_32 pos, const float dir_x, const float dir_z,
+    const float cos_wedge)
+{
+    const float dx = (float)(pos.x - g_Camera.pos.pos.x);
+    const float dz = (float)(pos.z - g_Camera.pos.pos.z);
+    const float depth = dx * dir_x + dz * dir_z;
+    if (depth <= 0.0f || depth < sqrtf(dx * dx + dz * dz) * cos_wedge) {
+        return -1.0f;
+    }
+    return depth;
+}
+
+// Keeps the nearest spots in the list, nearest first, and returns the new
+// length of the list.
+static int32_t M_AddSplashSpot(
+    M_SPLASH_SPOT *const spots, const int32_t num_spots, const XYZ_32 pos,
+    const float depth)
+{
+    int32_t i = MIN(num_spots, M_MAX_SPARK_SPLASH_SPOTS - 1);
+    if (num_spots == M_MAX_SPARK_SPLASH_SPOTS && depth >= spots[i].depth) {
+        return num_spots;
+    }
+    while (i > 0 && spots[i - 1].depth > depth) {
+        spots[i] = spots[i - 1];
+        i--;
+    }
+    spots[i] = (M_SPLASH_SPOT) { .pos = pos, .depth = depth };
+    return MIN(num_spots + 1, M_MAX_SPARK_SPLASH_SPOTS);
+}
+
 // Starts splashes at random spots on the floor that the rain reaches, spread
 // as the drops are. They are not made where the drops land, so that a drop
 // costs no floor test.
 // Where the game has no splash sprites, the splash is a few tiny sparks. They
 // share the pool with every other spark, so they come only near enough to be
-// seen, and only a few at a time.
+// seen, and only a few at a time, from the nearest spots in view.
 static void M_SpawnSplashes(int32_t reach, int32_t wedge)
 {
     if (!g_Config.visuals.enable_rain_splashes) {
@@ -321,21 +358,46 @@ static void M_SpawnSplashes(int32_t reach, int32_t wedge)
     }
     const int32_t count =
         (int32_t)(M_BASE_SPLASHES * m_Severity * M_GetRainSpread(reach, wedge));
-    int32_t num_sparks = 0;
+    if (has_sprites) {
+        for (int32_t i = 0; i < count; i++) {
+            const XYZ_32 pos = M_GetSpreadPos(base_pos, reach, wedge);
+            XYZ_32 landing;
+            int16_t room_num;
+            if (M_FindLanding(base_pos, pos, &landing, &room_num)) {
+                M_AddSplash(landing, room_num);
+            }
+        }
+        return;
+    }
+
+    float dir_x = (float)(g_Camera.target.x - g_Camera.pos.x);
+    float dir_z = (float)(g_Camera.target.z - g_Camera.pos.z);
+    const float dir_len = sqrtf(dir_x * dir_x + dir_z * dir_z);
+    if (dir_len == 0.0f) {
+        return;
+    }
+    dir_x /= dir_len;
+    dir_z /= dir_len;
+    const float cos_wedge = Math_Cos(wedge) / (float)(1 << W2V_SHIFT);
+
+    M_SPLASH_SPOT spots[M_MAX_SPARK_SPLASH_SPOTS];
+    int32_t num_spots = 0;
     for (int32_t i = 0; i < count; i++) {
         const XYZ_32 pos = M_GetSpreadPos(base_pos, reach, wedge);
+        const float depth = M_GetSplashDepth(pos, dir_x, dir_z, cos_wedge);
+        if (depth >= 0.0f) {
+            num_spots = M_AddSplashSpot(spots, num_spots, pos, depth);
+        }
+    }
 
-        int32_t ceiling;
+    int32_t num_splashes = 0;
+    for (int32_t i = 0; i < num_spots && num_splashes < M_MAX_SPARK_SPLASHES;
+         i++) {
         XYZ_32 landing;
         int16_t room_num;
-        if (!M_FindLanding(pos, &ceiling, &landing, &room_num)) {
-            continue;
-        }
-        if (has_sprites) {
-            M_AddSplash(landing, room_num);
-        } else if (num_sparks < M_MAX_SPARK_SPLASHES) {
+        if (M_FindLanding(base_pos, spots[i].pos, &landing, &room_num)) {
             Sparks_TriggerRainSplash(landing);
-            num_sparks++;
+            num_splashes++;
         }
     }
 }
@@ -406,7 +468,12 @@ static void M_UpdateRain(void)
         drop->prev_pos = drop->pos;
         drop->prev_yv = drop->vel.y;
 
-        if (drop->pos.y >= drop->land_y || drop->life > 240
+        int16_t room_num = NO_ROOM;
+        const int32_t outside =
+            Room_GetOutsideStatus(drop->pos, nullptr, &room_num);
+        if (outside == -2
+            || (room_num != NO_ROOM && Room_Get(room_num)->flags.underwater)
+            || drop->life > 240
             || ABS(g_Camera.pos.x - drop->pos.x) > max_distance
             || ABS(g_Camera.pos.z - drop->pos.z) > max_distance) {
             drop->pos.x = 0;
@@ -758,14 +825,6 @@ static RESULT M_LoadRain(JSON_READ_IO *const io)
         MUST(JSON_POP(io));
         drop->prev_pos = drop->pos;
         drop->prev_yv = drop->vel.y;
-        int32_t ceiling;
-        XYZ_32 landing;
-        int16_t room_num;
-        if (M_FindLanding(drop->pos, &ceiling, &landing, &room_num)) {
-            drop->land_y = landing.y;
-        } else {
-            drop->pos.x = 0;
-        }
     }
     return OK;
 }
@@ -871,6 +930,11 @@ void FX_Weather_SetSeverity(const float severity)
 {
     m_Severity = severity;
     CLAMP(m_Severity, 0.0f, (float)WEATHER_SEVERITY_MAX);
+}
+
+void FX_Weather_StrikeLightning(void)
+{
+    Output_Sky_StrikeLightning();
 }
 
 static const FX_MODULE m_Module = {

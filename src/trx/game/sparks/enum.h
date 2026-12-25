@@ -3,6 +3,7 @@
 enum {
     // clang-format off
     SPARK_F_NONE          = 0x0,
+    SPARK_F_DEADLY        = 0x1,
     SPARK_F_SCALE         = 0x2,
     SPARK_F_BLOOD         = 0x4,
     SPARK_F_SPRITE        = 0x8,
@@ -15,7 +16,16 @@ enum {
     SPARK_F_UNDERWATER    = 0x800,
     SPARK_F_ATTACHED_NODE = 0x1000,
     SPARK_F_GREEN         = 0x2000,
+    SPARK_F_MIRROR        = 0x4000,
+    SPARK_F_SMOKE         = 0x8000,
     // clang-format on
+};
+
+// The places on an item that a spark can follow, which name an offset in one
+// of its meshes.
+enum {
+    SPARK_NODE_LARA_TORCH = 12,
+    SPARK_NODE_TORCH_ITEM = 13,
 };
 
 typedef enum {
@@ -49,7 +59,7 @@ typedef enum {
     SPARK_TYPE_BUBBLE       = 37, // OG TR4 13
     SPARK_TYPE_LASER_SIGHT  = 38, // OG TR4 14
     SPARK_TYPE_BLOOD        = 39, // OG TR4 15
-    SPARK_TYPE_UNKNOWN_10   = 40, // OG TR4 28
+    SPARK_TYPE_LIGHTNING    = 40, // OG TR4 28
     SPARK_TYPE_LENS_FLARE_2 = 41, // OG TR4 29
     SPARK_TYPE_LENS_FLARE_3 = 42, // OG TR4 30
     SPARK_TYPE_LENS_FLARE_4 = 43, // OG TR4 31
@@ -73,4 +83,6 @@ typedef enum {
     SPARK_CONTEXT_SMOKE,
     SPARK_CONTEXT_SPLASH,
     SPARK_CONTEXT_WATER_MIST,
+    // Saves store the context as a number, so new contexts go last.
+    SPARK_CONTEXT_RAIN,
 } SPARK_CONTEXT;

@@ -279,10 +279,11 @@ vec3 shadeTR4(
     bool saturate = uLightingCurve == LIGHTING_CURVE_SATURATE;
     // An unlit color is a plain color that modulates the texture, as the OG
     // draws its effects, unless VERT_OVERBRIGHT marks it as light on the
-    // 128-neutral scale.
-    bool neutral_scale = uLightingEnabled == 0
-        || (flags & VERT_NO_LIGHTING) == 0u
-        || (flags & (VERT_FLAT_SHADED | VERT_OVERBRIGHT)) != 0u;
+    // 128-neutral scale. A flat-shaded color is always a plain color, so it
+    // keeps its full brightness with every lighting curve.
+    bool neutral_scale = (flags & VERT_FLAT_SHADED) == 0u
+        && (uLightingEnabled == 0 || (flags & VERT_NO_LIGHTING) == 0u
+            || (flags & VERT_OVERBRIGHT) != 0u);
     vec3 L = lightIn
             * ((overbright || saturate) && neutral_scale ? 255.0 / 128.0 : 1.0)
         + lightAdd;
@@ -456,7 +457,7 @@ void main(void) {
     vec3 lightIn;
     vec3 modulate;
     if ((gOut.flags & VERT_FLAT_SHADED) != 0u) {
-        lightIn = vec3(128.0 / 255.0); // neutral: no lighting, no overbright
+        lightIn = vec3(1.0);
         modulate = inColor.rgb;
     } else if (uLightingEnabled == 0) {
         lightIn = vec3(128.0 / 255.0);
@@ -468,7 +469,8 @@ void main(void) {
                 I_AMBIENT_SPAN_ENABLED
                     ? mix(I_AMBIENT_SPAN_FROM.rgb, I_TR4_AMBIENT.rgb,
                           clamp(inTintFactor, 0.0, 1.0))
-                    : I_TR4_AMBIENT.rgb);
+                    : I_TR4_AMBIENT.rgb,
+                clamp(inTintFactor, 0.0, 1.0));
             // White for regular meshes; mesh policies may recolor vertices
             // (e.g. the skybox fog gradient faces are painted black).
             modulate = inColor.rgb;
@@ -496,7 +498,8 @@ void main(void) {
         gOut.colorSub = shadeTR4(
             lightObjectsTR4(
                 inNormal.xyz, inPosition.xyz,
-                I_TR4_AMBIENT.rgb + I_SUBMERGED_AMBIENT_DELTA.rgb), modulate,
+                I_TR4_AMBIENT.rgb + I_SUBMERGED_AMBIENT_DELTA.rgb,
+                clamp(inTintFactor, 0.0, 1.0)), modulate,
             lr.add, tintReg, gamma_exp, gOut.flags, add);
         gOut.addSub = add;
     }

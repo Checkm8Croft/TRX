@@ -22,6 +22,7 @@
 #include <trx/game/paths.h>
 #include <trx/game/phase.h>
 #include <trx/game/phase/phase_loading_camera.h>
+#include <trx/game/rooms.h>
 #include <trx/game/savegame.h>
 #include <trx/game/stats.h>
 #include <trx/game/waypoint.h>
@@ -49,6 +50,7 @@
     X(GFS_ADD_SECRET_REWARD, M_HandleInventoryModifier)                        \
     X(GFS_REMOVE_FLARES,     M_HandleInventoryModifier)                        \
     X(GFS_REMOVE_BINOCULARS, M_HandleInventoryModifier)                        \
+    X(GFS_REMOVE_ITEM,       M_HandleInventoryModifier)                        \
     X(GFS_RESET_HUB,         M_HandleInventoryModifier)                        \
     X(GFS_LOADING_SCREEN,    M_HandlePicture)                                  \
     X(GFS_LOADING_CAMERA,    M_HandleLoadingCamera)                            \
@@ -62,6 +64,7 @@
     X(GFS_SETUP_UV_ROTATE,   M_HandleSetupUVRotate)                            \
     X(GFS_ENABLE_LIGHTNING,  M_HandleEnableLightning)                          \
     X(GFS_SETUP_LENS_FLARE,  M_HandleSetupLensFlare)                          \
+    X(GFS_SETUP_MIRROR,      M_HandleSetupMirror)                             \
     X(GFS_DISABLE_FLOOR,     M_HandleDisableFloor)
 // clang-format on
 
@@ -108,6 +111,49 @@ static void M_StoreGameToNextLevel(
     }
 }
 
+static bool M_IsPlayed(const GF_LEVEL *const level)
+{
+    for (int32_t i = 0; i < level->sequence.length; i++) {
+        if (level->sequence.events[i].type == GFS_LOOP_GAME) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Returns whether an FMV plays between the given event and the start of play.
+// A loading picture cannot hand over to the level across an FMV.
+static bool M_IsBeforeFMV(
+    const GF_SEQUENCE *const sequence, const int32_t event_idx)
+{
+    for (int32_t i = event_idx + 1; i < sequence->length; i++) {
+        const GF_SEQUENCE_EVENT_TYPE type = sequence->events[i].type;
+        if (type == GFS_LOOP_GAME) {
+            return false;
+        } else if (type == GFS_PLAY_FMV) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Returns the level whose reset_hub events apply as Lara leaves the given one.
+// A level that is never played, such as the second Sacred Lake in TR4, only
+// passes her on, so the events of the level before it apply.
+static const GF_LEVEL *M_GetHubOrigin(const GF_LEVEL *const level)
+{
+    if (M_IsPlayed(level)) {
+        return level;
+    }
+    const RESUME_INFO *const resume = SG_Resume_GetEntry(level);
+    if (resume == nullptr || resume->prev_level < 0) {
+        return level;
+    }
+    const GF_LEVEL *const prev_level =
+        GF_GetLevel(GFLT_MAIN, resume->prev_level);
+    return prev_level != nullptr ? prev_level : level;
+}
+
 static const GF_LEVEL *M_GetCanonicalNextLevel(const GF_LEVEL *const level)
 {
     // Canonical order is still used for regular level flow; resume inheritance
@@ -139,10 +185,7 @@ M_GF_HANDLER(M_HandleLevelComplete)
         return OK;
     }
     M_StoreGameToNextLevel(current_level, next_level);
-    GF_InventoryModifier_ApplyHubReset(current_level, next_level);
-    if (GF_IsHubReset(current_level, next_level)) {
-        Waypoint_Reset();
-    }
+    GF_ApplyHubReset(current_level, next_level);
     RESUME_INFO *const next_resume = SG_Resume_GetEntry(next_level);
     if (next_resume != nullptr) {
         next_resume->prev_level = current_level->num;
@@ -178,12 +221,19 @@ M_GF_HANDLER(M_HandlePlayLevel)
         }
     }
 
-    if (Lara_GetItem() != nullptr) {
-        Lara_Initialise(level);
-    }
-
+    // Before the state of a remembered level goes back, so that its ambient
+    // track plays on.
     if (level->music_track != MX_INACTIVE) {
         Music_Stop();
+    }
+
+    if (seq_ctx != GFSC_SAVED
+        && (level->type == GFL_NORMAL || level->type == GFL_BONUS)) {
+        SHOULD(Hub_RestoreLevel(level));
+    }
+
+    if (Lara_GetItem() != nullptr) {
+        Lara_Initialise(level);
     }
 
     // post load
@@ -330,7 +380,7 @@ M_GF_HANDLER(M_HandlePicture)
     }
 
     GF_DISPLAY_PICTURE_DATA *data = event->data;
-    if (data->path == nullptr) {
+    if (data->path == nullptr && event->type == GFS_LOADING_SCREEN) {
         *out_cmd = gf_cmd;
         return OK;
     }
@@ -348,7 +398,9 @@ M_GF_HANDLER(M_HandlePicture)
         .display_time = data->display_time,
         .fade_in_time = data->fade_in_time,
         .fade_out_time = data->fade_out_time,
-        .loading_pic = event->type == GFS_LOADING_SCREEN,
+        .loading_pic = event->type == GFS_LOADING_SCREEN
+            && !M_IsBeforeFMV(sequence, event_idx),
+        .is_legal = data->is_legal,
         .block_cross_fade_in = is_after_fmv,
     });
     gf_cmd = PhaseExecutor_Run(phase);
@@ -618,6 +670,17 @@ M_GF_HANDLER(M_HandleSetupLensFlare)
     return OK;
 }
 
+M_GF_HANDLER(M_HandleSetupMirror)
+{
+    if (seq_ctx != GFSC_STORY) {
+        const GF_SEQUENCE_EVENT *const event = &sequence->events[event_idx];
+        const GF_SETUP_MIRROR_DATA *const data = event->data;
+        Room_SetMirror(data->room_num, data->z_plane);
+    }
+    *out_cmd = (GF_COMMAND) { .action = GF_NOOP };
+    return OK;
+}
+
 M_GF_HANDLER(M_HandleDisableFloor)
 {
     GF_COMMAND gf_cmd = { .action = GF_NOOP };
@@ -627,6 +690,17 @@ M_GF_HANDLER(M_HandleDisableFloor)
     }
     *out_cmd = gf_cmd;
     return OK;
+}
+
+void GF_ApplyHubReset(
+    const GF_LEVEL *const level, const GF_LEVEL *const next_level)
+{
+    const GF_LEVEL *const hub_origin = M_GetHubOrigin(level);
+    GF_InventoryModifier_ApplyHubReset(hub_origin, next_level);
+    if (GF_IsHubReset(hub_origin, next_level)) {
+        Waypoint_Reset();
+        Hub_Reset();
+    }
 }
 
 bool GF_IsLevelEnding(void)

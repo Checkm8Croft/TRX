@@ -8,6 +8,7 @@
 #include <trx/game/output/sources/poly_fx.h>
 #include <trx/game/random.h>
 #include <trx/game/rooms.h>
+#include <trx/game/sound.h>
 #include <trx/game/spawn.h>
 #include <trx/version.h>
 
@@ -38,15 +39,126 @@ static RGB_888 M_GetBloodShadeColor(const int32_t shade)
     return (RGB_888) { shade, 0, 0 };
 }
 
+static void M_TriggerExplosionSpark(
+    const XYZ_32 pos, const int32_t extras, const int32_t dynamic,
+    const int32_t uw, const int16_t room_num)
+{
+    const int32_t sprite_idx = Sparks_GetSpriteIndex(SPARK_TYPE_EXPLOSION);
+    if (sprite_idx == NO_ITEM) {
+        return;
+    }
+
+    int32_t safe_extras = extras;
+    CLAMP(safe_extras, 0, 3);
+    static const uint8_t extras_table[4] = { 0, 4, 7, 10 };
+
+    SPARK *const spark = Sparks_InitialiseSpark(SPARK_CONTEXT_EXPLOSION);
+    *spark = (SPARK) {
+        .on = true,
+        .context = SPARK_CONTEXT_EXPLOSION,
+        .src_color = { 255, 0, 0 },
+        .dst_color = { 0, 0, 0 },
+        .draw_type = DRAW_BLEND_ADD,
+        .extras = (uint8_t)(
+            safe_extras
+            | ((extras_table[safe_extras] + (Random_GetControl() & 7) - 4)
+               << 3)),
+        .life = 0,
+        .dynamic = (int8_t)dynamic,
+        .sprite_idx = sprite_idx,
+        .sprite_obj_id = O_SPARKS_GFX,
+        .pos = pos,
+        .vel = {
+            .x = (Random_GetControl() & 0xFFF) - 2048,
+            .y = (Random_GetControl() & 0xFFF) - 2048,
+            .z = (Random_GetControl() & 0xFFF) - 2048,
+        },
+        .gravity = 0,
+        .max_y_vel = 0,
+        .friction = 0,
+        .flags = SPARK_F_SPRITE | SPARK_F_SCALE,
+        .scalar = 3,
+        .room_num = (uint8_t)room_num,
+    };
+
+    if (uw == 1) {
+        spark->src_color.g = (uint8_t)((Random_GetControl() & 0x3F) + 128);
+        spark->src_color.b = 32;
+        spark->dst_color.r = 192;
+        spark->dst_color.g = (uint8_t)((Random_GetControl() & 0x1F) + 64);
+        spark->dst_color.b = 0;
+        spark->col_fade_speed = 7;
+        spark->fade_to_black = 8;
+        spark->life = (uint8_t)((Random_GetControl() & 7) + 16);
+        spark->flags |= SPARK_F_UNDERWATER;
+    } else {
+        spark->src_color.g = (uint8_t)((Random_GetControl() & 0xF) + 32);
+        spark->src_color.b = 0;
+        spark->dst_color.r = (uint8_t)((Random_GetControl() & 0x3F) + 192);
+        spark->dst_color.g = (uint8_t)((Random_GetControl() & 0x3F) + 128);
+        spark->dst_color.b = 32;
+        spark->col_fade_speed = 8;
+        spark->fade_to_black = 16;
+        spark->life = (uint8_t)((Random_GetControl() & 7) + 24);
+    }
+    spark->s_life = spark->life;
+
+    if (dynamic == -2) {
+        spark->dynamic = Sparks_AllocDynamic(uw == 1 ? 2 : 1);
+    }
+
+    if (dynamic != -2 || uw == 1) {
+        spark->pos.x = pos.x + (Random_GetControl() & 0x1F) - 16;
+        spark->pos.y = pos.y + (Random_GetControl() & 0x1F) - 16;
+        spark->pos.z = pos.z + (Random_GetControl() & 0x1F) - 16;
+    } else {
+        spark->pos.x = pos.x + (Random_GetControl() & 0x1FF) - 256;
+        spark->pos.y = pos.y + (Random_GetControl() & 0x1FF) - 256;
+        spark->pos.z = pos.z + (Random_GetControl() & 0x1FF) - 256;
+    }
+
+    spark->friction = (uint8_t)(uw == 1 ? 0x11 : 0x33);
+
+    spark->flags |= SPARK_F_ALT_SPRITE;
+    if ((Random_GetControl() & 1) != 0) {
+        spark->flags |= SPARK_F_ROTATE;
+        spark->rot_angle = (uint16_t)(Random_GetControl() & 0xFFF);
+        // TR4 spins either way; TR3 only clockwise and slower.
+        const int32_t rot_add = g_TRVersion == 4
+            ? (Random_GetControl() & 0xFF) + 128
+            : MIN((Random_GetControl() & 0x7F) + 32, 127);
+        spark->rot_add = (int8_t)rot_add;
+    }
+
+    spark->src_size.width = (uint8_t)((Random_GetControl() & 0xF) + 40);
+    // TR4 keeps the puff square; TR3 stretches it vertically.
+    spark->src_size.height = g_TRVersion == 4
+        ? spark->src_size.width
+        : (uint8_t)(spark->src_size.width + (Random_GetControl() & 7) + 8);
+    spark->dst_size.width = (uint8_t)(spark->src_size.width << 1);
+    spark->dst_size.height = (uint8_t)(spark->src_size.height << 1);
+    spark->size = spark->src_size;
+
+    if (uw == 2) {
+        const RGB_888 src = spark->src_color;
+        const RGB_888 dst = spark->dst_color;
+        spark->src_color = (RGB_888) { src.b, src.r, src.g };
+        spark->dst_color = (RGB_888) { dst.b, dst.r, dst.g };
+        spark->color = spark->src_color;
+        spark->flags |= SPARK_F_GREEN;
+    } else if (extras != 0) {
+        Sparks_TriggerExplosionSmoke(pos, uw, room_num);
+    } else {
+        Sparks_TriggerExplosionSmokeEnd(pos, uw, room_num);
+    }
+    Sparks_FinishSetup(spark);
+}
+
 void Sparks_TriggerBubble(
     const int32_t x, const int32_t y, const int32_t z, const int32_t size,
     const int32_t size_range, const int16_t effect_num)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - x;
-    const int32_t dz = lara_item->pos.z - z;
-    const int32_t max_dist = 16 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange((XYZ_32) { x, 0, z }, 16)) {
         return;
     }
 
@@ -210,7 +322,10 @@ void Sparks_TriggerSmallSplash(const XYZ_32 pos, const int32_t count)
 void Sparks_TriggerRainSplash(const XYZ_32 pos)
 {
     for (int32_t i = 0; i < 2; i++) {
-        SPARK *const spark = Sparks_InitialiseSpark(SPARK_CONTEXT_SPLASH);
+        SPARK *const spark = Sparks_InitialiseSpark(SPARK_CONTEXT_RAIN);
+        if (spark == nullptr) {
+            return;
+        }
         spark->src_color.r = 88;
         if (g_Config.visuals.enable_ps1_rain) {
             spark->src_color.g = (Random_GetDraw() & 0x1F) + 100;
@@ -311,11 +426,7 @@ void Sparks_TriggerBreath(
 void Sparks_TriggerFireFlame(
     const XYZ_32 pos, const int32_t body_part, const int32_t type)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 20 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 20)) {
         return;
     }
 
@@ -482,11 +593,7 @@ void Sparks_TriggerFireFlame(
 void Sparks_TriggerFireSmoke(
     const XYZ_32 pos, const int32_t body_part, const int32_t type)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 20 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 20)) {
         return;
     }
 
@@ -561,11 +668,7 @@ void Sparks_TriggerFireSmoke(
 
 void Sparks_TriggerStaticFlame(const XYZ_32 pos, const int32_t size)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 20 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 20)) {
         return;
     }
 
@@ -612,11 +715,7 @@ void Sparks_TriggerSideFlame(
     const XYZ_32 pos, const int32_t angle, const int32_t speed,
     const bool pilot)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 20 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 20)) {
         return;
     }
 
@@ -672,6 +771,91 @@ void Sparks_TriggerSideFlame(
     spark->src_size.height = size >> 1;
     spark->size.width = size >> 1;
     spark->size.height = size >> 1;
+    Sparks_FinishSetup(spark);
+}
+
+void Sparks_TriggerSuperJetFlame(
+    const XYZ_32 pos, const int16_t rot_y, const int32_t y_vel,
+    const bool is_upright, const bool is_deadly)
+{
+    const ITEM *const lara_item = Lara_GetItem();
+    if (ABS(lara_item->pos.x - pos.x) > 0x4000
+        || ABS(lara_item->pos.z - pos.z) > 0x4000) {
+        return;
+    }
+
+    int32_t dy = (Random_GetControl() & 0x1FF) - y_vel;
+    CLAMPL(dy, 512);
+
+    SPARK *const spark =
+        Sparks_InitialiseSpriteSpark(SPARK_TYPE_EXPLOSION, SPARK_CONTEXT_FIRE);
+    if (spark == nullptr) {
+        return;
+    }
+
+    spark->src_color.r = (Random_GetControl() & 0x1F) + 48;
+    spark->src_color.g = spark->src_color.r;
+    spark->src_color.b = (Random_GetControl() & 0x3F) + 192;
+    spark->dst_color.r = (Random_GetControl() & 0x3F) + 192;
+    spark->dst_color.g = (Random_GetControl() & 0x3F) + 128;
+    spark->dst_color.b = 32;
+    spark->col_fade_speed = 8;
+    spark->fade_to_black = 8;
+    spark->draw_type = DRAW_BLEND_ADD;
+    spark->extras = 0;
+    spark->life = (uint8_t)((dy >> 9) + (Random_GetControl() & 7) + 16);
+    spark->s_life = spark->life;
+    spark->dynamic = -1;
+    spark->pos.x = pos.x + (Random_GetControl() & 0x1F) - 16;
+    spark->pos.y = pos.y + (Random_GetControl() & 0x1F) - 16;
+    spark->pos.z = pos.z + (Random_GetControl() & 0x1F) - 16;
+    spark->friction = 51;
+    spark->max_y_vel = 0;
+    spark->flags =
+        SPARK_F_ALT_SPRITE | SPARK_F_ROTATE | SPARK_F_SPRITE | SPARK_F_SCALE;
+    if (is_deadly) {
+        spark->flags |= SPARK_F_DEADLY;
+    }
+    spark->scalar = 2;
+
+    const int32_t size = (Random_GetControl() & 0xF) + 16 + (dy >> 6);
+    spark->src_size.width = (uint8_t)(size >> 1);
+    spark->src_size.height = (uint8_t)(size >> 1);
+    spark->size = spark->src_size;
+    spark->dst_size.width = (uint8_t)size;
+    spark->dst_size.height = (uint8_t)size;
+
+    if (is_upright) {
+        spark->gravity = (int16_t)(-16 - (Random_GetControl() & 0x1F));
+        spark->vel.x = (Random_GetControl() & 0xFF) - 128;
+        spark->vel.y = -dy;
+        spark->vel.z = (Random_GetControl() & 0xFF) - 128;
+        spark->dst_size.width += spark->dst_size.width >> 2;
+        spark->dst_size.height += spark->dst_size.height >> 2;
+        Sparks_FinishSetup(spark);
+        return;
+    }
+
+    spark->gravity = (int16_t)(-((dy >> 9) + Random_GetControl() % (dy >> 8)));
+    spark->pos.y -= 64;
+    spark->vel.y = (Random_GetControl() & 0xFF) - 128;
+    spark->vel.x = (Random_GetControl() & 0xFF) - 128;
+    spark->vel.z = (Random_GetControl() & 0xFF) - 128;
+    dy -= dy >> 2;
+    switch (rot_y) {
+    case 0:
+        spark->vel.z = -dy;
+        break;
+    case DEG_90:
+        spark->vel.x = -dy;
+        break;
+    case -DEG_180:
+        spark->vel.z = dy;
+        break;
+    default:
+        spark->vel.x = dy;
+        break;
+    }
     Sparks_FinishSetup(spark);
 }
 
@@ -879,134 +1063,33 @@ void Sparks_TriggerUnderwaterExplosionAt(
 }
 
 void Sparks_TriggerExplosionSparks(
-    XYZ_32 pos, int32_t extras, int32_t dynamic, int32_t uw, int16_t room_num)
+    const XYZ_32 pos, const int32_t extras, const int32_t dynamic,
+    const int32_t uw, const int16_t room_num)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 30 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 30)) {
         return;
     }
 
-    const int32_t sprite_idx = Sparks_GetSpriteIndex(SPARK_TYPE_EXPLOSION);
-    if (sprite_idx == NO_ITEM) {
+    M_TriggerExplosionSpark(pos, extras, dynamic, uw, room_num);
+    if (Room_IsMirror(room_num)) {
+        M_TriggerExplosionSpark(
+            Room_ReflectInMirror(pos), extras, dynamic, uw, room_num);
+    }
+}
+
+void Sparks_TriggerChildExplosion(
+    const XYZ_32 pos, const int32_t extras, const int32_t dynamic,
+    const int32_t uw, const int16_t room_num)
+{
+    if (!Sparks_IsPosInRange(pos, 30)) {
         return;
     }
-
-    int32_t safe_extras = extras;
-    CLAMP(safe_extras, 0, 3);
-    static const uint8_t extras_table[4] = { 0, 4, 7, 10 };
-
-    SPARK *const spark = Sparks_InitialiseSpark(SPARK_CONTEXT_EXPLOSION);
-    *spark = (SPARK) {
-        .on = true,
-        .context = SPARK_CONTEXT_EXPLOSION,
-        .src_color = { 255, 0, 0 },
-        .dst_color = { 0, 0, 0 },
-        .draw_type = DRAW_BLEND_ADD,
-        .extras = (uint8_t)(
-            safe_extras
-            | ((extras_table[safe_extras] + (Random_GetControl() & 7) - 4)
-               << 3)),
-        .life = 0,
-        .dynamic = (int8_t)dynamic,
-        .sprite_idx = sprite_idx,
-        .sprite_obj_id = O_SPARKS_GFX,
-        .pos = pos,
-        .vel = {
-            .x = (Random_GetControl() & 0xFFF) - 2048,
-            .y = (Random_GetControl() & 0xFFF) - 2048,
-            .z = (Random_GetControl() & 0xFFF) - 2048,
-        },
-        .gravity = 0,
-        .max_y_vel = 0,
-        .friction = 0,
-        .flags = SPARK_F_SPRITE | SPARK_F_SCALE,
-        .scalar = 3,
-        .room_num = (uint8_t)room_num,
-    };
-
-    if (uw == 1) {
-        spark->src_color.g = (uint8_t)((Random_GetControl() & 0x3F) + 128);
-        spark->src_color.b = 32;
-        spark->dst_color.r = 192;
-        spark->dst_color.g = (uint8_t)((Random_GetControl() & 0x1F) + 64);
-        spark->dst_color.b = 0;
-        spark->col_fade_speed = 7;
-        spark->fade_to_black = 8;
-        spark->life = (uint8_t)((Random_GetControl() & 7) + 16);
-        spark->flags |= SPARK_F_UNDERWATER;
-    } else {
-        spark->src_color.g = (uint8_t)((Random_GetControl() & 0xF) + 32);
-        spark->src_color.b = 0;
-        spark->dst_color.r = (uint8_t)((Random_GetControl() & 0x3F) + 192);
-        spark->dst_color.g = (uint8_t)((Random_GetControl() & 0x3F) + 128);
-        spark->dst_color.b = 32;
-        spark->col_fade_speed = 8;
-        spark->fade_to_black = 16;
-        spark->life = (uint8_t)((Random_GetControl() & 7) + 24);
-    }
-    spark->s_life = spark->life;
-
-    if (dynamic == -2) {
-        spark->dynamic = Sparks_AllocDynamic(uw == 1 ? 2 : 1);
-    }
-
-    if (dynamic != -2 || uw == 1) {
-        spark->pos.x = pos.x + (Random_GetControl() & 0x1F) - 16;
-        spark->pos.y = pos.y + (Random_GetControl() & 0x1F) - 16;
-        spark->pos.z = pos.z + (Random_GetControl() & 0x1F) - 16;
-    } else {
-        spark->pos.x = pos.x + (Random_GetControl() & 0x1FF) - 256;
-        spark->pos.y = pos.y + (Random_GetControl() & 0x1FF) - 256;
-        spark->pos.z = pos.z + (Random_GetControl() & 0x1FF) - 256;
-    }
-
-    spark->friction = (uint8_t)(uw == 1 ? 0x11 : 0x33);
-
-    spark->flags |= SPARK_F_ALT_SPRITE;
-    if ((Random_GetControl() & 1) != 0) {
-        spark->flags |= SPARK_F_ROTATE;
-        spark->rot_angle = (uint16_t)(Random_GetControl() & 0xFFF);
-        // TR4 spins either way; TR3 only clockwise and slower.
-        const int32_t rot_add = g_TRVersion == 4
-            ? (Random_GetControl() & 0xFF) + 128
-            : MIN((Random_GetControl() & 0x7F) + 32, 127);
-        spark->rot_add = (int8_t)rot_add;
-    }
-
-    spark->src_size.width = (uint8_t)((Random_GetControl() & 0xF) + 40);
-    // TR4 keeps the puff square; TR3 stretches it vertically.
-    spark->src_size.height = g_TRVersion == 4
-        ? spark->src_size.width
-        : (uint8_t)(spark->src_size.width + (Random_GetControl() & 7) + 8);
-    spark->dst_size.width = (uint8_t)(spark->src_size.width << 1);
-    spark->dst_size.height = (uint8_t)(spark->src_size.height << 1);
-    spark->size = spark->src_size;
-
-    if (uw == 2) {
-        const RGB_888 src = spark->src_color;
-        const RGB_888 dst = spark->dst_color;
-        spark->src_color = (RGB_888) { src.b, src.r, src.g };
-        spark->dst_color = (RGB_888) { dst.b, dst.r, dst.g };
-        spark->color = spark->src_color;
-        spark->flags |= SPARK_F_GREEN;
-    } else if (extras != 0) {
-        Sparks_TriggerExplosionSmoke(pos, uw, room_num);
-    } else {
-        Sparks_TriggerExplosionSmokeEnd(pos, uw, room_num);
-    }
-    Sparks_FinishSetup(spark);
+    M_TriggerExplosionSpark(pos, extras, dynamic, uw, room_num);
 }
 
 void Sparks_TriggerExplosionBubble(const XYZ_32 pos, const int16_t room_num)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 30 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 30)) {
         return;
     }
 
@@ -1061,11 +1144,7 @@ void Sparks_TriggerExplosionBubble(const XYZ_32 pos, const int16_t room_num)
 void Sparks_TriggerExplosionSmoke(
     const XYZ_32 pos, const bool uw, const int16_t room_num)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 30 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 30)) {
         return;
     }
 
@@ -1159,8 +1238,8 @@ void Sparks_TriggerFlashSmoke(const XYZ_32 pos, const int16_t room_num)
         spark->friction = 0x55;
     }
 
-    spark->flags =
-        SPARK_F_ALT_SPRITE | SPARK_F_ROTATE | SPARK_F_SPRITE | SPARK_F_SCALE;
+    spark->flags = SPARK_F_ALT_SPRITE | SPARK_F_SMOKE | SPARK_F_ROTATE
+        | SPARK_F_SPRITE | SPARK_F_SCALE;
     if (room->flags.wind) {
         spark->flags |= SPARK_F_OUTSIDE;
     }
@@ -1180,17 +1259,16 @@ void Sparks_TriggerFlashSmoke(const XYZ_32 pos, const int16_t room_num)
     spark->src_size = spark->size;
     spark->dst_size.width = (uint8_t)((size + 4) << 1);
     spark->dst_size.height = spark->dst_size.width;
+    if (Room_IsMirror(room_num)) {
+        spark->flags |= SPARK_F_MIRROR;
+    }
     Sparks_FinishSetup(spark);
 }
 
 void Sparks_TriggerExplosionSmokeEnd(
     const XYZ_32 pos, const bool uw, const int16_t room_num)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 30 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 30)) {
         return;
     }
 
@@ -1277,11 +1355,7 @@ void Sparks_TriggerExplosionSmokeEnd(
 
 void Sparks_TriggerDartSmoke(const XYZ_32 pos, const XZ_32 vel, const bool hit)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 16 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 16)) {
         return;
     }
 
@@ -1371,11 +1445,7 @@ void Sparks_TriggerDartSmoke(const XYZ_32 pos, const XZ_32 vel, const bool hit)
 
 void Sparks_TriggerPickupAid(const XYZ_32 pos, const XZ_32 vel)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 16 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 16)) {
         return;
     }
 
@@ -1447,11 +1517,7 @@ void Sparks_TriggerPickupAid(const XYZ_32 pos, const XZ_32 vel)
 void Sparks_TriggerFlareSparks(
     const XYZ_32 pos, const XYZ_32 vel, const bool smoke)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 16 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 16)) {
         return;
     }
 
@@ -1832,6 +1898,7 @@ void Sparks_TriggerGunSmokeDirected(
     } else {
         spark->flags = SPARK_F_ALT_SPRITE | SPARK_F_SPRITE | SPARK_F_SCALE;
     }
+    spark->flags |= SPARK_F_SMOKE;
 
     spark->scalar = 3;
     spark->gravity = -2 - (Random_GetControl() & 1);
@@ -1860,6 +1927,9 @@ void Sparks_TriggerGunSmokeDirected(
         spark->size.height = size >> 2;
         spark->src_size.height = spark->size.width;
         spark->dst_size.height = size;
+    }
+    if (Room_IsMirror(Lara_GetItem()->room_num)) {
+        spark->flags |= SPARK_F_MIRROR;
     }
     Sparks_FinishSetup(spark);
 }
@@ -2018,11 +2088,7 @@ void Sparks_TriggerRocketFlame(
 
 void Sparks_TriggerFlamethrowerHitFlame(const XYZ_32 pos)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 16 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 16)) {
         return;
     }
 
@@ -2084,11 +2150,7 @@ void Sparks_TriggerFlamethrowerHitFlame(const XYZ_32 pos)
 
 void Sparks_TriggerFlamethrowerSmoke(const XYZ_32 pos, const bool uw)
 {
-    const ITEM *const lara_item = Lara_GetItem();
-    const int32_t dx = lara_item->pos.x - pos.x;
-    const int32_t dz = lara_item->pos.z - pos.z;
-    const int32_t max_dist = 16 * WALL_L;
-    if (dx < -max_dist || dx > max_dist || dz < -max_dist || dz > max_dist) {
+    if (!Sparks_IsPosInRange(pos, 16)) {
         return;
     }
 
@@ -2171,4 +2233,55 @@ void Sparks_TriggerFlamethrowerSmoke(const XYZ_32 pos, const bool uw)
     spark->size.height = spark->dst_size.height >> 3;
     spark->src_size.height = spark->size.height;
     Sparks_FinishSetup(spark);
+}
+
+void Sparks_TriggerTorchFlame(const int16_t item_num, const int32_t node)
+{
+    const ITEM *const item = Item_Get(item_num);
+    SPARK *const spark =
+        Sparks_InitialiseSpriteSpark(SPARK_TYPE_EXPLOSION, SPARK_CONTEXT_FIRE);
+    if (spark != nullptr) {
+        spark->src_color.r = 255;
+        spark->src_color.g = (Random_GetControl() & 0x1F) + 48;
+        spark->src_color.b = 48;
+        spark->dst_color.r = (Random_GetControl() & 0x3F) + 192;
+        spark->dst_color.g = (Random_GetControl() & 0x3F) + 128;
+        spark->dst_color.b = 32;
+        spark->col_fade_speed = (Random_GetControl() & 3) + 12;
+        spark->fade_to_black = 8;
+        spark->life = (Random_GetControl() & 7) + 24;
+        spark->s_life = spark->life;
+        spark->draw_type = DRAW_BLEND_ADD;
+        spark->extras = 0;
+        spark->dynamic = -1;
+        spark->pos.x = (Random_GetControl() & 0xF) - 8;
+        spark->pos.y = 0;
+        spark->pos.z = (Random_GetControl() & 0xF) - 8;
+        spark->vel.x = (Random_GetControl() & 0xFF) - 128;
+        spark->vel.y = -16 - (Random_GetControl() & 0xF);
+        spark->vel.z = (Random_GetControl() & 0xFF) - 128;
+        spark->friction = 5;
+        spark->flags = SPARK_F_ATTACHED_NODE | SPARK_F_ALT_SPRITE | SPARK_F_ITEM
+            | SPARK_F_ROTATE | SPARK_F_SPRITE | SPARK_F_SCALE;
+        spark->rot_angle = Random_GetControl() & 0xFFF;
+        if (Random_GetControl() & 1) {
+            spark->rot_add = -16 - (Random_GetControl() & 0xF);
+        } else {
+            spark->rot_add = (Random_GetControl() & 0xF) + 16;
+        }
+        spark->gravity = -16 - (Random_GetControl() & 0x1F);
+        spark->max_y_vel = -16 - (Random_GetControl() & 7);
+        spark->item_num = item_num;
+        spark->node_num = node;
+        spark->scalar = 1;
+        const uint8_t size = (Random_GetControl() & 0x1F) + 80;
+        spark->src_size.width = size;
+        spark->size.width = size;
+        spark->src_size.height = size;
+        spark->size.height = size;
+        spark->dst_size.width = size >> 3;
+        spark->dst_size.height = size >> 3;
+        Sparks_FinishSetup(spark);
+    }
+    Sound_Effect(SFX_LOOP_FOR_SMALL_FIRES, &item->pos, SPM_NORMAL);
 }

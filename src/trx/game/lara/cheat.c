@@ -30,7 +30,7 @@ static void M_GiveAllGunsImpl(const bool ignore_exclusions)
     for (int32_t i = 0; i < Gun_Registry_GetCount(); i++) {
         const WEAPON_INFO *const info = Gun_Registry_GetByIndex(i);
         const LARA_GUN_TYPE gun_type = info->gun_type;
-        if (info->cheat_ammo == 0) {
+        if (info->cheat_ammo == 0 || info->is_held_item) {
             continue;
         }
         if (Lara_Cheat_GiveGun(gun_type, ignore_exclusions)) {
@@ -48,16 +48,26 @@ static void M_GiveAllMedpacksImpl(void)
     Inv_AddItemNTimes(O_LARGE_MEDIPACK_ITEM, 10);
 }
 
+static bool M_IsHoldingItem(void)
+{
+    return Gun_Registry_Get(Lara_GetLaraInfo()->gun_type)->is_held_item;
+}
+
 static void M_ReinitialiseGunMeshes(void)
 {
     Lara_Mesh_Initialise(Game_GetCurrentLevel());
-    Gun_InitialiseNewWeapon();
+    // Leaves the arm of a held item, such as the torch, as it is. A torch that
+    // she is dropping or throwing may already be out of her hand, and a reset
+    // arm would draw it there again.
+    if (!M_IsHoldingItem()) {
+        Gun_InitialiseNewWeapon();
+    }
 }
 
 static void M_ClearHandWeaponMeshes(void)
 {
     Gun_SetLaraHandRMesh(LGT_UNARMED);
-    if (!Gun_Flare_IsMeshActive()) {
+    if (!Gun_Flare_IsMeshActive() && !M_IsHoldingItem()) {
         Gun_SetLaraHandLMesh(LGT_UNARMED);
     }
 }
@@ -69,6 +79,9 @@ static void M_ResetGunStatus(void)
     const bool has_flare = Gun_Flare_IsMeshActive();
     if (has_flare) {
         lara_info->gun_type = Gun_GetFlareType();
+        return;
+    }
+    if (M_IsHoldingItem()) {
         return;
     }
 
@@ -183,11 +196,12 @@ bool Lara_Cheat_OpenNearestDoor(void)
 
     if (opened > 0 || closed > 0) {
         Console_Info(
+            "%s",
             opened > 0 ? GS("general/osd/door_open")
                        : GS("general/osd/door_close"));
         return true;
     }
-    Console_Error(GS("general/osd/door_open_fail"));
+    Console_Error("%s", GS("general/osd/door_open_fail"));
     return false;
 }
 
@@ -255,12 +269,13 @@ bool Lara_Cheat_EnterFlyMode(void)
     lara_info->interact_target.move_count = 0;
     lara_info->rope.index = NO_ROPE;
 
+    Item_ResetMeshBits(lara_item);
     Lara_Extinguish();
     M_ReinitialiseGunMeshes();
     Lara_Skin_ApplyOutfit();
     g_Camera.type = CAM_CHASE;
 
-    Console_Info(GS("general/osd/fly_mode_on"));
+    Console_Info("%s", GS("general/osd/fly_mode_on"));
     return true;
 }
 
@@ -283,12 +298,13 @@ bool Lara_Cheat_ExitFlyMode(void)
     }
 
     // A flare being put away keeps going, so that it finishes leaving her
-    // hand rather than leaving her holding nothing in its place.
+    // hand rather than leaving her holding nothing in its place. A held item,
+    // such as the torch, stays in her hand.
     const bool is_flare_undrawing = lara_info->gun_status == LGS_UNDRAW
         && lara_info->gun_type == Gun_GetFlareType();
     if (lara_info->gun_item_num != NO_ITEM || is_flare_undrawing) {
         lara_info->gun_status = LGS_UNDRAW;
-    } else {
+    } else if (!M_IsHoldingItem()) {
         lara_info->gun_status = LGS_ARMLESS;
         M_ClearHandWeaponMeshes();
         M_ReinitialiseGunMeshes();
@@ -302,7 +318,7 @@ bool Lara_Cheat_ExitFlyMode(void)
         Lara_Control();
     }
 
-    Console_Info(GS("general/osd/fly_mode_off"));
+    Console_Info("%s", GS("general/osd/fly_mode_off"));
     return true;
 }
 

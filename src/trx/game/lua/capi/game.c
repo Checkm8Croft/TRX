@@ -8,6 +8,7 @@
 #include <trx/game/game_flow.h>
 #include <trx/game/game_flow/types.h>
 #include <trx/game/gym.h>
+#include <trx/game/hub.h>
 #include <trx/game/lua/common.h>
 #include <trx/game/lua/field.h>
 #include <trx/game/lua/registry.h>
@@ -51,6 +52,12 @@ static bool M_GetIsCompleted(const void *const self, TRX_VALUE *const out)
     return true;
 }
 
+static bool M_GetIsRemembered(const void *const self, TRX_VALUE *const out)
+{
+    *out = Value_Make_TVT_BOOL(Hub_HasLevel(self));
+    return true;
+}
+
 // clang-format off
 static const FIELD_DESC m_Fields[] = {
     FIELD_FN("num", TVT_S32, M_GetOrdinal, nullptr),
@@ -63,6 +70,7 @@ static const FIELD_DESC m_Fields[] = {
     FIELD_RO(GF_LEVEL, music_track),
     FIELD_RO(GF_LEVEL, water_particles),
     FIELD_FN("is_completed", TVT_BOOL, M_GetIsCompleted, nullptr),
+    FIELD_FN("is_remembered", TVT_BOOL, M_GetIsRemembered, nullptr),
 
     // what the stats screen must not count against the player
     FIELD_RO(GF_LEVEL, unobtainable.pickups),
@@ -375,7 +383,9 @@ static int M_L_GamePlayLevel(lua_State *const L)
 
     const GF_LEVEL *const current_level = GF_GetCurrentLevel();
     if (current_level != nullptr) {
+        Hub_StoreLevel(current_level);
         SG_Resume_StoreGameToEntry(next_level);
+        GF_ApplyHubReset(current_level, next_level);
         RESUME_INFO *const resume = SG_Resume_GetEntry(next_level);
         if (resume != nullptr) {
             resume->prev_level = current_level->num;

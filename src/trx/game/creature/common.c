@@ -2,6 +2,7 @@
 #include <trx/core/log.h>
 #include <trx/core/math.h>
 #include <trx/core/utils.h>
+#include <trx/game/camera/fixed.h>
 #include <trx/game/camera/vars.h>
 #include <trx/game/collision/los.h>
 #include <trx/game/creature.h>
@@ -44,6 +45,8 @@
 #define M_MARKER_REACH     (g_TRVersion >= 4 ? STEP_L * 5 / 2 : STEP_L * 3) // = 640 (TR4), 768
 #define M_FEEL_DISTANCE    (STEP_L * 2) // = 512
 #define M_FEEL_ARC         8190 // a little under 45 degrees, as the OG has it
+#define M_KILL_CAM_DIST    (WALL_L * 2) // = 2048
+#define M_KILL_CAM_HEIGHT  WALL_L
 // clang-format on
 
 typedef struct {
@@ -281,24 +284,6 @@ static void M_Kill(ITEM *const item, const ITEM *const sender)
 
 // Whether an object is one of the markers a level places to steer its
 // creatures, rather than something that lives in the world.
-static bool M_IsAIObject(const OBJECT_ID object_id)
-{
-    switch (object_id) {
-    case O_AI_AMBUSH:
-    case O_AI_GUARD:
-    case O_AI_FOLLOW:
-    case O_AI_PATROL_1:
-    case O_AI_PATROL_2:
-    case O_AI_MODIFY:
-    case O_AI_X1:
-    case O_AI_X2:
-    case O_AI_X3:
-        return true;
-    default:
-        return false;
-    }
-}
-
 static bool M_TestWaterBelow(const ITEM *const item, const int32_t y)
 {
     int16_t room_num = item->room_num;
@@ -409,12 +394,11 @@ static void M_TickPoison(ITEM *const item)
 
 bool Creature_SameZone(const CREATURE *const creature, ITEM *const target_item)
 {
-    if (creature->lot.setup.fly != 0) {
+    if (g_TRVersion < 4 && creature->lot.setup.fly != 0) {
         return true;
     }
 
-    int16_t *const zone = Box_GetGroundZone(
-        Room_GetFlipStatus(), (creature->lot.setup.step >> 8) - 1);
+    const int16_t *const zone = Box_GetLotZone(&creature->lot);
     ITEM *const item = Item_Get(creature->item_num);
 
     const ROOM *room = Room_Get(item->room_num);
@@ -425,15 +409,6 @@ bool Creature_SameZone(const CREATURE *const creature, ITEM *const target_item)
         Room_GetWorldSector(room, target_item->pos.x, target_item->pos.z)->box;
 
     return zone[item->box_num] == zone[target_item->box_num];
-}
-
-XYZ_32 Creature_GetAITargetPos(const ITEM *const item)
-{
-    if (g_TRVersion < 4 || !M_IsAIObject(item->object_id)
-        || (item->init_flags & AI_OBJECT_FLAGS_NO_OFFSET) != 0) {
-        return item->pos;
-    }
-    return XYZ_32_OffsetYaw(item->pos, item->rot.y, STEP_L);
 }
 
 void Creature_Initialise(const int16_t item_num)
@@ -731,7 +706,7 @@ void Creature_ApplyMood(
     case MOOD_ATTACK: {
         const int32_t smartness = Object_Get(item->object_id)->smartness;
         if (smartness < 0 || Random_GetControl() < smartness) {
-            lot->target = Creature_GetAITargetPos(enemy);
+            lot->target = enemy->pos;
             lot->required_box = enemy->box_num;
             if (lot->setup.fly != 0
                 && Lara_GetLaraInfo()->water_status == LWS_ABOVE_WATER) {
@@ -951,7 +926,14 @@ void Creature_Underwater(ITEM *const item, const int32_t depth)
         return;
     }
 
-    item->pos.y = wh + depth;
+    if (g_TRVersion >= 4) {
+        int16_t room_num = item->room_num;
+        const SECTOR *const sector = Room_GetSector(item->pos, &room_num);
+        const int32_t height = Room_GetHeight(sector, item->pos);
+        item->pos.y = MIN(wh + depth, height);
+    } else {
+        item->pos.y = wh + depth;
+    }
     if (item->rot.x > 2 * DEG_1) {
         item->rot.x -= 2 * DEG_1;
     } else {
@@ -1156,12 +1138,14 @@ bool Creature_Animate(
         next_box != NO_BOX ? Box_GetBox(next_box)->height : height;
 
     const bool fly_check = g_TRVersion < 3 || lot->setup.fly == 0;
+    const bool zone_check =
+        g_TRVersion >= 4 ? item->box_num != NO_BOX : fly_check;
 
     const int32_t box_height =
         item->box_num == NO_BOX ? height : Box_GetBox(item->box_num)->height;
     if (sector->box == NO_BOX
         || (!lot->is_jumping
-            && ((fly_check && zone[item->box_num] != zone[sector->box])
+            && ((zone_check && zone[item->box_num] != zone[sector->box])
                 || box_height - height > lot->setup.step
                 || box_height - height < lot->setup.drop))) {
         const int32_t pos_x = item->pos.x >> WALL_SHIFT;
@@ -1325,12 +1309,16 @@ bool Creature_Animate(
                 } else {
                     item->rot.y += 2048;
                 }
+                return true;
             }
-            return true;
         }
     }
 
-    if (lot->setup.fly != 0) {
+    // In TR4, a dead flyer drops to the floor instead of flying towards its
+    // last target.
+    const bool is_flying =
+        lot->setup.fly != 0 && (g_TRVersion < 4 || item->hit_points > 0);
+    if (is_flying) {
         int32_t dy = creature->target.y - item->pos.y;
         CLAMP(dy, -lot->setup.fly, lot->setup.fly);
 
@@ -1413,9 +1401,15 @@ bool Creature_Animate(
             }
         }
     } else {
-        sector = Room_GetSector(item->pos, &room_num);
-        if (g_TRVersion == 3) {
-            const int32_t ceiling = Room_GetCeiling(sector, item->pos);
+        // TR3 and TR4 read the ceiling above the top of the body, so that a
+        // body that reaches into the room above meets the ceiling of that
+        // room.
+        const XYZ_32 ceiling_pos = g_TRVersion >= 3
+            ? (XYZ_32) { item->pos.x, y, item->pos.z }
+            : item->pos;
+        sector = Room_GetSector(ceiling_pos, &room_num);
+        if (g_TRVersion >= 3) {
+            const int32_t ceiling = Room_GetCeiling(sector, ceiling_pos);
             int32_t min_y = bounds->min.y;
             switch (item->object_id) {
             case O_TREX:
@@ -1430,8 +1424,8 @@ bool Creature_Animate(
 
             if (item->pos.y + min_y < ceiling) {
                 item->pos = old;
-                sector = Room_GetSector(item->pos, &room_num);
             }
+            sector = Room_GetSector(item->pos, &room_num);
         }
 
         item->floor = Room_GetHeight(sector, item->pos);
@@ -1443,7 +1437,9 @@ bool Creature_Animate(
         } else if (item->pos.y < item->floor) {
             item->pos.y = item->floor;
         }
-        item->rot.x = 0;
+        if (g_TRVersion < 4) {
+            item->rot.x = 0;
+        }
     }
 
     if (g_TRVersion <= 3
@@ -1493,6 +1489,45 @@ void Creature_SpecialKill(
     Lara_SwitchToExtraState(lara_kill_state);
 
     g_Camera.pos.room_num = lara_item->room_num;
+}
+
+void Creature_KillLara(
+    ITEM *const item, const int32_t kill_anim, const int32_t kill_state,
+    const LARA_ANIMATION_ID lara_anim)
+{
+    LARA_INFO *const lara = Lara_GetLaraInfo();
+    ITEM *const lara_item = Lara_GetItem();
+
+    Item_SwitchToAnim(item, kill_anim, 0);
+    item->current_anim_state = kill_state;
+
+    Item_SwitchToAnim(lara_item, LA(lara_anim), 0);
+    lara_item->current_anim_state = LS(LS_DEATH);
+    lara_item->goal_anim_state = LS(LS_DEATH);
+    lara_item->pos = item->pos;
+    lara_item->rot = item->rot;
+    lara_item->fall_speed = 0;
+    lara_item->gravity = false;
+    lara_item->speed = 0;
+    if (item->room_num != lara_item->room_num) {
+        Item_UpdateRoom(lara->item_num, item->room_num);
+    }
+    Lara_Animate(lara_item);
+
+    lara->gun_status = LGS_HANDS_BUSY;
+    lara->gun_type = LGT_UNARMED;
+    lara->hit_direction = DIR_UNKNOWN;
+    lara->air = -1;
+
+    g_Camera.pos.room_num = lara_item->room_num;
+    Creature_WatchKill(item);
+}
+
+void Creature_WatchKill(const ITEM *const item)
+{
+    XYZ_32 pos = XYZ_32_OffsetYaw(item->pos, item->rot.y, M_KILL_CAM_DIST);
+    pos.y = item->pos.y - M_KILL_CAM_HEIGHT;
+    Camera_UseForcedFixed(pos, item->room_num);
 }
 
 void Creature_TestBoxDamage(const int16_t item_num)
@@ -1725,9 +1760,27 @@ int16_t Creature_AIGuard(CREATURE *const creature)
     return 0;
 }
 
+bool Creature_IsAIObject(const OBJECT_ID object_id)
+{
+    switch (object_id) {
+    case O_AI_AMBUSH:
+    case O_AI_GUARD:
+    case O_AI_FOLLOW:
+    case O_AI_PATROL_1:
+    case O_AI_PATROL_2:
+    case O_AI_MODIFY:
+    case O_AI_X1:
+    case O_AI_X2:
+    case O_AI_X3:
+        return true;
+    default:
+        return false;
+    }
+}
+
 int32_t Creature_GetAIObjectFlags(const ITEM *const item)
 {
-    if (item == nullptr || !M_IsAIObject(item->object_id)) {
+    if (item == nullptr || !Creature_IsAIObject(item->object_id)) {
         return 0;
     }
     if (Creature_IsAIObjectSpent(item)) {
@@ -1788,7 +1841,8 @@ ITEM *Creature_FindAIObjectByOCB(const int32_t ocb)
     ITEM *match = nullptr;
     for (int32_t i = 0; i < Item_GetLevelCount(); i++) {
         ITEM *const item = Item_Get(i);
-        if (item->room_num == NO_ROOM || !M_IsAIObject(item->object_id)) {
+        if (item->room_num == NO_ROOM
+            || !Creature_IsAIObject(item->object_id)) {
             continue;
         }
         TRX_VALUE value;
@@ -1828,6 +1882,11 @@ void Creature_GetAITarget(CREATURE *const creature)
                 item->ai_bits |= AI_MODIFY;
             }
         } else if (!creature->patrol_2 && enemy_object_id != O_AI_PATROL_1) {
+            if (g_TRVersion >= 4) {
+                Creature_FindAITargetObject(
+                    creature, O_AI_PATROL_1, item->ai_ocb);
+                return;
+            }
             for (int32_t i = 0; i < Item_GetTotalCount(); i++) {
                 ITEM *const target = Item_Get(i);
 
@@ -1840,6 +1899,11 @@ void Creature_GetAITarget(CREATURE *const creature)
                 }
             }
         } else if (creature->patrol_2 && enemy_object_id != O_AI_PATROL_2) {
+            if (g_TRVersion >= 4) {
+                Creature_FindAITargetObject(
+                    creature, O_AI_PATROL_2, item->ai_ocb);
+                return;
+            }
             for (int32_t i = 0; i < Item_GetTotalCount(); i++) {
                 ITEM *const target = Item_Get(i);
 
@@ -1862,13 +1926,18 @@ void Creature_GetAITarget(CREATURE *const creature)
         if (g_TRVersion >= 4 || (ai_bits & AI_MODIFY) != 0
             || creature->hurt_by_lara) {
             if (enemy_object_id != O_AI_AMBUSH) {
+                if (g_TRVersion >= 4) {
+                    Creature_FindAITargetObject(
+                        creature, O_AI_AMBUSH, item->ai_ocb);
+                    return;
+                }
                 for (int32_t i = 0; i < Item_GetTotalCount(); i++) {
                     ITEM *const target = Item_Get(i);
 
                     if (target->object_id == O_AI_AMBUSH
                         && target->room_num != NO_ROOM
                         && Creature_SameZone(creature, target)
-                        && (g_TRVersion >= 4 || target->rot.y == item->ai_tag
+                        && (target->rot.y == item->ai_tag
                             || item->object_id == O_MONKEY)) {
                         creature->enemy = target;
                         return;
@@ -1905,6 +1974,11 @@ void Creature_GetAITarget(CREATURE *const creature)
         } else if (item->hit_status) {
             item->ai_bits &= ~AI_FOLLOW;
         } else if (enemy_object_id != O_AI_FOLLOW) {
+            if (g_TRVersion >= 4) {
+                Creature_FindAITargetObject(
+                    creature, O_AI_FOLLOW, item->ai_ocb);
+                return;
+            }
             for (int32_t i = 0; i < Item_GetTotalCount(); i++) {
                 ITEM *const target = Item_Get(i);
 

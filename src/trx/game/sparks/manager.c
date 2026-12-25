@@ -6,16 +6,19 @@
 #include <trx/core/json/util/write_io.h>
 #include <trx/core/utils.h>
 #include <trx/debug.h>
+#include <trx/game/camera.h>
 #include <trx/game/effects.h>
 #include <trx/game/lara.h>
 #include <trx/game/objects.h>
 #include <trx/game/output/lights.h>
 #include <trx/game/output/sources/poly_fx.h>
 #include <trx/game/random.h>
+#include <trx/game/rooms.h>
 #include <trx/version.h>
 
 #define M_MAX_SPARKS 400
 #define M_MAX_SPARK_DYNAMICS 32
+#define M_NO_SLOT (-1)
 
 // Half a turn in the 4096-unit angle space of the TR3 wind.
 #define M_TR3_WIND_START_ANGLE 2048
@@ -27,6 +30,13 @@ typedef struct {
     uint8_t flags;
 } M_SPARK_DYNAMIC;
 
+// Ranks the sparks for their slots when the pool is full. Each level below
+// M_PRIORITY_NORMAL keeps a queue of its sparks, oldest first.
+typedef enum {
+    M_PRIORITY_LOW,
+    M_PRIORITY_NORMAL,
+} M_PRIORITY;
+
 static SPARK m_Sparks[M_MAX_SPARKS];
 static uint32_t m_SparkGens[M_MAX_SPARKS];
 static HANDLE_REGISTRY m_SparkHandles = {
@@ -34,7 +44,18 @@ static HANDLE_REGISTRY m_SparkHandles = {
     .capacity = M_MAX_SPARKS,
 };
 static M_SPARK_DYNAMIC m_Dynamics[M_MAX_SPARK_DYNAMICS];
-static int32_t m_NextSpark = 0;
+// The slots from m_FreshSlot up have never held a spark, so the pool works
+// before its first reset.
+static int32_t m_FreshSlot = 0;
+static int16_t m_FreeSlots[M_MAX_SPARKS];
+static int32_t m_FreeCount = 0;
+static bool m_IsQueued[M_MAX_SPARKS];
+static M_PRIORITY m_SlotPriority[M_MAX_SPARKS];
+static int16_t m_QueuePrev[M_MAX_SPARKS];
+static int16_t m_QueueNext[M_MAX_SPARKS];
+static int32_t m_QueueCount[M_PRIORITY_NORMAL];
+static int16_t m_QueueHead[M_PRIORITY_NORMAL];
+static int16_t m_QueueTail[M_PRIORITY_NORMAL];
 static XZ_32 m_SmokeWind = {};
 static int32_t m_HairWindZ = 0;
 static int32_t m_TR3Wind = 0;
@@ -55,22 +76,131 @@ static const BITE m_NodeOffsets[16] = {
     { .pos = { -160, -8, 16 }, .mesh_num = 5 },
     { .pos = { -160, -8, 16 }, .mesh_num = 9 },
     { .pos = { -160, -8, 16 }, .mesh_num = 13 },
-    { .pos = { 0, 0, 0 }, .mesh_num = 0 },
-    { .pos = { 0, 0, 0 }, .mesh_num = 0 },
+    [SPARK_NODE_LARA_TORCH] = { .pos = { -16, 40, 160 }, .mesh_num = 13 },
+    [SPARK_NODE_TORCH_ITEM] = { .pos = { -16, -8, 160 }, .mesh_num = 0 },
     { .pos = { 0, 0, 0 }, .mesh_num = 0 },
     { .pos = { 0, 0, 0 }, .mesh_num = 0 },
 };
 
-static int32_t M_GetFreeSparkIndex(void)
+// Returns whether a spark that follows a node stays behind in the world, after
+// a short random delay. TR4 lets every such spark go; TR3 lets go only those
+// at nodes 2 and 3.
+static bool M_ShouldDetachFromNode(
+    const SPARK *const spark, const int32_t lived)
 {
-    int32_t idx = m_NextSpark;
-    for (int32_t i = 0; i < M_MAX_SPARKS; i++) {
-        if (!m_Sparks[idx].on) {
-            m_NextSpark = (idx + 1) & 0xBF;
-            Handle_RegistryBump(&m_SparkHandles, idx);
-            return idx;
+    if ((spark->flags & (SPARK_F_ITEM | SPARK_F_ATTACHED_NODE))
+        != (SPARK_F_ITEM | SPARK_F_ATTACHED_NODE)) {
+        return false;
+    }
+    if (g_TRVersion == 4) {
+        return lived > (Random_GetDraw() & 3) + 8;
+    }
+    if (spark->node_num == 2 || spark->node_num == 3) {
+        const int32_t delay = spark->node_num == 3 ? (Random_GetDraw() & 3) + 12
+                                                   : (Random_GetDraw() & 3) + 8;
+        return lived > delay;
+    }
+    return false;
+}
+
+// Stacks the free slots so that the lowest index comes off first.
+static void M_RebuildFreeSlots(void)
+{
+    m_FreshSlot = M_MAX_SPARKS;
+    m_FreeCount = 0;
+    for (int32_t i = M_MAX_SPARKS - 1; i >= 0; i--) {
+        if (!m_Sparks[i].on) {
+            m_FreeSlots[m_FreeCount++] = (int16_t)i;
         }
-        idx = idx == (M_MAX_SPARKS - 1) ? 0 : idx + 1;
+    }
+}
+
+// Rain floods the pool, so a rain spark only ever takes the slot of another
+// rain spark.
+static M_PRIORITY M_GetPriority(const SPARK_CONTEXT context)
+{
+    switch (context) {
+    case SPARK_CONTEXT_RAIN:
+        return M_PRIORITY_LOW;
+    default:
+        return M_PRIORITY_NORMAL;
+    }
+}
+
+static void M_Enqueue(const int32_t idx, const M_PRIORITY priority)
+{
+    if (priority == M_PRIORITY_NORMAL) {
+        return;
+    }
+
+    m_IsQueued[idx] = true;
+    m_SlotPriority[idx] = priority;
+    m_QueueNext[idx] = M_NO_SLOT;
+    if (m_QueueCount[priority] == 0) {
+        m_QueuePrev[idx] = M_NO_SLOT;
+        m_QueueHead[priority] = (int16_t)idx;
+    } else {
+        m_QueuePrev[idx] = m_QueueTail[priority];
+        m_QueueNext[m_QueueTail[priority]] = (int16_t)idx;
+    }
+    m_QueueTail[priority] = (int16_t)idx;
+    m_QueueCount[priority]++;
+}
+
+static void M_Dequeue(const int32_t idx)
+{
+    if (!m_IsQueued[idx]) {
+        return;
+    }
+    m_IsQueued[idx] = false;
+
+    const M_PRIORITY priority = m_SlotPriority[idx];
+    const int16_t prev = m_QueuePrev[idx];
+    const int16_t next = m_QueueNext[idx];
+    if (prev == M_NO_SLOT) {
+        m_QueueHead[priority] = next;
+    } else {
+        m_QueueNext[prev] = next;
+    }
+    if (next == M_NO_SLOT) {
+        m_QueueTail[priority] = prev;
+    } else {
+        m_QueuePrev[next] = prev;
+    }
+    m_QueueCount[priority]--;
+}
+
+static void M_RebuildQueues(void)
+{
+    for (int32_t i = 0; i < M_PRIORITY_NORMAL; i++) {
+        m_QueueCount[i] = 0;
+    }
+    for (int32_t i = 0; i < M_MAX_SPARKS; i++) {
+        m_IsQueued[i] = false;
+        if (m_Sparks[i].on) {
+            M_Enqueue(i, M_GetPriority(m_Sparks[i].context));
+        }
+    }
+}
+
+// Returns the oldest queued spark of the given priority or lower, lowest
+// priority first, or nullptr where there is none.
+static SPARK *M_GetQueuedSpark(const M_PRIORITY max_priority)
+{
+    for (int32_t i = 0; i <= (int32_t)max_priority && i < M_PRIORITY_NORMAL;
+         i++) {
+        if (m_QueueCount[i] > 0) {
+            return &m_Sparks[m_QueueHead[i]];
+        }
+    }
+    return nullptr;
+}
+
+static SPARK *M_GetEvictedSpark(void)
+{
+    SPARK *const queued = M_GetQueuedSpark(M_PRIORITY_NORMAL);
+    if (queued != nullptr) {
+        return queued;
     }
 
     int32_t free = 0;
@@ -83,10 +213,18 @@ static int32_t M_GetFreeSparkIndex(void)
             min_life = (int32_t)spark->life;
         }
     }
+    return &m_Sparks[free];
+}
 
-    m_NextSpark = (free + 1) & 0xBF;
-    Handle_RegistryBump(&m_SparkHandles, free);
-    return free;
+static int32_t M_GetFreeSparkIndex(void)
+{
+    if (m_FreeCount == 0 && m_FreshSlot == M_MAX_SPARKS) {
+        Sparks_Kill(M_GetEvictedSpark());
+    }
+    const int32_t idx =
+        m_FreeCount > 0 ? m_FreeSlots[--m_FreeCount] : m_FreshSlot++;
+    Handle_RegistryBump(&m_SparkHandles, idx);
+    return idx;
 }
 
 static SPARK *M_GetFreeSpark(void)
@@ -167,6 +305,77 @@ static void M_UpdateWind(void)
     m_SmokeWind = (XZ_32) { .x = wind.x, .z = wind.z };
 
     m_HairWindZ = 0;
+}
+
+// Returns a copy of the spark moved across the mirror plane. Only a spark
+// that is not attached to an item or an effect has a reflection.
+static bool M_IsDarkerThan(const SPARK *const spark, const uint8_t value)
+{
+    return spark->color.r < value && spark->color.g < value
+        && spark->color.b < value;
+}
+
+// Picks a sparser smoke sprite as the spark grows darker. TR4 uses fewer
+// steps than TR3 and changes later, so its smoke keeps the soft sprites for
+// longer. In TR4, only the sparks marked as smoke change sprite; the others
+// keep the first sprite, as the plain sparks of the original game do.
+static void M_UpdateAltSprite(SPARK *const spark)
+{
+    const int32_t base = Sparks_GetSpriteIndex(SPARK_TYPE_EXPLOSION);
+    if (base == NO_ITEM) {
+        return;
+    }
+
+    spark->sprite_obj_id = O_SPARKS_GFX;
+    if (g_TRVersion >= 4) {
+        if ((spark->flags & SPARK_F_SMOKE) == 0U) {
+            spark->sprite_idx = base;
+        } else if (M_IsDarkerThan(spark, 24)) {
+            spark->sprite_idx = base + 2;
+        } else if (M_IsDarkerThan(spark, 80)) {
+            spark->sprite_idx = base + 1;
+        } else {
+            spark->sprite_idx = base;
+        }
+    } else if (M_IsDarkerThan(spark, 16)) {
+        spark->sprite_idx = base + 3;
+    } else if (M_IsDarkerThan(spark, 64)) {
+        spark->sprite_idx = base + 2;
+    } else if (M_IsDarkerThan(spark, 96)) {
+        spark->sprite_idx = base + 1;
+    } else {
+        spark->sprite_idx = base;
+    }
+}
+
+static SPARK M_GetReflection(const SPARK *const spark)
+{
+    SPARK reflection = *spark;
+    reflection.pos = Room_ReflectInMirror(spark->pos);
+    reflection.prev_pos = Room_ReflectInMirror(spark->prev_pos);
+    reflection.prev_world_pos = Room_ReflectInMirror(spark->prev_world_pos);
+    reflection.vel.z = -spark->vel.z;
+    return reflection;
+}
+
+static void M_BurnLaraIfTouched(const SPARK *const spark)
+{
+    if (Lara_GetLaraInfo()->burn) {
+        return;
+    }
+
+    const ITEM *const lara_item = Lara_GetItem();
+    const BOUNDS_16 *const bounds = Item_GetBoundsAccurate(lara_item);
+    const XYZ_32 pos = Sparks_GetWorldPos(spark);
+    const int32_t rad = (spark->size.width << spark->scalar) >> 1;
+    if (pos.x + rad > lara_item->pos.x + bounds->min.x
+        && pos.x - rad < lara_item->pos.x + bounds->max.x
+        && pos.y + rad > lara_item->pos.y + bounds->min.y
+        && pos.y - rad < lara_item->pos.y + bounds->max.y
+        && pos.z + rad > lara_item->pos.z + bounds->min.z
+        && pos.z - rad < lara_item->pos.z + bounds->max.z) {
+        Lara_CatchFire();
+    }
 }
 
 void Sparks_SaveSpark(JSON_WRITE_IO *const io, const SPARK *const spark)
@@ -280,6 +489,19 @@ RESULT Sparks_LoadSpark(JSON_READ_IO *const io, SPARK *const spark)
     return OK;
 }
 
+bool Sparks_GetDrawnNodePos(const SPARK *const spark, XYZ_32 *const out_pos)
+{
+    if ((spark->flags & (SPARK_F_ITEM | SPARK_F_ATTACHED_NODE))
+            != (SPARK_F_ITEM | SPARK_F_ATTACHED_NODE)
+        || spark->node_num != SPARK_NODE_LARA_TORCH) {
+        return false;
+    }
+
+    const BITE *const node = &m_NodeOffsets[spark->node_num];
+    *out_pos = node->pos;
+    return Lara_GetMeshPos(node->mesh_num, out_pos);
+}
+
 XYZ_32 Sparks_GetWorldPos(const SPARK *const spark)
 {
     if (spark == nullptr) {
@@ -305,15 +527,13 @@ XYZ_32 Sparks_GetWorldPos(const SPARK *const spark)
         }
 
         if ((spark->flags & SPARK_F_ATTACHED_NODE) != 0U) {
-            XYZ_32 joint_pos = m_NodeOffsets[spark->node_num & 0xF].pos;
-            Collide_GetJointAbsPosition(
-                item, &joint_pos,
-                m_NodeOffsets[spark->node_num & 0xF].mesh_num);
-            return (XYZ_32) {
-                .x = joint_pos.x + spark->pos.x,
-                .y = joint_pos.y + spark->pos.y,
-                .z = joint_pos.z + spark->pos.z,
-            };
+            XYZ_32 node_pos;
+            if (!Sparks_GetDrawnNodePos(spark, &node_pos)) {
+                const BITE *const node = &m_NodeOffsets[spark->node_num & 0xF];
+                node_pos = node->pos;
+                Collide_GetJointAbsPosition(item, &node_pos, node->mesh_num);
+            }
+            return XYZ_32_Add(node_pos, spark->pos);
         }
 
         return (XYZ_32) {
@@ -356,10 +576,36 @@ SPARK *Sparks_FromHandle(const TRX_HANDLE handle)
 
 SPARK *Sparks_InitialiseSpark(const SPARK_CONTEXT context)
 {
+    const M_PRIORITY priority = M_GetPriority(context);
+    if (m_FreeCount == 0 && m_FreshSlot == M_MAX_SPARKS
+        && priority != M_PRIORITY_NORMAL) {
+        SPARK *const queued = M_GetQueuedSpark(priority);
+        if (queued == nullptr) {
+            return nullptr;
+        }
+        Sparks_Kill(queued);
+    }
+
     SPARK *const spark = M_GetFreeSpark();
     spark->on = true;
     spark->context = context;
+    M_Enqueue((int32_t)(spark - m_Sparks), priority);
     return spark;
+}
+
+void Sparks_Kill(SPARK *const spark)
+{
+    if (!spark->on) {
+        return;
+    }
+    if (spark->dynamic != -1) {
+        Sparks_FreeDynamic(spark->dynamic);
+        spark->dynamic = -1;
+    }
+    spark->on = false;
+    spark->life = 0;
+    M_Dequeue((int32_t)(spark - m_Sparks));
+    m_FreeSlots[m_FreeCount++] = (int16_t)(spark - m_Sparks);
 }
 
 SPARK *Sparks_InitialiseSpriteSpark(
@@ -437,7 +683,8 @@ RESULT Sparks_Load(JSON_READ_IO *const io)
         spark->on = true;
         Sparks_Sync(spark);
     }
-    m_NextSpark = count < M_MAX_SPARKS ? count : 0;
+    M_RebuildFreeSlots();
+    M_RebuildQueues();
 
     MUST(JSON_POP(io));
     return OK;
@@ -499,7 +746,8 @@ void Sparks_Reset(void)
         m_Dynamics[i] = (M_SPARK_DYNAMIC) {};
     }
     Handle_RegistryBumpAll(&m_SparkHandles);
-    m_NextSpark = 0;
+    M_RebuildFreeSlots();
+    M_RebuildQueues();
     m_SmokeWind = (XZ_32) {};
     m_HairWindZ = 0;
     Sparks_ResetWind();
@@ -552,12 +800,7 @@ void Sparks_Control(void)
         }
 
         if (spark->life == 0) {
-            if (spark->dynamic != -1) {
-                m_Dynamics[(uint8_t)spark->dynamic].on = false;
-                spark->dynamic = -1;
-            }
-
-            spark->on = false;
+            Sparks_Kill(spark);
             continue;
         }
 
@@ -600,24 +843,7 @@ void Sparks_Control(void)
         }
 
         if ((spark->flags & SPARK_F_ALT_SPRITE) != 0U) {
-            const int32_t base = Sparks_GetSpriteIndex(SPARK_TYPE_EXPLOSION);
-            if (base != NO_ITEM) {
-                spark->sprite_obj_id = O_SPARKS_GFX;
-                if (spark->color.r < 16 && spark->color.g < 16
-                    && spark->color.b < 16) {
-                    spark->sprite_idx = base + 3;
-                } else if (
-                    spark->color.r < 64 && spark->color.g < 64
-                    && spark->color.b < 64) {
-                    spark->sprite_idx = base + 2;
-                } else if (
-                    spark->color.r < 96 && spark->color.g < 96
-                    && spark->color.b < 96) {
-                    spark->sprite_idx = base + 1;
-                } else {
-                    spark->sprite_idx = base;
-                }
-            }
+            M_UpdateAltSprite(spark);
         }
 
         if (lived == (int32_t)(spark->extras >> 3)
@@ -632,7 +858,7 @@ void Sparks_Control(void)
             const XYZ_32 spark_pos = Sparks_GetWorldPos(spark);
 
             for (int32_t j = 0; j < (int32_t)(spark->extras & 7U); j++) {
-                Sparks_TriggerExplosionSparks(
+                Sparks_TriggerChildExplosion(
                     spark_pos, (int32_t)(spark->extras & 7U) - 1,
                     spark->dynamic, uw, spark->room_num);
                 spark->dynamic = -1;
@@ -686,18 +912,14 @@ void Sparks_Control(void)
             spark->size = spark->src_size;
         }
 
-        // If attached to a node, detach after a short random delay for some
-        // node types.
-        if ((spark->flags & (SPARK_F_ITEM | SPARK_F_ATTACHED_NODE))
-                == (SPARK_F_ITEM | SPARK_F_ATTACHED_NODE)
-            && (spark->node_num == 2 || spark->node_num == 3)) {
-            const int32_t b = spark->node_num == 3 ? (Random_GetDraw() & 3) + 12
-                                                   : (Random_GetDraw() & 3) + 8;
-            if (lived > b) {
-                spark->pos = Sparks_GetWorldPos(spark);
-                spark->flags &= ~(SPARK_F_ATTACHED_NODE | SPARK_F_ITEM);
-                Sparks_Sync(spark);
-            }
+        if ((spark->flags & SPARK_F_DEADLY) != 0) {
+            M_BurnLaraIfTouched(spark);
+        }
+
+        if (M_ShouldDetachFromNode(spark, lived)) {
+            spark->pos = Sparks_GetWorldPos(spark);
+            spark->prev_pos = spark->prev_world_pos;
+            spark->flags &= ~(SPARK_F_ATTACHED_NODE | SPARK_F_ITEM);
         }
     }
 
@@ -776,6 +998,10 @@ void Sparks_DrawAll(void)
         }
 
         OutputSource_PolyFX_StageSpark(spark);
+        if ((spark->flags & SPARK_F_MIRROR) != 0U) {
+            const SPARK reflection = M_GetReflection(spark);
+            OutputSource_PolyFX_StageSpark(&reflection);
+        }
     }
 }
 
@@ -790,7 +1016,7 @@ void Sparks_DetachEffect(const int16_t effect_num)
         if ((spark->flags & SPARK_F_FX) != 0U
             && spark->effect_num == effect_num) {
             if ((spark->flags & SPARK_F_ATTACHED_POS) != 0U) {
-                spark->on = false;
+                Sparks_Kill(spark);
                 continue;
             }
 
@@ -814,16 +1040,22 @@ void Sparks_DetachItem(const int16_t item_num)
         if ((spark->flags & SPARK_F_ITEM) != 0U
             && spark->item_num == item_num) {
             if ((spark->flags & SPARK_F_ATTACHED_POS) != 0U) {
-                spark->on = false;
+                Sparks_Kill(spark);
                 continue;
             }
 
-            const ITEM *const item = Item_Get(item_num);
-            spark->pos.x += item->pos.x;
-            spark->pos.y += item->pos.y;
-            spark->pos.z += item->pos.z;
+            spark->pos = Sparks_GetWorldPos(spark);
+            spark->prev_pos = spark->prev_world_pos;
             spark->flags &= ~SPARK_F_ITEM;
             spark->flags &= ~SPARK_F_ATTACHED_NODE;
         }
     }
+}
+
+bool Sparks_IsPosInRange(const XYZ_32 pos, const int32_t num_sectors)
+{
+    const XYZ_32 base_pos = g_Camera.target.pos;
+    const XYZ_32 delta = XYZ_32_Subtract(base_pos, pos);
+    const int32_t range = num_sectors * WALL_L;
+    return ABS(delta.x) <= range && ABS(delta.z) <= range;
 }

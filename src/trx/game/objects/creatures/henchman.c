@@ -357,9 +357,8 @@ static bool M_TestMonkeyHeight(const ITEM *const item)
 
 static bool M_TouchesDeadlyFloor(const ITEM *const item)
 {
-    // TODO: replace with train GF flag during Desert Railroad implementation.
-    const bool is_train = GF_GetCurrentLevel()->num == 12;
-    return is_train && item->pos.y > -STEP_L;
+    const int32_t ground = GF_GetCurrentLevel()->train_ground;
+    return ground != NO_HEIGHT && item->pos.y > ground - STEP_L;
 }
 
 static bool M_Vault(ITEM *const item, const int16_t angle)
@@ -428,13 +427,13 @@ static void M_Control(const int16_t item_num)
 
     M_TargetEquipment(item, creature);
 
+    LARA_INFO *const lara = Lara_GetLaraInfo();
     if (item->hit_points <= 0) {
         M_HandleDeath(item, creature);
         goto finish;
     }
 
     ITEM *const lara_item = Lara_GetItem();
-    LARA_INFO *const lara = Lara_GetLaraInfo();
     if (item->ai_bits != 0) {
         Creature_GetAITarget(creature);
     } else if (creature->enemy == nullptr) {

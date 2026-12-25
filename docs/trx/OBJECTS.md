@@ -147,6 +147,17 @@ This page lists documented moveable object properties.
 </tbody>
 </table>
 
+#### big_scorpion
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>max_hit_points</code></td><td colspan="3" align="center">80</td><td>Maximum hit points.</td></tr>
+<tr><td><code>pince_damage</code></td><td colspan="3" align="center">120</td><td>Damage dealt by the pincer.</td></tr>
+<tr><td><code>sting_damage</code></td><td colspan="3" align="center">120</td><td>Damage dealt by the sting.</td></tr>
+<tr><td><code>is_venomous</code></td><td colspan="3" align="center">true</td><td>Whether or not the sting poisons Lara.</td></tr>
+</tbody>
+</table>
+
 #### big_spider
 <table width="100%">
 <thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2 (37)</th><th align="center">TR3</th><th>Description</th></tr></thead>
@@ -171,6 +182,16 @@ This page lists documented moveable object properties.
 <tbody>
 <tr><td><code>max_hit_points</code></td><td colspan="3" align="center">40</td><td>Maximum hit points.</td></tr>
 <tr><td><code>damage</code></td><td colspan="3" align="center">30</td><td>Damage dealt by the boar's attack.</td></tr>
+</tbody>
+</table>
+
+#### bull_guardian
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>max_hit_points</code></td><td colspan="3" align="center">1000</td><td>Maximum hit points.</td></tr>
+<tr><td><code>always_aggressive</code></td><td colspan="3" align="center">false</td><td>Whether or not the guardian gets up at once; if disabled, it rests until Lara comes near.</td></tr>
+<tr><td><code>damage</code></td><td colspan="3" align="center">200</td><td>Damage dealt by the run attack.</td></tr>
 </tbody>
 </table>
 
@@ -249,6 +270,15 @@ This page lists documented moveable object properties.
 <tbody>
 <tr><td><code>max_hit_points</code></td><td colspan="2" align="center">20</td><td align="center">42</td><td>Maximum hit points.</td></tr>
 <tr><td><code>damage</code></td><td colspan="3" align="center">100</td><td>Damage dealt by the crocodile bite.</td></tr>
+</tbody>
+</table>
+
+#### crocodile_tr4
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>max_hit_points</code></td><td colspan="3" align="center">36</td><td>Maximum hit points.</td></tr>
+<tr><td><code>damage</code></td><td colspan="3" align="center">120</td><td>Damage dealt by the crocodile's bite.</td></tr>
 </tbody>
 </table>
 
@@ -385,6 +415,15 @@ This page lists documented moveable object properties.
 <tbody>
 <tr><td><code>max_hit_points</code></td><td colspan="3" align="center">15</td><td>Maximum hit points.</td></tr>
 <tr><td><code>guides_lara</code></td><td colspan="3" align="center">true</td><td>Whether he guides Lara or navigates the level on his own.</td></tr>
+</tbody>
+</table>
+
+#### hammerhead
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>max_hit_points</code></td><td colspan="3" align="center">45</td><td>Maximum hit points.</td></tr>
+<tr><td><code>damage</code></td><td colspan="3" align="center">120</td><td>Damage dealt by bite attacks.</td></tr>
 </tbody>
 </table>
 
@@ -745,6 +784,15 @@ This page lists documented moveable object properties.
 </tbody>
 </table>
 
+#### soldier_1
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>max_hit_points</code></td><td colspan="3" align="center">40</td><td>Maximum hit points.</td></tr>
+<tr><td><code>damage</code></td><td colspan="3" align="center">23</td><td>Damage dealt by each shot that hits.</td></tr>
+</tbody>
+</table>
+
 #### sophia
 <table width="100%">
 <thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3 (57)</th><th>Description</th></tr></thead>
@@ -1068,6 +1116,22 @@ This page lists documented moveable object properties.
 </tbody>
 </table>
 
+#### blade_ring
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>damage</code></td><td colspan="3" align="center">100</td><td>Damage dealt when Lara touches the blades.</td></tr>
+</tbody>
+</table>
+
+#### catwalk_blade
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>damage</code></td><td colspan="3" align="center">100</td><td>Damage dealt when Lara touches the blades.</td></tr>
+</tbody>
+</table>
+
 #### ceiling_spikes
 <table width="100%">
 <thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2 (87)</th><th align="center">TR3 (116)</th><th>Description</th></tr></thead>
@@ -1148,6 +1212,15 @@ This page lists documented moveable object properties.
 <thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3 (333)</th><th>Description</th></tr></thead>
 <tbody>
 <tr><td><code>interval</code></td><td colspan="3" align="center">2</td><td>Interval between flame bursts, in seconds.</td></tr>
+</tbody>
+</table>
+
+#### floor_blade
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>touch_damage</code></td><td colspan="3" align="center">20</td><td>Damage dealt when Lara touches the blades.</td></tr>
+<tr><td><code>snap_damage</code></td><td colspan="3" align="center">200</td><td>Damage dealt when the blades snap shut on Lara.</td></tr>
 </tbody>
 </table>
 
@@ -1293,6 +1366,14 @@ This page lists documented moveable object properties.
 </tbody>
 </table>
 
+#### lightning_conductor
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>flash_room_nums</code></td><td colspan="3" align="center">{}</td><td>Numbers of the rooms in which Lara sees the screen flash when the conductor strikes.</td></tr>
+</tbody>
+</table>
+
 #### lightning_emitter
 <table width="100%">
 <thead><tr><th>Property</th><th align="center">TR1 (46)</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
@@ -1314,6 +1395,14 @@ This page lists documented moveable object properties.
 <thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2 (96)</th><th align="center">TR3 (121)</th><th>Description</th></tr></thead>
 <tbody>
 <tr><td><code>damage</code></td><td colspan="3" align="center">50</td><td>Damage dealt while Lara is touching the pendulum.</td></tr>
+</tbody>
+</table>
+
+#### plinth_blade
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>damage</code></td><td colspan="3" align="center">200</td><td>Damage dealt when Lara touches the blades.</td></tr>
 </tbody>
 </table>
 
@@ -1397,6 +1486,15 @@ This page lists documented moveable object properties.
 </tbody>
 </table>
 
+#### roof_blade
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>touch_damage</code></td><td colspan="3" align="center">20</td><td>Damage dealt when Lara touches the blades.</td></tr>
+<tr><td><code>snap_damage</code></td><td colspan="3" align="center">200</td><td>Damage dealt when the blades snap shut on Lara.</td></tr>
+</tbody>
+</table>
+
 #### rotating_laser
 <table width="100%">
 <thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3 (291)</th><th>Description</th></tr></thead>
@@ -1438,6 +1536,15 @@ This page lists documented moveable object properties.
 <thead><tr><th>Property</th><th align="center">TR1 (37)</th><th align="center">TR2 (59)</th><th align="center">TR3 (87)</th><th>Description</th></tr></thead>
 <tbody>
 <tr><td><code>damage</code></td><td colspan="3" align="center">15</td><td>Damage dealt when Lara hits the spikes without dying instantly.</td></tr>
+</tbody>
+</table>
+
+#### spike_ball
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>touch_damage</code></td><td colspan="3" align="center">50</td><td>Damage dealt when Lara touches the ball.</td></tr>
+<tr><td><code>prong_damage</code></td><td colspan="3" align="center">150</td><td>Damage dealt when the prongs hit Lara.</td></tr>
 </tbody>
 </table>
 
@@ -1772,6 +1879,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -1785,6 +1893,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -1807,6 +1916,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -1817,6 +1927,14 @@ This page lists documented moveable object properties.
 <thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2 (14)</th><th align="center">TR3</th><th>Description</th></tr></thead>
 <tbody>
 <tr><td><code>is_heavy</code></td><td colspan="3" align="center">true</td><td>Whether or not this vehicle can activate heavy triggers.</td></tr>
+</tbody>
+</table>
+
+#### burning_torch_item
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>pickup_mode</code></td><td colspan="3" align="center">0</td><td>Pickup animation mode - 0: normal; 1: low pedestal; 2: high pedestal; 3: hidden reach-in.</td></tr>
 </tbody>
 </table>
 
@@ -1846,6 +1964,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -1859,6 +1978,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -1872,6 +1992,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -1885,6 +2006,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -1898,6 +2020,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -1920,6 +2043,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -1933,6 +2057,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2019,6 +2144,42 @@ This page lists documented moveable object properties.
 </tbody>
 </table>
 
+#### door_9
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>crowbar</code></td><td colspan="3" align="center">false</td><td>Whether the door must be pried open with the crowbar.</td></tr>
+<tr><td><code>lift</code></td><td colspan="3" align="center">false</td><td>Whether the door rises vertically while activated instead of playing its open animation.</td></tr>
+</tbody>
+</table>
+
+#### door_10
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>crowbar</code></td><td colspan="3" align="center">false</td><td>Whether the door must be pried open with the crowbar.</td></tr>
+<tr><td><code>lift</code></td><td colspan="3" align="center">false</td><td>Whether the door rises vertically while activated instead of playing its open animation.</td></tr>
+</tbody>
+</table>
+
+#### door_11
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>crowbar</code></td><td colspan="3" align="center">false</td><td>Whether the door must be pried open with the crowbar.</td></tr>
+<tr><td><code>lift</code></td><td colspan="3" align="center">false</td><td>Whether the door rises vertically while activated instead of playing its open animation.</td></tr>
+</tbody>
+</table>
+
+#### door_12
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>crowbar</code></td><td colspan="3" align="center">false</td><td>Whether the door must be pried open with the crowbar.</td></tr>
+<tr><td><code>lift</code></td><td colspan="3" align="center">false</td><td>Whether the door rises vertically while activated instead of playing its open animation.</td></tr>
+</tbody>
+</table>
+
 #### earthquake
 <table width="100%">
 <thead><tr><th>Property</th><th align="center">TR1 (183)</th><th align="center">TR2 (264)</th><th align="center">TR3 (365)</th><th>Description</th></tr></thead>
@@ -2038,6 +2199,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2051,6 +2213,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2064,6 +2227,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2077,6 +2241,14 @@ This page lists documented moveable object properties.
 </tbody>
 </table>
 
+#### fire_rope
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>triggers_on_light</code></td><td colspan="3" align="center">false</td><td>Whether the rope sets off its triggers, with the sound of a falling boulder, as soon as it catches fire, rather than once it has burnt away.</td></tr>
+</tbody>
+</table>
+
 #### flares_box_item
 <table width="100%">
 <thead><tr><th>Property</th><th align="center">TR1 (187)</th><th align="center">TR2 (151)</th><th align="center">TR3 (178)</th><th>Description</th></tr></thead>
@@ -2085,6 +2257,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2124,6 +2297,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2137,6 +2311,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2150,6 +2325,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2163,6 +2339,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2176,6 +2353,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2189,6 +2367,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2223,6 +2402,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2236,6 +2416,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2249,6 +2430,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2262,6 +2444,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2275,6 +2458,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2288,6 +2472,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2301,6 +2486,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2314,6 +2500,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2327,6 +2514,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2340,6 +2528,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2353,6 +2542,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2366,6 +2556,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2379,6 +2570,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2392,6 +2584,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2405,6 +2598,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2418,6 +2612,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2431,6 +2626,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2444,6 +2640,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2457,6 +2654,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2470,6 +2668,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2483,6 +2682,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2496,6 +2696,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2509,6 +2710,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2522,6 +2724,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2535,6 +2738,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2548,6 +2752,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2561,6 +2766,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2574,6 +2780,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2595,6 +2802,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2608,6 +2816,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2621,6 +2830,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2644,6 +2854,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2657,6 +2868,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2670,6 +2882,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2683,6 +2896,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2717,6 +2931,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2730,6 +2945,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2743,6 +2959,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2756,6 +2973,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2769,6 +2987,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2782,6 +3001,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2795,6 +3015,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2808,6 +3029,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2821,6 +3043,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2834,6 +3057,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2847,6 +3071,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2860,6 +3085,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2873,6 +3099,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2886,6 +3113,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2908,6 +3136,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -2921,6 +3150,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3223,6 +3453,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3236,6 +3467,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3249,6 +3481,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3262,6 +3495,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3275,6 +3509,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3288,6 +3523,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3301,6 +3537,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3314,6 +3551,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3327,6 +3565,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3340,6 +3579,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3353,6 +3593,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3366,6 +3607,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3379,6 +3621,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3392,6 +3635,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3405,6 +3649,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3418,6 +3663,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3431,6 +3677,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3444,6 +3691,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3457,6 +3705,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3470,6 +3719,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3483,6 +3733,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3496,6 +3747,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3509,6 +3761,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3522,6 +3775,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3535,6 +3789,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3548,6 +3803,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3561,6 +3817,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3574,6 +3831,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3600,6 +3858,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3613,6 +3872,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3626,6 +3886,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3639,6 +3900,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3652,6 +3914,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3665,6 +3928,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3694,6 +3958,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3707,6 +3972,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3732,6 +3998,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3745,6 +4012,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3769,6 +4037,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3782,6 +4051,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3803,6 +4073,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3816,6 +4087,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3829,8 +4101,18 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
+</tbody>
+</table>
+
+#### senet_spinner
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>win_item_nums</code></td><td colspan="3" align="center">{}</td><td>Numbers of the items that start when Lara wins the game.</td></tr>
+<tr><td><code>lose_item_nums</code></td><td colspan="3" align="center">{}</td><td>Numbers of the items that start when Lara loses the game.</td></tr>
 </tbody>
 </table>
 
@@ -3842,6 +4124,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3855,6 +4138,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3868,6 +4152,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -3889,7 +4174,7 @@ This page lists documented moveable object properties.
 <tr><td><code>track_2</code></td><td colspan="3" align="center">-1</td><td>Random music track pool, slot 2. -1 = disabled.</td></tr>
 <tr><td><code>track_3</code></td><td colspan="3" align="center">-1</td><td>Random music track pool, slot 3. -1 = disabled.</td></tr>
 <tr><td><code>track_4</code></td><td colspan="3" align="center">-1</td><td>Random music track pool, slot 4. -1 = disabled.</td></tr>
-<tr><td><code>battle_track_1</code></td><td align="center">-1 (MX_BATTLE_THEME)</td><td align="center">49 (MX_BATTLE_THEME)</td><td align="center">-1 (MX_BATTLE_THEME)</td><td>Random battle music track pool, slot 1. -1 = disabled.</td></tr>
+<tr><td><code>battle_track_1</code></td><td align="center">-1 (MX_BATTLE_THEME)</td><td align="center">49 (MX_BATTLE_THEME)</td><td align="center">-1 (MX_BATTLE_THEME)</td><td>Random battle music track pool, slot 1. -1 = disabled. Value range: minimum -1.</td></tr>
 <tr><td><code>battle_track_2</code></td><td colspan="3" align="center">-1</td><td>Random battle music track pool, slot 2. -1 = disabled.</td></tr>
 <tr><td><code>battle_track_3</code></td><td colspan="3" align="center">-1</td><td>Random battle music track pool, slot 3. -1 = disabled.</td></tr>
 <tr><td><code>battle_track_4</code></td><td colspan="3" align="center">-1</td><td>Random battle music track pool, slot 4. -1 = disabled.</td></tr>
@@ -3906,6 +4191,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4003,6 +4289,87 @@ This page lists documented moveable object properties.
 </tbody>
 </table>
 
+#### trapdoor_4
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>auto_open</code></td><td colspan="3" align="center">true</td><td>Whether the trapdoor opens automatically when triggered.</td></tr>
+<tr><td><code>blocks_portal</code></td><td colspan="3" align="center">false</td><td>Whether the trapdoor blocks any portals it sits on.</td></tr>
+</tbody>
+</table>
+
+#### trapdoor_5
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>auto_open</code></td><td colspan="3" align="center">true</td><td>Whether the trapdoor opens automatically when triggered.</td></tr>
+<tr><td><code>blocks_portal</code></td><td colspan="3" align="center">false</td><td>Whether the trapdoor blocks any portals it sits on.</td></tr>
+</tbody>
+</table>
+
+#### trapdoor_6
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>auto_open</code></td><td colspan="3" align="center">true</td><td>Whether the trapdoor opens automatically when triggered.</td></tr>
+<tr><td><code>blocks_portal</code></td><td colspan="3" align="center">false</td><td>Whether the trapdoor blocks any portals it sits on.</td></tr>
+</tbody>
+</table>
+
+#### trapdoor_7
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>auto_open</code></td><td colspan="3" align="center">true</td><td>Whether the trapdoor opens automatically when triggered.</td></tr>
+<tr><td><code>blocks_portal</code></td><td colspan="3" align="center">false</td><td>Whether the trapdoor blocks any portals it sits on.</td></tr>
+</tbody>
+</table>
+
+#### trapdoor_8
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>auto_open</code></td><td colspan="3" align="center">true</td><td>Whether the trapdoor opens automatically when triggered.</td></tr>
+<tr><td><code>blocks_portal</code></td><td colspan="3" align="center">false</td><td>Whether the trapdoor blocks any portals it sits on.</td></tr>
+</tbody>
+</table>
+
+#### trapdoor_9
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>auto_open</code></td><td colspan="3" align="center">true</td><td>Whether the trapdoor opens automatically when triggered.</td></tr>
+<tr><td><code>blocks_portal</code></td><td colspan="3" align="center">false</td><td>Whether the trapdoor blocks any portals it sits on.</td></tr>
+</tbody>
+</table>
+
+#### trapdoor_10
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>auto_open</code></td><td colspan="3" align="center">true</td><td>Whether the trapdoor opens automatically when triggered.</td></tr>
+<tr><td><code>blocks_portal</code></td><td colspan="3" align="center">false</td><td>Whether the trapdoor blocks any portals it sits on.</td></tr>
+</tbody>
+</table>
+
+#### trapdoor_11
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>auto_open</code></td><td colspan="3" align="center">true</td><td>Whether the trapdoor opens automatically when triggered.</td></tr>
+<tr><td><code>blocks_portal</code></td><td colspan="3" align="center">false</td><td>Whether the trapdoor blocks any portals it sits on.</td></tr>
+</tbody>
+</table>
+
+#### trapdoor_12
+<table width="100%">
+<thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>auto_open</code></td><td colspan="3" align="center">true</td><td>Whether the trapdoor opens automatically when triggered.</td></tr>
+<tr><td><code>blocks_portal</code></td><td colspan="3" align="center">false</td><td>Whether the trapdoor blocks any portals it sits on.</td></tr>
+</tbody>
+</table>
+
 #### tropical_fish
 <table width="100%">
 <thead><tr><th>Property</th><th align="center">TR1</th><th align="center">TR2</th><th align="center">TR3 (339)</th><th>Description</th></tr></thead>
@@ -4029,6 +4396,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4042,6 +4410,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4082,6 +4451,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4095,6 +4465,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4108,6 +4479,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4121,6 +4493,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4134,6 +4507,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4147,6 +4521,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4160,6 +4535,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4173,6 +4549,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4186,6 +4563,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>
@@ -4199,6 +4577,7 @@ This page lists documented moveable object properties.
 <tr><td><code>show_pickup_aid</code></td><td colspan="3" align="center">true</td><td>Show a twinkle effect above the item; applies only to normal and pedestal pickup modes.</td></tr>
 <tr><td><code>snap_to_sector</code></td><td colspan="3" align="center">true</td><td>Move the item to the middle of its sector where a carrier drops it.</td></tr>
 <tr><td><code>keep_simulated</code></td><td colspan="3" align="center">false</td><td>Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back.</td></tr>
+<tr><td><code>respawn</code></td><td colspan="3" align="center">false</td><td>Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128.</td></tr>
 <tr><td><code>rotation</code></td><td colspan="3" align="center">0</td><td>How much to rotate the item by each frame while it's active, in engine angle units. Value range: minimum -16384; maximum 16384.</td></tr>
 <tr><td><code>glow_color</code></td><td colspan="3" align="center">(0, 0, 0)</td><td>The color of the item's glow while it's active. Black infers no glow.</td></tr>
 </tbody>

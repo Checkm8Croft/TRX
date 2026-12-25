@@ -150,6 +150,72 @@ Following are each of the properties available within a level.
     </td>
   </tr>
   <tr valign="top">
+    <td><code>train_ground</code></td>
+    <td>Integer</td>
+    <td colspan="2">
+      Marks the level as set on a moving train, like Desert Railroad, and
+      gives the height of the ground beside the train in world units (256 is
+      one click). The game draws the ground and the track at this height,
+      with the rocks and cliffs of Desert Railroad beside them, and moves them
+      at the <code>setup_uv_rotate</code> speed. Enemies do not walk onto the
+      ground, and Lara and henchmen that fall onto it die. Omit for a level
+      without a train.
+    </td>
+  </tr>
+  <tr valign="top">
+    <td rowspan="6"><code>train_death_camera</code></td>
+    <td rowspan="6">Object</td>
+    <td colspan="2">
+      Places the camera that watches Lara die on the ground beside a train
+      (see <code>train_ground</code>). The camera follows Lara along the X
+      axis. Its Z position depends on where Lara lands. Omit to keep the
+      normal camera when Lara dies there.
+    </td>
+  </tr>
+  <tr valign="top">
+    <td><code>min_z</code></td>
+    <td>
+      The start of the track along the Z axis, in world units.
+    </td>
+  </tr>
+  <tr valign="top">
+    <td><code>max_z</code></td>
+    <td>
+      The end of the track along the Z axis. Must be more than
+      <code>min_z</code>.
+    </td>
+  </tr>
+  <tr valign="top">
+    <td><code>near_z</code></td>
+    <td>
+      The camera position when Lara is at or below <code>min_z</code>. The
+      camera is one sector above the ground.
+    </td>
+  </tr>
+  <tr valign="top">
+    <td><code>mid_z</code></td>
+    <td>
+      The camera position when Lara is between <code>min_z</code> and
+      <code>max_z</code>. The camera is 384 units above the ground.
+    </td>
+  </tr>
+  <tr valign="top">
+    <td><code>far_z</code></td>
+    <td>
+      The camera position when Lara is at or above <code>max_z</code>. The
+      camera is one sector above the ground.
+    </td>
+  </tr>
+  <tr valign="top">
+    <td><code>pulse_flip_group</code></td>
+    <td>Integer</td>
+    <td colspan="2">
+      Keeps the TR4 amber lights dark until the given flip group (0 to 9) is
+      flipped, as in Inside the Great Pyramid. Omit for amber lights that
+      pulse as soon as they are triggered.
+    </td>
+  </tr>
+  <tr valign="top">
     <td><code>death_tile</code></td>
     <td>String</td>
     <td colspan="2">

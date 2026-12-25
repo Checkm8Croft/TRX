@@ -25,12 +25,16 @@ void Output_Sky_SetColorAdd(bool enabled);
 // (OG's hardcoded specular gradient on the horizon mesh's first 16 quads).
 void Output_Sky_SetFogGradient(bool enabled);
 void Output_Sky_SetLightningEnabled(bool enabled);
+// Starts a long flash of lightning at once, as the original game does on set
+// frames of some cutscenes. It shows only where the level has lightning.
+void Output_Sky_StrikeLightning(void);
 // Atlas page holding the level's sky image; -1 if none is loaded.
 void Output_Sky_SetTexturePage(int32_t page_idx);
 int32_t Output_Sky_GetTexturePage(void);
 
 const OUTPUT_SKY_LAYER *Output_Sky_GetLayer(int32_t layer_idx);
 int32_t Output_Sky_GetLayerPos(int32_t layer_idx);
+void Output_Sky_SetLayerPos(int32_t layer_idx, int32_t pos);
 // The layer color (with any lightning flash applied) in the OG 128-neutral
 // scale, ready for the shader's VERT_OVERBRIGHT path.
 RGB_888 Output_Sky_GetLayerDrawColor(int32_t layer_idx);

@@ -31,6 +31,7 @@ static void M_SeedNew(void)
             .is_available = true,
             .given_in_ngplus = i < Catalog_GetBuiltInCount(CATALOG_WEAPONS),
             .equip_input_role = (INPUT_ROLE)-1,
+            .sample_overlay_num = NO_CATALOG_ID,
             .glow.scale = 1.0f,
             .gun_object_id = NO_OBJECT,
             .ammo_object_id = NO_OBJECT,
@@ -105,6 +106,8 @@ RESULT Gun_Registry_SetKind(const WEAPON_TYPE type, WEAPON_INFO *const target)
     target->undraw_func = routines->undraw_func;
     target->draw_meshes_func = routines->draw_meshes_func;
     target->control_func = routines->control_func;
+    target->owns_frame = routines->owns_frame;
+    target->is_held_item = routines->is_held_item;
     return OK;
 }
 
@@ -120,6 +123,10 @@ RESULT Gun_Registry_Declare(
         Catalog_IDToKey(CATALOG_WEAPONS, gun_type));
 
     MUST(Gun_Registry_SetKind(type, target));
+    target->is_declared = true;
+    if (target->is_held_item) {
+        return OK;
+    }
     const char *const key = Catalog_IDToKey(CATALOG_WEAPONS, gun_type);
     target->save_ammo_key = M_MakeSaveKey("%s", key);
     target->save_resume_ammo_key = M_MakeSaveKey("%s_ammo", key);

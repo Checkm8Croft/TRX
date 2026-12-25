@@ -672,8 +672,10 @@ int32_t Inv_State_GetDrawnEntries(
     // A box of each kind of ammunition is drawn for rounds she has no gun to
     // spend, and stops being drawn the moment she finds one.
     for (int32_t i = 0; i < Gun_Registry_GetCount() && count < max_count; i++) {
-        const LARA_GUN_TYPE gun_type = Gun_Registry_GetByIndex(i)->gun_type;
-        if (Inv_State_Has(state, Gun_GetGunObject(gun_type))) {
+        const WEAPON_INFO *const weapon = Gun_Registry_GetByIndex(i);
+        const LARA_GUN_TYPE gun_type = weapon->gun_type;
+        if (weapon->is_held_item
+            || Inv_State_Has(state, Gun_GetGunObject(gun_type))) {
             continue;
         }
         OBJECT_ID kinds[MAX_AMMO_KINDS];
@@ -701,6 +703,12 @@ int32_t Inv_GetDrawnEntries(
 bool Inv_HasItem(const OBJECT_ID object_id)
 {
     return Inv_GetItemCount(object_id) > 0;
+}
+
+bool Inv_IsCarried(const OBJECT_ID object_id)
+{
+    return Inv_HasItem(object_id)
+        || M_IsAttachmentCarried(&m_State, M_GetEntryID(object_id));
 }
 
 void Inv_SetItemCount(const OBJECT_ID object_id, const int32_t qty)
@@ -816,10 +824,7 @@ bool Inv_AddItem(const OBJECT_ID object_id)
     }
 
     // There is only one of an attachment, whether loose or on a weapon.
-    const OBJECT_ID attachment_entry_id = M_GetEntryID(object_id);
-    if (M_IsAttachment(attachment_entry_id)
-        && (Inv_HasItem(attachment_entry_id)
-            || M_IsAttachmentCarried(&m_State, attachment_entry_id))) {
+    if (M_IsAttachment(M_GetEntryID(object_id)) && Inv_IsCarried(object_id)) {
         return false;
     }
 

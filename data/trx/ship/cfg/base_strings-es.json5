@@ -68,6 +68,10 @@
             "heading_items": "OBJETOS",
             "heading_option": "OPCIÓN",
         },
+        "legal": {
+            "tr4_core": "\\{review}(C) & TM Core Design Limited 1999.",
+            "tr4_eidos": "\\{review}(C) & publicado por Eidos Interactive Limited 1999. Todos los derechos reservados.",
+        },
         "misc": {
             "demo_mode": "Modo Demo",
             "empty_slot_fmt": "- RANURA VACÍA -",
@@ -333,6 +337,13 @@
                 "help": "Seca a Lara, evitando que gotee después de nadar.",
                 "success": "Lara se ha secado con la toalla; ya no gotea",
                 "underwater": "Lara está un poco ocupada estando bajo el agua ahora mismo",
+            },
+            "electric": {
+                "already_off": "\\{review}Lara no está electrificada actualmente",
+                "already_on": "\\{review}Lara ya está electrificada",
+                "help": "\\{review}Activa o desactiva los efectos eléctricos en Lara",
+                "off": "\\{review}Lara ya no siente la electricidad",
+                "on": "\\{review}Lara siente la electricidad",
             },
             "end_level": {
                 "help": "Termina el nivel actual.",
@@ -919,6 +930,11 @@
         "stats_style": {
             "bare": "Simple",
             "bordered": "Con bordes",
+        },
+        "stats_transition_style": {
+            "immediate": "\\{review}Inmediato",
+            "tr2": "\\{review}TR2",
+            "tr3": "\\{review}TR3",
         },
         "sunglasses_mode": {
             "off": "Desactivado",
@@ -1963,6 +1979,10 @@
             "title": "Efectos de fundido de estadísticas",
             "description": "Ajusta con precisión los efectos de fundido que se activan o desactivan en la pantalla de estadísticas del final del nivel. Requiere que la opción Efectos de fundido esté activada para funcionar.",
         },
+        "ui.stats_transition_style": {
+            "title": "\\{review}Estilo de transición",
+            "description": "\\{review}Controla cuándo y cómo se muestran las estadísticas al final del nivel. La opción «Inmediato» las mostrará antes de que termine el efecto de desvanecimiento. Las otras dos opciones solo las mostrarán una vez que haya terminado dicho efecto. En TR2 también se retrasará la reproducción de la música, mientras que en TR3 la música se reproducirá inmediatamente. Para que funcione, es necesario activar la opción «Efectos de desvanecimiento de las estadísticas».",
+        },
         "ui.text_scale": {
             "title": "Escala del texto",
             "description": "Cambia el tamaño del texto de la interfaz de usuario.",
@@ -2391,6 +2411,9 @@
         "big_pod": {
             "name": "Cápsula grande",
         },
+        "big_scorpion": {
+            "name": "\\{review}Escorpión grande",
+        },
         "big_spider": {
             "name": "Araña gigante",
         },
@@ -2408,6 +2431,9 @@
         },
         "blade": {
             "name": "Cuchilla de pared",
+        },
+        "blade_ring": {
+            "name": "\\{review}Anillo de Cuchillas",
         },
         "blood": {
             "name": "Sangre",
@@ -2448,11 +2474,23 @@
         "bubble_emitter": {
             "name": "Emisor de burbujas",
         },
+        "bull_guardian": {
+            "name": "\\{review}Guardián taurino",
+        },
+        "burning_floor": {
+            "name": "\\{review}Suelo en llamas",
+        },
+        "burning_torch_item": {
+            "name": "\\{review}Antorcha encendida",
+        },
         "camera_target": {
             "name": "Objetivo de la cámara",
         },
         "carcass": {
             "name": "Cadáver",
+        },
+        "catwalk_blade": {
+            "name": "\\{review}Hoja de la pasarela",
         },
         "ceiling_spikes": {
             "name": "Techo con pinchos",
@@ -2520,6 +2558,9 @@
         "crocodile": {
             "name": "Cocodrilo",
         },
+        "crocodile_tr4": {
+            "name": "\\{review}Cocodrilo (TR4)",
+        },
         "crossbow_ammo_1_item": {
             "name": "Pernos de ballesta",
         },
@@ -2567,6 +2608,9 @@
         },
         "dart_emitter": {
             "name": "Emisor de dardos",
+        },
+        "demigod_3": {
+            "name": "\\{review}Semidiós 3",
         },
         "desert_eagle_ammo_item": {
             "name": "Cargadores de Desert Eagle",
@@ -2621,6 +2665,18 @@
         },
         "door_8": {
             "name": "Puerta 8",
+        },
+        "door_9": {
+            "name": "\\{review}Puerta 9",
+        },
+        "door_10": {
+            "name": "\\{review}Puerta 10",
+        },
+        "door_11": {
+            "name": "\\{review}Puerta 11",
+        },
+        "door_12": {
+            "name": "\\{review}Puerta 12",
         },
         "double_doors": {
             "name": "Puertas dobles",
@@ -2709,6 +2765,9 @@
         "fire_head": {
             "name": "Cabeza de fuego",
         },
+        "fire_rope": {
+            "name": "\\{review}Cuerda en llamas",
+        },
         "fish_mutant": {
             "name": "Pez mutante",
         },
@@ -2733,6 +2792,9 @@
         "flame_emitter_tr4_ground": {
             "name": "Emisor de llamas (TR4 suelo)",
         },
+        "flame_emitter_tr4_spread": {
+            "name": "\\{review}Emisor de llamas (TR4 disperso)",
+        },
         "flame_emitter_tr4_wall": {
             "name": "Emisor de llamas (TR4 pared)",
         },
@@ -2747,6 +2809,9 @@
         },
         "flickering_light": {
             "name": "Luz parpadeante",
+        },
+        "floor_blade": {
+            "name": "\\{review}Hoja de suelo",
         },
         "floor_trapdoor_1": {
             "name": "Trampilla de suelo 1",
@@ -2778,6 +2843,9 @@
         "glow_reserved": {
             "name": "Resplandor del mapa",
         },
+        "god_head": {
+            "name": "\\{review}Cabeza del dios",
+        },
         "gondola": {
             "name": "Góndola",
         },
@@ -2808,6 +2876,12 @@
         "gun_shell": {
             "name": "Casquillo de arma",
         },
+        "hammer": {
+            "name": "\\{review}Martillo",
+        },
+        "hammerhead": {
+            "name": "\\{review}Tiburón martillo",
+        },
         "harpoon_bolt": {
             "name": "Arpón (proyectil)",
         },
@@ -2819,6 +2893,12 @@
         },
         "hook": {
             "name": "Gancho",
+        },
+        "horus": {
+            "name": "\\{review}Horus",
+        },
+        "horus_statue": {
+            "name": "\\{review}Estatua de Horus",
         },
         "hot_liquid": {
             "name": "Fuego extra",
@@ -2834,6 +2914,9 @@
         },
         "inv_background": {
             "name": "Fondo de menú",
+        },
+        "jean_yves": {
+            "name": "\\{review}Jean-Yves",
         },
         "jelly": {
             "name": "Medusa",
@@ -3085,6 +3168,9 @@
         "lift": {
             "name": "Ascensor",
         },
+        "lightning_conductor": {
+            "name": "\\{review}Pararrayos",
+        },
         "lightning_emitter": {
             "name": "Emisor de rayos",
         },
@@ -3114,6 +3200,9 @@
         },
         "magnums_item": {
             "name": "Mágnums",
+        },
+        "mapper": {
+            "name": "\\{review}Indicador",
         },
         "mesh_swap_1": {
             "name": "Intercambio de malla 1",
@@ -3166,6 +3255,9 @@
         "moored_boat": {
             "name": "Lancha",
         },
+        "motorbike": {
+            "name": "\\{review}Motocicleta",
+        },
         "mounted_gun": {
             "name": "Arma fija",
         },
@@ -3207,6 +3299,9 @@
         },
         "natla_gun": {
             "name": "Arma de Natla",
+        },
+        "obelisk": {
+            "name": "\\{review}Obelisco",
         },
         "on_off_light": {
             "name": "Luz de encendido/apagado",
@@ -3312,6 +3407,9 @@
         },
         "player_10": {
             "name": "Actor de escena cinematográfica 10",
+        },
+        "plinth_blade": {
+            "name": "\\{review}Hoja del pedestal",
         },
         "pods": {
             "name": "Cápsula",
@@ -3580,6 +3678,9 @@
         "rolling_ball_4": {
             "name": "Roca redonda 4|Bola rodante 4",
         },
+        "roof_blade": {
+            "name": "\\{review}Hoja del tejado",
+        },
         "rope": {
             "name": "Cuerda",
         },
@@ -3637,6 +3738,21 @@
         "security_laser_killer": {
             "name": "Láser de seguridad (Asesino)",
         },
+        "senet_enemy_piece": {
+            "name": "\\{review}Ficha rival del senet",
+        },
+        "senet_piece_1": {
+            "name": "\\{review}Ficha del senet 1",
+        },
+        "senet_piece_2": {
+            "name": "\\{review}Ficha del senet 2",
+        },
+        "senet_piece_3": {
+            "name": "\\{review}Ficha del senet 3",
+        },
+        "senet_spinner": {
+            "name": "\\{review}Rueda del senet",
+        },
         "sentry_gun": {
             "name": "Torreta automática",
         },
@@ -3682,6 +3798,9 @@
         "sliding_pillar": {
             "name": "Pilar deslizante",
         },
+        "small_beetle": {
+            "name": "\\{review}Escarabajo pequeño|Escarabeo",
+        },
         "small_medipack_item": {
             "name": "Botiquín pequeño",
         },
@@ -3697,6 +3816,9 @@
         "smashable_4": {
             "name": "Objeto rompible 4|Ventana rompible 4",
         },
+        "smashable_switch_2": {
+            "name": "\\{review}Interruptor rompible 2|Interruptor de disparo 2|Interruptor",
+        },
         "smoke_emitter_black": {
             "name": "Emisor de humo (negro)",
         },
@@ -3705,6 +3827,9 @@
         },
         "snow_sprite": {
             "name": "Estela de moto de nieve",
+        },
+        "soldier_1": {
+            "name": "\\{review}Soldado 1",
         },
         "sophia": {
             "name": "Sophia",
@@ -3724,6 +3849,9 @@
         "spider": {
             "name": "Araña",
         },
+        "spike_ball": {
+            "name": "\\{review}Bola de pinchos",
+        },
         "spike_wall": {
             "name": "Pared de pinchos",
         },
@@ -3741,6 +3869,9 @@
         },
         "springboard": {
             "name": "Trampolín",
+        },
+        "sprinkler": {
+            "name": "\\{review}Aspersor",
         },
         "steam_emitter": {
             "name": "Emisor de vapor",
@@ -3838,6 +3969,9 @@
         "tony": {
             "name": "Tony",
         },
+        "torch_anim": {
+            "name": "\\{review}Animación de antorcha",
+        },
         "torso": {
             "name": "Torso|Adam|Mutante gigante",
         },
@@ -3852,6 +3986,33 @@
         },
         "trapdoor_3": {
             "name": "Trampilla 3",
+        },
+        "trapdoor_4": {
+            "name": "\\{review}Trampilla 4",
+        },
+        "trapdoor_5": {
+            "name": "\\{review}Trampilla 5",
+        },
+        "trapdoor_6": {
+            "name": "\\{review}Trampilla 6",
+        },
+        "trapdoor_7": {
+            "name": "\\{review}Trampilla 7",
+        },
+        "trapdoor_8": {
+            "name": "\\{review}Trampilla 8",
+        },
+        "trapdoor_9": {
+            "name": "\\{review}Trampilla 9",
+        },
+        "trapdoor_10": {
+            "name": "\\{review}Trampilla 10",
+        },
+        "trapdoor_11": {
+            "name": "\\{review}Trampilla 11",
+        },
+        "trapdoor_12": {
+            "name": "\\{review}Trampilla 12",
         },
         "trex": {
             "name": "T-Rex",
@@ -3870,6 +4031,9 @@
         },
         "tropical_fish": {
             "name": "Pez tropical",
+        },
+        "turn_switch": {
+            "name": "\\{review}Interruptor giratorio",
         },
         "twinkle": {
             "name": "Destellos",
@@ -3951,6 +4115,18 @@
         },
         "worker_5": {
             "name": "Matón con lanzallamas",
+        },
+        "wraith_1": {
+            "name": "\\{review}Espectro 1",
+        },
+        "wraith_2": {
+            "name": "\\{review}Espectro 2",
+        },
+        "wraith_3": {
+            "name": "\\{review}Espectro 3",
+        },
+        "wraith_4": {
+            "name": "\\{review}Espectro 4",
         },
         "xian_knight": {
             "name": "Caballero de Xian",

@@ -68,6 +68,10 @@
             "heading_items": "OGGETTI",
             "heading_option": "OPZIONI",
         },
+        "legal": {
+            "tr4_core": "\\{review}(C) & TM Core Design Limited 1999.",
+            "tr4_eidos": "\\{review}(C) & pubblicato da Eidos Interactive Limited 1999. Tutti i diritti riservati.",
+        },
         "misc": {
             "demo_mode": "Modalità Demo",
             "empty_slot_fmt": "- SLOT VUOTO -",
@@ -333,6 +337,13 @@
                 "help": "Asciuga instantaneamente Lara dopo una nuotata.",
                 "success": "Lara è ora asciutta - niente più gocciolamenti",
                 "underwater": "In questo momento Lara è sott'acqua.",
+            },
+            "electric": {
+                "already_off": "\\{review}Lara non è attualmente elettrificata",
+                "already_on": "\\{review}Lara è già elettrificata",
+                "help": "\\{review}Attiva o disattiva gli effetti elettrici su Lara",
+                "off": "\\{review}Lara non sente più l'elettricità",
+                "on": "\\{review}Lara sente l'elettricità",
             },
             "end_level": {
                 "help": "Termina il livello attuale.",
@@ -919,6 +930,11 @@
         "stats_style": {
             "bare": "Senza bordi",
             "bordered": "Con bordi",
+        },
+        "stats_transition_style": {
+            "immediate": "\\{review}Immediato",
+            "tr2": "\\{review}TR2",
+            "tr3": "\\{review}TR3",
         },
         "sunglasses_mode": {
             "off": "Disabilitato",
@@ -1672,8 +1688,8 @@
             "description": "Fonde la geometria distante con il colore della nebbia seguendo la stessa logica degli indici di profondità della versione PlayStation: basandosi sul reciproco della distanza (1/distanza) anziché sulla distanza stessa, con il calcolo eseguito per singolo vertice, il che genera bande di sfumatura sulle superfici estese.",
         },
         "rendering.enable_ps1_pixel_aspect": {
-            "title": "\\{review}Proporzioni dei pixel PlayStation",
-            "description": "\\{review}Mostra il mondo di gioco più stretto, come faceva la PlayStation su un televisore. L'immagine riempie comunque lo schermo. L'interfaccia non cambia.",
+            "title": "Proporzioni pixel PlayStation",
+            "description": "Mostra l'immagine del mondo di gioco orizzontalmente più stretta, come avveniva su PlayStation. L'immagine riempie comunque lo schermo. L'interfaccia utente non viene influenzata.",
         },
         "rendering.enable_trapezoid_filter": {
             "title": "Filtro trapezoidale",
@@ -1963,6 +1979,10 @@
             "title": "Dissolvenza statistiche",
             "description": "Abilita o disabilita l'effetto di dissolvenza nella schermata delle statistiche di fine livello. Per funzionare, è necessario che l'opzione \"Effetti di dissolvenza\" sia abilitata.",
         },
+        "ui.stats_transition_style": {
+            "title": "\\{review}Stile transizione",
+            "description": "\\{review}Controlla quando e come vengono visualizzate le statistiche alla fine del livello. L'opzione 'Immediato' le mostrerà prima che l'effetto di dissolvenza sia terminato. Le altre due opzioni le mostreranno solo dopo il termine dell'effetto di dissolvenza. In TR2 verrà ritardata anche la riproduzione della musica, mentre in TR3 la musica verrà riprodotta immediatamente. Per funzionare, richiede che l'opzione 'Dissolvenza statistiche' sia attivata.",
+        },
         "ui.text_scale": {
             "title": "Dimensione testo",
             "description": "Modifica la dimensione del testo dell'interfaccia utente.",
@@ -2075,8 +2095,8 @@
             "description": "Abilita il cielo nei livelli supportati.",
         },
         "visuals.enable_spherical_fog": {
-            "title": "\\{review}Nebbia sferica",
-            "description": "\\{review}Fa dipendere la nebbia dalla distanza dalla telecamera, così ruotare la telecamera non cambia quanto lontano si vede. Se disattivata, la nebbia dipende dalla profondità lungo la direzione di vista, come nei giochi originali, e i bordi dello schermo mostrano più lontano del centro.",
+            "title": "Nebbia sferica",
+            "description": "Fa sì che la nebbia dipenda dalla distanza dalla telecamera, in modo che ruotare la visuale non modifichi la distanza visibile. Se disabilitata, la nebbia dipende dalla direzione della visuale, come nei giochi originali; in tal caso, ai bordi dello schermo la visibilità risulterà maggiore rispetto al centro.",
         },
         "visuals.enable_static_lighting": {
             "title": "Illuminazione mesh statiche",
@@ -2391,6 +2411,9 @@
         "big_pod": {
             "name": "Guscio Grande",
         },
+        "big_scorpion": {
+            "name": "\\{review}Scorpione gigante",
+        },
         "big_spider": {
             "name": "Ragno Gigante",
         },
@@ -2408,6 +2431,9 @@
         },
         "blade": {
             "name": "Lama a Parete",
+        },
+        "blade_ring": {
+            "name": "\\{review}Anello di Lame",
         },
         "blood": {
             "name": "Sangue",
@@ -2451,11 +2477,23 @@
         "bubble_emitter": {
             "name": "Emettitore di Bolle",
         },
+        "bull_guardian": {
+            "name": "\\{review}Guardiano taurino",
+        },
+        "burning_floor": {
+            "name": "\\{review}Pavimento in fiamme",
+        },
+        "burning_torch_item": {
+            "name": "\\{review}Torcia Accesa",
+        },
         "camera_target": {
             "name": "Obiettivo Telecamera",
         },
         "carcass": {
             "name": "Carcassa",
+        },
+        "catwalk_blade": {
+            "name": "\\{review}Lama della passerella",
         },
         "ceiling_spikes": {
             "name": "Soffitto con Spuntoni",
@@ -2523,6 +2561,9 @@
         "crocodile": {
             "name": "Coccodrillo",
         },
+        "crocodile_tr4": {
+            "name": "\\{review}Coccodrillo (TR4)",
+        },
         "crossbow_ammo_1_item": {
             "name": "Dardi per Balestra",
         },
@@ -2570,6 +2611,9 @@
         },
         "dart_emitter": {
             "name": "Emettitore di Dardi",
+        },
+        "demigod_3": {
+            "name": "\\{review}Semidio 3",
         },
         "desert_eagle_ammo_item": {
             "name": "Caricatori per Desert Eagle",
@@ -2624,6 +2668,18 @@
         },
         "door_8": {
             "name": "Porta 8",
+        },
+        "door_9": {
+            "name": "\\{review}Porta 9",
+        },
+        "door_10": {
+            "name": "\\{review}Porta 10",
+        },
+        "door_11": {
+            "name": "\\{review}Porta 11",
+        },
+        "door_12": {
+            "name": "\\{review}Porta 12",
         },
         "double_doors": {
             "name": "Porta Doppia",
@@ -2721,6 +2777,9 @@
         "fire_head": {
             "name": "Testa Sputafuoco",
         },
+        "fire_rope": {
+            "name": "\\{review}Corda infuocata",
+        },
         "fish_mutant": {
             "name": "Pesce Mutante",
         },
@@ -2745,6 +2804,9 @@
         "flame_emitter_tr4_ground": {
             "name": "Emettitore di Fiamme (TR4, Terra)",
         },
+        "flame_emitter_tr4_spread": {
+            "name": "\\{review}Emettitore di Fiamme (TR4, Diffuso)",
+        },
         "flame_emitter_tr4_wall": {
             "name": "Emettitore di Fiamme (TR4, Parete)",
         },
@@ -2759,6 +2821,9 @@
         },
         "flickering_light": {
             "name": "Luce Tremolante",
+        },
+        "floor_blade": {
+            "name": "\\{review}Lama del pavimento",
         },
         "floor_trapdoor_1": {
             "name": "Botola da Pavimento 1",
@@ -2789,6 +2854,9 @@
         },
         "glow_reserved": {
             "name": "Bagliore Mappa",
+        },
+        "god_head": {
+            "name": "\\{review}Testa del dio",
         },
         "gondola": {
             "name": "Gondola",
@@ -2823,6 +2891,12 @@
         "gun_shell": {
             "name": "Bossolo di Proiettile",
         },
+        "hammer": {
+            "name": "\\{review}Martello",
+        },
+        "hammerhead": {
+            "name": "\\{review}Squalo martello",
+        },
         "harpoon_bolt": {
             "name": "Dardo Arpione",
         },
@@ -2844,6 +2918,12 @@
         "hook": {
             "name": "Gancio",
         },
+        "horus": {
+            "name": "\\{review}Horus",
+        },
+        "horus_statue": {
+            "name": "\\{review}Statua di Horus",
+        },
         "hot_liquid": {
             "name": "Fuoco Extra",
         },
@@ -2861,6 +2941,9 @@
         },
         "jackal": {
             "name": "Cane|Sciacallo",
+        },
+        "jean_yves": {
+            "name": "\\{review}Jean-Yves",
         },
         "jeep": {
             "name": "Jeep",
@@ -3124,6 +3207,9 @@
         "lift": {
             "name": "Ascensore",
         },
+        "lightning_conductor": {
+            "name": "\\{review}Parafulmine",
+        },
         "lightning_emitter": {
             "name": "Emettitore di Fulmini",
         },
@@ -3153,6 +3239,9 @@
         },
         "magnums_item": {
             "name": "Magnum",
+        },
+        "mapper": {
+            "name": "\\{review}Indicatore",
         },
         "mesh_swap_1": {
             "name": "Cambio Costume 1",
@@ -3205,6 +3294,9 @@
         "moored_boat": {
             "name": "Barca",
         },
+        "motorbike": {
+            "name": "\\{review}Motocicletta",
+        },
         "mounted_gun": {
             "name": "Mitragliatrice Fissa",
         },
@@ -3249,6 +3341,9 @@
         },
         "natla_gun": {
             "name": "Arma di Natla",
+        },
+        "obelisk": {
+            "name": "\\{review}Obelisco",
         },
         "on_off_light": {
             "name": "Luce Accesa/Spenta",
@@ -3354,6 +3449,9 @@
         },
         "player_10": {
             "name": "Attore Intermezzo 10",
+        },
+        "plinth_blade": {
+            "name": "\\{review}Lama del piedistallo",
         },
         "plough": {
             "name": "Lame Rotanti",
@@ -3649,6 +3747,9 @@
         "rolling_spikes": {
             "name": "Spuntoni Rotolanti",
         },
+        "roof_blade": {
+            "name": "\\{review}Lama del tetto",
+        },
         "rope": {
             "name": "Corda",
         },
@@ -3706,8 +3807,35 @@
         "security_laser_killer": {
             "name": "Laser di Sicurezza (Letale)",
         },
+        "senet_enemy_piece": {
+            "name": "\\{review}Pedina avversaria del senet",
+        },
+        "senet_piece_1": {
+            "name": "\\{review}Pedina del senet 1",
+        },
+        "senet_piece_2": {
+            "name": "\\{review}Pedina del senet 2",
+        },
+        "senet_piece_3": {
+            "name": "\\{review}Pedina del senet 3",
+        },
+        "senet_spinner": {
+            "name": "\\{review}Ruota del senet",
+        },
         "sentry_gun": {
             "name": "Torretta di Guardia",
+        },
+        "sequence_door": {
+            "name": "\\{review}Porta a Sequenza",
+        },
+        "sequence_switch_1": {
+            "name": "\\{review}Interruttore a Sequenza 1",
+        },
+        "sequence_switch_2": {
+            "name": "\\{review}Interruttore a Sequenza 2",
+        },
+        "sequence_switch_3": {
+            "name": "\\{review}Interruttore a Sequenza 3",
         },
         "seth_sarcophagus": {
             "name": "Sarcofago di Seth",
@@ -3754,6 +3882,9 @@
         "sliding_pillar": {
             "name": "Pilastro Scorrevole",
         },
+        "small_beetle": {
+            "name": "\\{review}Piccolo coleottero|Scarabeo",
+        },
         "small_medipack_item": {
             "name": "Kit Medico Piccolo",
         },
@@ -3772,6 +3903,9 @@
         "smashable_4": {
             "name": "Oggetto Frantumabile 4|Finestra Frangibile 4",
         },
+        "smashable_switch_2": {
+            "name": "\\{review}Interruttore Frantumabile 2|Interruttore da Colpire 2|Interruttore",
+        },
         "smashable_vehicle_wall": {
             "name": "Parete Distruttibile con Veicolo",
         },
@@ -3783,6 +3917,9 @@
         },
         "snow_sprite": {
             "name": "Scia Motoslitta",
+        },
+        "soldier_1": {
+            "name": "\\{review}Soldato 1",
         },
         "sophia": {
             "name": "Sophia",
@@ -3802,6 +3939,9 @@
         "spider": {
             "name": "Ragno",
         },
+        "spike_ball": {
+            "name": "\\{review}Sfera chiodata",
+        },
         "spike_wall": {
             "name": "Parete con Spuntoni",
         },
@@ -3819,6 +3959,9 @@
         },
         "springboard": {
             "name": "Trampolino",
+        },
+        "sprinkler": {
+            "name": "\\{review}Irrigatore",
         },
         "steam_emitter": {
             "name": "Emettitore di Vapore",
@@ -3916,6 +4059,9 @@
         "tony": {
             "name": "Tony",
         },
+        "torch_anim": {
+            "name": "\\{review}Animazione Torcia",
+        },
         "torso": {
             "name": "Torso|Adam|Mutante Gigante",
         },
@@ -3930,6 +4076,33 @@
         },
         "trapdoor_3": {
             "name": "Botola 3",
+        },
+        "trapdoor_4": {
+            "name": "\\{review}Botola 4",
+        },
+        "trapdoor_5": {
+            "name": "\\{review}Botola 5",
+        },
+        "trapdoor_6": {
+            "name": "\\{review}Botola 6",
+        },
+        "trapdoor_7": {
+            "name": "\\{review}Botola 7",
+        },
+        "trapdoor_8": {
+            "name": "\\{review}Botola 8",
+        },
+        "trapdoor_9": {
+            "name": "\\{review}Botola 9",
+        },
+        "trapdoor_10": {
+            "name": "\\{review}Botola 10",
+        },
+        "trapdoor_11": {
+            "name": "\\{review}Botola 11",
+        },
+        "trapdoor_12": {
+            "name": "\\{review}Botola 12",
         },
         "trex": {
             "name": "T-Rex",
@@ -3951,6 +4124,9 @@
         },
         "tropical_fish": {
             "name": "Pesci Tropicali",
+        },
+        "turn_switch": {
+            "name": "\\{review}Interruttore girevole",
         },
         "twinkle": {
             "name": "Scintille",
@@ -4035,6 +4211,18 @@
         },
         "worker_5": {
             "name": "Scagnozzo con Lanciafiamme",
+        },
+        "wraith_1": {
+            "name": "\\{review}Spettro 1",
+        },
+        "wraith_2": {
+            "name": "\\{review}Spettro 2",
+        },
+        "wraith_3": {
+            "name": "\\{review}Spettro 3",
+        },
+        "wraith_4": {
+            "name": "\\{review}Spettro 4",
         },
         "xian_knight": {
             "name": "Cavaliere di Xian",

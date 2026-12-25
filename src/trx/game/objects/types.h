@@ -110,8 +110,8 @@ typedef struct OBJECT {
     // height is how tall the mover is, for judging what it passes under, and
     // reach how near the item the way may end before it counts as barred.
     bool (*block_func)(
-        const ITEM *item, XYZ_32 from, XYZ_32 to, int32_t height,
-        int32_t reach);
+        const ITEM *item, XYZ_32 from, XYZ_32 to, const ROOM_BLOCK_MOVER mover,
+        int32_t height, int32_t reach);
     void (*activate_func)(ITEM *item);
     void (*event_func)(ITEM *item, OBJECT_EVENT event, const void *data);
     bool (*trigger_func)(ITEM *item, const ITEM_TRIGGER *trigger);
@@ -124,11 +124,17 @@ typedef struct OBJECT {
     void (*priv_save_func)(const ITEM *item, JSON_WRITE_IO *io);
     RESULT (*effect_priv_load_func)(EFFECT *effect, JSON_READ_IO *io);
     void (*effect_priv_save_func)(const EFFECT *effect, JSON_WRITE_IO *io);
-    const OBJECT_BOUNDS *(*bounds_func)(void);
+    OBJECT_BOUNDS (*bounds_func)(const ITEM *item);
     bool (*is_usable_func)(int16_t item_num);
     void (*add_walkable_func)(int16_t item_num);
     int16_t (*carrier_item_num_func)(const ITEM *item);
+    // Returns the one room the item is drawn from. NO_ROOM draws the item
+    // from its own room and from every neighbour that its bounds reach.
+    int16_t (*draw_room_num_func)(const ITEM *item);
     bool (*can_drop_items_func)(const ITEM *item);
+    // Returns the point a carried item drops from, in place of the carrier's
+    // own position.
+    XYZ_32 (*drop_pos_func)(const ITEM *item);
     bool (*can_interpolate_func)(
         const ITEM *item, int32_t frame_a, int32_t frame_b);
     ITEM_HIT_EFFECT (*get_hit_effect_func)(const ITEM *item);
@@ -138,6 +144,9 @@ typedef struct OBJECT {
     bool (*can_be_projectile_target_func)(const ITEM *item);
     bool (*can_be_exploded_func)(const ITEM *item);
     int32_t (*get_mesh_index_func)(const ITEM *item, int32_t mesh_idx);
+    // Returns the factor that the TR4 ambient light of the item is scaled by,
+    // after the lights of its rooms have changed it. 1 keeps the light.
+    float (*get_ambient_scale_func)(const ITEM *item);
     // Reads the dashboard of a vehicle that has one.
     void (*dashboard_func)(const ITEM *item, VEHICLE_DASHBOARD *out);
 
@@ -170,6 +179,9 @@ typedef struct OBJECT {
     bool save_anim;
     bool load_floor;
     bool semi_transparent;
+    // Whether the object is drawn a second time, reflected, while it is in
+    // the mirror room.
+    bool shows_in_mirror;
 } OBJECT;
 
 typedef struct {

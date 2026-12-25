@@ -222,7 +222,7 @@ end
     Computed properties (derived, not stored on the object):
     - <a id="items.Item.bounds" name="items.Item.bounds"></a>**`bounds`**: [trx.math.Box](MATH.md#math.Box). The item's bounding box for the frame it is on. The numbers are in the item's own frame, so they say how far the model reaches around [`pos`](#items.Item.pos) before [`rot`](#items.Item.rot) turns it, and they change as the item animates.
     - <a id="items.Item.joint_count" name="items.Item.joint_count"></a>**`joint_count`**: integer. How many joints the item's model is built from. A joint number runs from `0` up to one less than this.
-    - <a id="items.Item.properties" name="items.Item.properties"></a>**`properties`**: table. Typed, object-specific item properties. Writing here overrides the object's default for this item only; reads fall back to the object. Iterable with `pairs()`. See [Objects](../../OBJECTS.md).
+    - <a id="items.Item.properties" name="items.Item.properties"></a>**`properties`**: table. Typed, object-specific item properties. Writing here overrides the object's default for this item only; reads fall back to the object. A list property reads as a table of integers and takes one. Iterable with `pairs()`. See [Objects](../../OBJECTS.md).
     - <a id="items.Item.room" name="items.Item.room"></a>**`room`**: [trx.rooms.Room](ROOMS.md#rooms.Room). The room containing this item.
 
     Methods:
@@ -561,6 +561,18 @@ end
       trx.items[12]:on_trigger(function(item, trigger)
         trx.log.info("triggered with mask " .. trigger.mask)
       end)
+      ```
+
+    - <a id="items.Item.run_action" name="items.Item.run_action"></a>[lua]`item:run_action(action)`  
+      Runs an item action on the item once, as an animation command does. A
+      cutscene uses this to draw or fire Lara's guns on a given frame.
+
+      Parameters:
+      - <a id="items.Item.run_action.action" name="items.Item.run_action.action"></a>**`action`** ([trx.catalog.flip_effects](CATALOG.md#catalog.flip_effects)). The action to run.
+
+      Example:
+      ```lua
+      trx.lara.item:run_action(trx.catalog.flip_effects.LARA_DRAW_RIGHT_GUN)
       ```
 
     - <a id="items.Item.set_property" name="items.Item.set_property"></a>[lua]`item:set_property(name, value)`  

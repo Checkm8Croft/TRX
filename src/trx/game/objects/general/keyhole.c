@@ -5,6 +5,7 @@
 #include <trx/game/items.h>
 #include <trx/game/lara.h>
 #include <trx/game/sound.h>
+#include <trx/version.h>
 
 #define M_LF_USE_KEYHOLE 104
 
@@ -18,6 +19,12 @@ static XYZ_32 m_ControlledPosition = {
     .x = 0,
     .y = 0,
     .z = WALL_L / 2 - LARA_RADIUS * 2,
+};
+
+static XYZ_32 m_ControlledPositionTR4 = {
+    .x = 0,
+    .y = 0,
+    .z = WALL_L / 2 - LARA_RADIUS - 50,
 };
 
 static const OBJECT_BOUNDS m_DefaultBounds = {
@@ -42,10 +49,36 @@ static const OBJECT_BOUNDS m_ControlledBounds = {
     },
 };
 
-static const OBJECT_BOUNDS *M_Bounds(void)
+static OBJECT_BOUNDS M_Bounds(const ITEM *const item)
 {
-    return g_Config.gameplay.enable_walk_to_items ? &m_ControlledBounds
-                                                  : &m_DefaultBounds;
+    return g_Config.gameplay.enable_walk_to_items || g_TRVersion == 4
+        ? m_ControlledBounds
+        : m_DefaultBounds;
+}
+
+static bool M_CanShowInventory(const ITEM *const item)
+{
+    return g_TRVersion != 4
+        || Inv_HasItem(Object_FindReceptacleKey(item->object_id));
+}
+
+static bool M_IsSolid(const ITEM *const item)
+{
+    if (g_TRVersion != 4) {
+        return true;
+    }
+    // Keyholes 7 to 12 have no collision in TR4, as in the original game.
+    switch (item->object_id) {
+    case O_KEY_HOLE_7:
+    case O_KEY_HOLE_8:
+    case O_KEY_HOLE_9:
+    case O_KEY_HOLE_10:
+    case O_KEY_HOLE_11:
+    case O_KEY_HOLE_12:
+        return false;
+    default:
+        return true;
+    }
 }
 
 static void M_Use(ITEM *const lara_item, ITEM *const receptacle_item)
@@ -94,8 +127,10 @@ static void M_CollisionControlled(
 
     if (Lara_Interact_CanControl(LARA_INTERACT_RECEPTACLE, item_num)) {
         const OBJECT *const obj = Object_Get(item->object_id);
-        if (Lara_TestPosition(item, obj->bounds_func())) {
+        const OBJECT_BOUNDS bounds = obj->bounds_func(item);
+        if (Lara_TestPosition(item, &bounds)) {
             if (g_Input.action && !lara->interact_target.is_moving
+                && M_CanShowInventory(item)
                 && !GF_ShowInventoryKeys(item->object_id)) {
                 Lara_RefuseInteraction();
                 return;
@@ -106,7 +141,10 @@ static void M_CollisionControlled(
                 return;
             }
 
-            if (Lara_MovePosition(item, &m_ControlledPosition)) {
+            const XYZ_32 *const position = g_TRVersion == 4
+                ? &m_ControlledPositionTR4
+                : &m_ControlledPosition;
+            if (Lara_MovePosition(item, position)) {
                 Item_SwitchToAnim(lara_item, LA(LA_USE_KEY), 0);
                 lara_item->current_anim_state = LS(LS_USE_KEY);
                 Lara_Interact_FinishControl(LARA_INTERACT_RECEPTACLE);
@@ -120,7 +158,7 @@ static void M_CollisionControlled(
         && Item_TestFrameEqual(lara_item, M_LF_USE_KEYHOLE)) {
         M_ConsumeKeyItem(item);
         M_MarkDone(item);
-    } else {
+    } else if (M_IsSolid(item)) {
         Object_Collision(item_num, lara_item, coll);
     }
 }
@@ -134,12 +172,16 @@ static void M_Collision(
     }
 
     ITEM *const item = Item_Get(item_num);
-    const OBJECT *const obj = Object_Get(item->object_id);
+    const OBJECT_BOUNDS bounds = Object_Get(item->object_id)->bounds_func(item);
     const LARA_INFO *const lara = Lara_GetLaraInfo();
+
+    if (g_TRVersion == 4 && M_IsSolid(item)) {
+        Object_Collision(item_num, lara_item, coll);
+    }
 
     if (!Lara_Interact_CanBegin(LARA_INTERACT_RECEPTACLE)) {
         if (lara_item->current_anim_state == LS(LS_USE_KEY)
-            && Lara_TestPosition(item, obj->bounds_func())
+            && Lara_TestPosition(item, &bounds)
             && Item_TestFrameEqual(lara_item, M_LF_USE_KEYHOLE)) {
             M_ConsumeKeyItem(item);
             M_MarkDone(item);
@@ -156,13 +198,16 @@ static void M_Collision(
         return;
     }
 
-    if (!Lara_TestPosition(item, obj->bounds_func())) {
+    if (!Lara_TestPosition(item, &bounds)) {
         return;
     }
 
     if (!Item_IsInactive(item)) {
-        Lara_RefuseInteraction();
-    } else if (!GF_ShowInventoryKeys(item->object_id)) {
+        if (g_TRVersion != 4) {
+            Lara_RefuseInteraction();
+        }
+    } else if (
+        M_CanShowInventory(item) && !GF_ShowInventoryKeys(item->object_id)) {
         Lara_RefuseInteraction();
     }
 }
@@ -182,14 +227,20 @@ static void M_Setup(OBJECT *const obj)
     obj->is_usable_func = M_IsUsable;
 }
 
-bool Keyhole_Trigger(const int16_t item_num)
+bool Keyhole_Trigger(const int16_t item_num, const bool is_armed)
 {
     ITEM *const item = Item_Get(item_num);
     const LARA_INFO *const lara = Lara_GetLaraInfo();
-    if (!Item_IsInPlay(item) || lara->gun_status == LGS_HANDS_BUSY) {
+    const bool is_busy = lara->gun_status == LGS_HANDS_BUSY;
+    if (is_armed && is_busy) {
+        return true;
+    }
+    if (!Item_IsInPlay(item) || is_busy) {
         return false;
     }
-    Item_SetFinished(item, true);
+    if (!is_armed) {
+        Item_SetFinished(item, true);
+    }
     return true;
 }
 

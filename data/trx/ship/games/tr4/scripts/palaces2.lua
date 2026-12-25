@@ -1,3 +1,28 @@
+local cutscenes = require("tr4.cutscenes")
+
+local DEMIGOD_CUTSCENE = 22
+local DEMIGOD_ROOM = 39
+
+-- Starts the demigods once the scene that shows them ends, as the original
+-- game does.
+local function start_fight()
+  local items = trx.items.query
+    :of_object(trx.catalog.objects.demigod_3)
+    :in_room(DEMIGOD_ROOM)
+    :matches()
+  for _, item in ipairs(items) do
+    item:trigger()
+  end
+end
+
+local function open_doors()
+  for _, item in
+    ipairs(trx.items.query:of_object(trx.catalog.objects.door_6):matches())
+  do
+    item:trigger()
+  end
+end
+
 trx.events.on_game_start(function()
   trx.objects.animating_16.properties.collidable = false
   trx.items[26].properties.crowbar = true
@@ -52,4 +77,15 @@ require("tr4.inv_setup").apply({
     draws_at_pivot = true,
   },
   pickup_item_2 = { scale = 336, offset_y = 8 },
+})
+
+cutscenes.register(DEMIGOD_CUTSCENE, {
+  hide = { trx.catalog.objects.door_6 },
+  on_start = function()
+    trx.cutscenes.set_lara_return({ x = 72770, y = -11776, z = 54077 }, 0)
+  end,
+  on_end = function()
+    open_doors()
+    start_fight()
+  end,
 })

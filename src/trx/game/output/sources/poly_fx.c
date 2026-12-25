@@ -1,6 +1,7 @@
 #include <trx/game/output/sources/poly_fx.h>
 
 #include <trx/config.h>
+#include <trx/core/math/geom.h>
 #include <trx/core/utils.h>
 #include <trx/core/vector.h>
 #include <trx/debug.h>
@@ -89,7 +90,7 @@ static int M_ComparePrimDepth(const void *const a, const void *const b)
     const M_PRIM_SORT *const prim_a = a;
     const M_PRIM_SORT *const prim_b = b;
     if (prim_b->sort_key == prim_a->sort_key) {
-        return (intptr_t)prim_b->prim - (intptr_t)prim_a->prim;
+        return (prim_b->prim > prim_a->prim) - (prim_b->prim < prim_a->prim);
     }
     return prim_b->sort_key - prim_a->sort_key;
 }
@@ -113,6 +114,17 @@ static XYZ_32 M_GetSparkRenderPos(const SPARK *const spark, const float ratio)
         return Sparks_GetWorldPos(spark);
     }
 
+    const XYZ_32 local_pos = {
+        .x = (int32_t)LERP(spark->prev_pos.x, spark->pos.x, ratio),
+        .y = (int32_t)LERP(spark->prev_pos.y, spark->pos.y, ratio),
+        .z = (int32_t)LERP(spark->prev_pos.z, spark->pos.z, ratio),
+    };
+
+    XYZ_32 node_pos;
+    if (Sparks_GetDrawnNodePos(spark, &node_pos)) {
+        return XYZ_32_Add(node_pos, local_pos);
+    }
+
     if ((spark->flags & SPARK_F_ATTACHED_NODE) != 0U) {
         const XYZ_32 current_pos = Sparks_GetWorldPos(spark);
         return (XYZ_32) {
@@ -121,12 +133,6 @@ static XYZ_32 M_GetSparkRenderPos(const SPARK *const spark, const float ratio)
             .z = (int32_t)LERP(spark->prev_world_pos.z, current_pos.z, ratio),
         };
     }
-
-    const XYZ_32 local_pos = {
-        .x = (int32_t)LERP(spark->prev_pos.x, spark->pos.x, ratio),
-        .y = (int32_t)LERP(spark->prev_pos.y, spark->pos.y, ratio),
-        .z = (int32_t)LERP(spark->prev_pos.z, spark->pos.z, ratio),
-    };
 
     if ((spark->flags & SPARK_F_FX) != 0U) {
         const EFFECT *const effect = Effect_Get(spark->effect_num);
@@ -557,6 +563,24 @@ static VECTOR *M_GetScheduledVectorForDrawType(
     return p->scheduled_transparent;
 }
 
+// Darkens a TR4 spark across the fog range, so that it is black where the
+// fog ends, as the original game does.
+static RGB_888 M_FadeSparkColor(const RGB_888 color, const int32_t depth)
+{
+    const int32_t fog_start = Output_GetFogStart();
+    const int32_t fog_end = Output_GetFogEnd();
+    if (fog_end <= fog_start || depth <= fog_start) {
+        return color;
+    }
+    const int32_t keep = MAX(fog_end - depth, 0);
+    const int32_t range = fog_end - fog_start;
+    return (RGB_888) {
+        .r = (uint8_t)(color.r * keep / range),
+        .g = (uint8_t)(color.g * keep / range),
+        .b = (uint8_t)(color.b * keep / range),
+    };
+}
+
 void OutputSource_PolyFX_Init(void)
 {
     M_PRIV *const p = &m_Priv;
@@ -824,6 +848,15 @@ void OutputSource_PolyFX_StageLineSegment(
     const XYZ_32 from, const RGBA_8888 from_color, const XYZ_32 to,
     const RGBA_8888 to_color, const float half_width, const DRAW_TYPE draw_type)
 {
+    OutputSource_PolyFX_StageSpriteLineSegment(
+        -1, from, from_color, to, to_color, half_width, draw_type);
+}
+
+void OutputSource_PolyFX_StageSpriteLineSegment(
+    const int32_t sprite_idx, const XYZ_32 from, const RGBA_8888 from_color,
+    const XYZ_32 to, const RGBA_8888 to_color, const float half_width,
+    const DRAW_TYPE draw_type)
+{
     const int64_t zv_mid = (M_GetViewDepth(from) + M_GetViewDepth(to)) / 2;
     const int64_t near_z = Output_GetNearZ();
     const int64_t far_z = Output_GetFarZ();
@@ -880,34 +913,26 @@ void OutputSource_PolyFX_StageLineSegment(
     side_y *= side_len;
     side_z *= side_len;
 
-    const XYZ_32 world_pos[4] = {
-        {
-            from.x - (int32_t)lrintf(side_x * half_width),
-            from.y - (int32_t)lrintf(side_y * half_width),
-            from.z - (int32_t)lrintf(side_z * half_width),
-        },
-        {
-            from.x + (int32_t)lrintf(side_x * half_width),
-            from.y + (int32_t)lrintf(side_y * half_width),
-            from.z + (int32_t)lrintf(side_z * half_width),
-        },
-        {
-            to.x + (int32_t)lrintf(side_x * half_width),
-            to.y + (int32_t)lrintf(side_y * half_width),
-            to.z + (int32_t)lrintf(side_z * half_width),
-        },
-        {
-            to.x - (int32_t)lrintf(side_x * half_width),
-            to.y - (int32_t)lrintf(side_y * half_width),
-            to.z - (int32_t)lrintf(side_z * half_width),
-        },
+    const XYZ_32 offset = {
+        (int32_t)lrintf(side_x * half_width),
+        (int32_t)lrintf(side_y * half_width),
+        (int32_t)lrintf(side_z * half_width),
     };
-    const RGBA_8888 color[4] = { from_color, from_color, to_color, to_color };
+    const XYZ_32 world_pos[4] = {
+        XYZ_32_Add(from, offset),
+        XYZ_32_Add(to, offset),
+        XYZ_32_Subtract(to, offset),
+        XYZ_32_Subtract(from, offset),
+    };
+    const RGBA_8888 color[4] = { from_color, to_color, to_color, from_color };
     const float disp[4][2] = {};
+    uint16_t flags = VERT_NO_LIGHTING | VERT_NO_WIBBLE;
+    if (sprite_idx < 0) {
+        flags |= VERT_FLAT_SHADED;
+    }
 
     OutputSource_PolyFX_StageQuadExt(
-        -1, world_pos, disp, color,
-        VERT_FLAT_SHADED | VERT_NO_LIGHTING | VERT_NO_WIBBLE, draw_type);
+        sprite_idx, world_pos, disp, color, flags, draw_type);
 }
 
 void OutputSource_PolyFX_StageSpark(const SPARK *const spark)
@@ -935,7 +960,7 @@ void OutputSource_PolyFX_StageSpark(const SPARK *const spark)
         vpos_z = 1;
     }
 
-    const RGB_888 render_color = use_current_state
+    RGB_888 render_color = use_current_state
         ? spark->color
         : (RGB_888) {
               .r = (uint8_t)LERP(
@@ -945,6 +970,9 @@ void OutputSource_PolyFX_StageSpark(const SPARK *const spark)
               .b = (uint8_t)LERP(
                   (int32_t)spark->prev_color.b, (int32_t)spark->color.b, ratio),
           };
+    if (g_TRVersion == 4) {
+        render_color = M_FadeSparkColor(render_color, vpos_z);
+    }
 
     // TR4 draws non-sprite sparks as short line streaks trailing behind the
     // velocity; TR3 draws them as flat quads.

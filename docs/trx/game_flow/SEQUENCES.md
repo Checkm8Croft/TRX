@@ -85,7 +85,9 @@ default game flow for examples.
       designated by <code>path</code> is presumed to have a 16:9 aspect ratio
       for this purpose, and as such there's no need for 16x9-specific
       directory.<br/>
-      This logic applies to all images.
+      This logic applies to all images.<br/>
+      Without a <code>path</code>, the screen is black, and a script can draw
+      on it.
     </td>
   </tr>
   <tr valign="top">
@@ -231,7 +233,7 @@ default game flow for examples.
   <tr valign="top">
     <td><code>remove_ammo</code></td>
     <td colspan="2" align="center">N/A</td>
-    <td rowspan="6">
+    <td rowspan="7">
       Any combination of these sequences can be used to modify Lara's
       inventory at the start of a level. There are a few simple points to note:
       <ul>
@@ -269,6 +271,11 @@ default game flow for examples.
     <td colspan="2" align="center">N/A</td>
   </tr>
   <tr valign="top">
+    <td><code>remove_item</code></td>
+    <td><code>object_id</code></td>
+    <td>Integer / String</td>
+  </tr>
+  <tr valign="top">
     <td><code>reset_hub</code></td>
     <td><code>level_idx</code></td>
     <td>Integer</td>
@@ -277,7 +284,12 @@ default game flow for examples.
       she leaves this level for the one named by <code>level_idx</code>. This
       only applies where the <code>inventory.keep_plot_items</code> rule is on,
       as it is in TR4; elsewhere such items are left behind at the end of every
-      level.
+      level. The game also forgets the state of every level that Lara has left,
+      so a later visit to one of them starts it fresh. A level that only passes
+      Lara on, with no <code>loop_game</code> of its own, counts as the level
+      before it. Only a game flow with at least one <code>reset_hub</code>
+      event remembers the levels that Lara leaves. This works in all games,
+      but of the game flows that TRX ships, only the TR4 one has this event.
     </td>
   </tr>
   <tr valign="top">
@@ -309,6 +321,23 @@ default game flow for examples.
       rendering to ensure it isn't treated as solid ground. This is used, for
       example, in the Floating Islands of Tomb Raider II.
     </td>
+  </tr>
+  <tr valign="top">
+    <td rowspan="2"><code>setup_mirror</code></td>
+    <td><code>room</code></td>
+    <td>Integer</td>
+    <td rowspan="2">
+      Makes a room a mirror room. While Lara is in the room, she and the
+      effects around her are drawn a second time, reflected across a wall at
+      the world position <code>z_plane</code>. The level must contain the
+      reflected copy of the room behind the wall. This sequence matches the
+      TR4 <code>Mirror</code> command, and is used, for example, in the Sacred
+      Lake of Tomb Raider IV.
+    </td>
+  </tr>
+  <tr valign="top">
+    <td><code>z_plane</code></td>
+    <td>Integer</td>
   </tr>
 </table>
 

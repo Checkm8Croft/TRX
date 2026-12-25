@@ -242,6 +242,7 @@ void Output_CalculateObjectRoomLighting(
     if (g_TRVersion == 3 && GF_GetCurrentLevel()->type == GFL_CUTSCENE) {
         GAME_VECTOR sample_pos = { .room_num = item->room_num };
         Collide_GetJointAbsPosition(item, &sample_pos.pos, 0);
+        Room_GetSector(sample_pos.pos, &sample_pos.room_num);
         Output_CalculateObjectLightingAt(item, sample_pos);
         return;
     }
@@ -406,6 +407,22 @@ void Output_AddDynamicLightRGB(
 {
     M_AddDynamicLightRGB(pos, falloff, color);
     M_CommitLight(pos);
+}
+
+bool Output_HasBeamLights(void)
+{
+    return Output_Lights_GetModel()->add_beam_light != nullptr;
+}
+
+void Output_AddBeamLight(
+    const XYZ_32 start, const XYZ_32 end, const int32_t intensity)
+{
+    const LIGHTING_MODEL *const model = Output_Lights_GetModel();
+    if (model->add_beam_light == nullptr || XYZ_32_AreEquivalent(start, end)) {
+        return;
+    }
+    model->add_beam_light(start, end, intensity);
+    M_CommitLight(start);
 }
 
 void Output_AddFogBulb(

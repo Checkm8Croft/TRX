@@ -64,6 +64,7 @@ void Object_SetupAllObjects(void)
         obj->add_walkable_func = nullptr;
         obj->is_usable_func = nullptr;
         obj->can_drop_items_func = nullptr;
+        obj->drop_pos_func = nullptr;
         obj->can_interpolate_func = Object_CanInterpolate;
         obj->get_hit_effect_func = nullptr;
         obj->is_alive_func = nullptr;
@@ -72,6 +73,7 @@ void Object_SetupAllObjects(void)
         obj->can_be_projectile_target_func = nullptr;
         obj->can_be_exploded_func = nullptr;
         obj->get_mesh_index_func = nullptr;
+        obj->get_ambient_scale_func = nullptr;
         obj->pivot_length = 0;
         obj->radius = M_DEFAULT_RADIUS;
         obj->shadow_size = 0;

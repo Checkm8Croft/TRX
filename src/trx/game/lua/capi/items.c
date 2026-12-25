@@ -4,6 +4,7 @@
 #include <trx/game/const.h>
 #include <trx/game/creature.h>
 #include <trx/game/items.h>
+#include <trx/game/items/actions.h>
 #include <trx/game/items/utils.h>
 #include <trx/game/lara.h>
 #include <trx/game/lua/common.h>
@@ -227,11 +228,28 @@ static const char *M_SetIsReversed(void *const self, const TRX_VALUE *const in)
     return nullptr;
 }
 
+// Finds the room by walking the portals from the room the point comes from, so
+// that where rooms overlap, the room next to the old position wins. Falls back
+// to the first room that contains the point.
+static int16_t M_FindRoom(
+    const XYZ_32 old_pos, const XYZ_32 new_pos, const int16_t start_room)
+{
+    if (start_room != NO_ROOM) {
+        const int16_t room_num =
+            Room_FindByTraversal(old_pos, new_pos, start_room);
+        if (room_num != NO_ROOM) {
+            return room_num;
+        }
+    }
+    return Room_GetIndexFromPos(new_pos);
+}
+
 static const char *M_SetPos(void *const self, const TRX_VALUE *const in)
 {
     ITEM *const item = self;
+    const XYZ_32 old_pos = item->pos;
     item->pos = in->as_xyz;
-    const int16_t room_num = Room_GetIndexFromPos(item->pos);
+    const int16_t room_num = M_FindRoom(old_pos, item->pos, item->room_num);
     if (room_num != NO_ROOM) {
         Item_UpdateRoom(Item_GetIndex(item), room_num);
     }
@@ -568,7 +586,10 @@ static int M_L_ItemsSpawn(lua_State *const L)
     }
 
     const XYZ_32 pos = LUA_CheckXYZ(L, 2);
-    const int16_t room_num = Room_GetIndexFromPos(pos);
+    const ITEM *const lara_item = Lara_GetItem();
+    const int16_t room_num = lara_item != nullptr
+        ? M_FindRoom(lara_item->pos, pos, lara_item->room_num)
+        : Room_GetIndexFromPos(pos);
     if (room_num == NO_ROOM) {
         return luaL_error(L, "position is outside the level");
     }
@@ -745,6 +766,16 @@ static int M_L_ItemsDie(lua_State *const L)
     return 0;
 }
 
+// item:run_action(action_id)
+static int M_L_ItemsRunAction(lua_State *const L)
+{
+    LUA_STRUCT_REF *const ref = LUA_Struct_CheckRef(L, 1, &TYPE_ITEM);
+    ITEM *const item = LUA_Struct_Deref(L, ref);
+    const ITEM_ACTION_ID action_id = (ITEM_ACTION_ID)luaL_checkinteger(L, 2);
+    ItemAction_Run(action_id, item);
+    return 0;
+}
+
 // item:take_damage(damage, [sender])
 static int M_L_ItemsTakeDamage(lua_State *const L)
 {
@@ -783,6 +814,7 @@ static const luaL_Reg m_Methods[] = {
     { "distance_to", M_L_ItemsDistanceTo },
     { "die", M_L_ItemsDie },
     { "take_damage", M_L_ItemsTakeDamage },
+    { "run_action", M_L_ItemsRunAction },
     { "shatter", M_L_ItemsShatter },
     { "destroy", M_L_ItemsDestroy },
     { "activate", M_L_ItemsActivate },

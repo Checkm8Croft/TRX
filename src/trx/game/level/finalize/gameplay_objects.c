@@ -1,7 +1,9 @@
 #include <trx/core/log.h>
 #include <trx/core/utils.h>
 #include <trx/game/anims.h>
+#include <trx/game/creature/common.h>
 #include <trx/game/game_buf.h>
+#include <trx/game/hub.h>
 #include <trx/game/inject.h>
 #include <trx/game/items.h>
 #include <trx/game/items/walkable.h>
@@ -11,6 +13,8 @@
 #include <trx/game/level/format/format.h>
 #include <trx/game/lua.h>
 #include <trx/game/objects.h>
+#include <trx/game/objects/families.h>
+#include <trx/game/objects/general/switch_sequence.h>
 #include <trx/game/objects/links.h>
 #include <trx/game/objects/property.h>
 #include <trx/game/rooms.h>
@@ -22,7 +26,9 @@
 // finished with in room 255, which is the removed marker rather than a room.
 #define M_AI_OBJECT_NO_ROOM 255
 
-// A guide stands a quarter of a sector in front of the marker it walks to,
+#define M_TR4_OCB_RESPAWN 0x80
+
+// A creature walks to a quarter of a sector in front of the marker it targets,
 // unless the marker asks otherwise. The original offsets the copy it makes of
 // the marker; the offset depends only on the marker's own facing and flags,
 // which never change, so it is applied to the marker itself.
@@ -94,6 +100,69 @@ static void M_MaterialiseTR4AIObjects(LEVEL_CONTEXT *const ctx)
     }
 }
 
+// TR1-3 have no list of AI objects, so a finish trigger counts only Lara's
+// start positions, in the order that the level file lists them.
+static void M_RecordLaraStartPositions(void)
+{
+    int32_t count = 0;
+    for (int32_t i = 0; i < Item_GetLevelCount(); i++) {
+        if (Item_Get(i)->object_id == O_LARA_START_POS) {
+            count++;
+        }
+    }
+    if (count == 0) {
+        Hub_SetStartPoints(nullptr, 0);
+        return;
+    }
+
+    HUB_START_POINT *const points =
+        GameBuf_Alloc(sizeof(HUB_START_POINT) * count, GBUF_ITEMS);
+    int32_t point_idx = 0;
+    for (int32_t i = 0; i < Item_GetLevelCount(); i++) {
+        const ITEM *const item = Item_Get(i);
+        if (item->object_id != O_LARA_START_POS) {
+            continue;
+        }
+        points[point_idx++] = (HUB_START_POINT) {
+            .pos = item->pos,
+            .rot_y = item->rot.y,
+            .room_num = item->room_num,
+        };
+    }
+    Hub_SetStartPoints(points, count);
+}
+
+// In TR4, a finish trigger names the point Lara starts the next level at by its
+// place in the level's list of AI objects of any kind, as the original does. A
+// removed object is kept in the list so that the places hold.
+static void M_RecordHubStartPoints(const LEVEL_CONTEXT *const ctx)
+{
+    if (ctx->loader->layout != LEVEL_FORMAT_LAYOUT_TR4) {
+        M_RecordLaraStartPositions();
+        return;
+    }
+
+    const LEVEL_CONTEXT_INFO *const info = &ctx->info;
+    if (info->tr4.ai_item_count <= 0) {
+        Hub_SetStartPoints(nullptr, 0);
+        return;
+    }
+
+    HUB_START_POINT *const points = GameBuf_Alloc(
+        sizeof(HUB_START_POINT) * info->tr4.ai_item_count, GBUF_ITEMS);
+    for (int32_t i = 0; i < info->tr4.ai_item_count; i++) {
+        const LEVEL_TR4_AI_ITEM_INFO *const ai_item = &info->tr4.ai_items[i];
+        points[i] = (HUB_START_POINT) {
+            .pos = ai_item->pos,
+            .rot_y = ai_item->y_rot,
+            .room_num = ai_item->room_num == M_AI_OBJECT_NO_ROOM
+                ? NO_ROOM
+                : ai_item->room_num,
+        };
+    }
+    Hub_SetStartPoints(points, info->tr4.ai_item_count);
+}
+
 static void M_NudgeTR4AIObjects(const LEVEL_CONTEXT *const ctx)
 {
     if (ctx->loader->layout != LEVEL_FORMAT_LAYOUT_TR4) {
@@ -101,7 +170,7 @@ static void M_NudgeTR4AIObjects(const LEVEL_CONTEXT *const ctx)
     }
     for (int32_t i = 0; i < Item_GetLevelCount(); i++) {
         ITEM *const item = Item_Get(i);
-        if (item->room_num == NO_ROOM || M_GetAIBit(item->object_id) == 0
+        if (item->room_num == NO_ROOM || !Creature_IsAIObject(item->object_id)
             || (item->init_flags & M_AI_OBJECT_NO_NUDGE) != 0) {
             continue;
         }
@@ -191,6 +260,16 @@ static void M_PrepareTR4Items(LEVEL_CONTEXT *const ctx)
                 .type = TVT_S32,
                 .as_int = tr4_item->ocb,
             });
+
+        if (ObjectFamily_Has(item->object_id, OBJ_FAMILY_PICKUP)
+            && (tr4_item->ocb & M_TR4_OCB_RESPAWN) != 0) {
+            ObjectProperty_SetItemValueRaw(
+                item, "respawn",
+                (TRX_VALUE) {
+                    .type = TVT_BOOL,
+                    .as_bool = true,
+                });
+        }
     }
 }
 
@@ -236,6 +315,7 @@ void Level_Finalize_LoadObjectsAndItems(LEVEL_CONTEXT *const ctx)
     Walkable_ResetLevel();
     // Must precede Item_Initialise() below, which creates the ropes.
     Rope_Reset();
+    SwitchSequence_Reset();
 
     for (int32_t i = 0; i < Item_GetLevelCount(); i++) {
         ObjectProperty_ResetItem(Item_Get(i));
@@ -245,6 +325,7 @@ void Level_Finalize_LoadObjectsAndItems(LEVEL_CONTEXT *const ctx)
 
     Inject_ApplyProperties();
 
+    M_RecordHubStartPoints(ctx);
     M_MaterialiseTR4AIObjects(ctx);
 
     const int32_t item_count = Item_GetLevelCount();

@@ -11,6 +11,7 @@
 #include <trx/game/matrix.h>
 #include <trx/game/objects.h>
 #include <trx/game/output/sources/poly_fx.h>
+#include <trx/game/output/state.h>
 #include <trx/game/rooms.h>
 #include <trx/game/sound.h>
 #include <trx/version.h>
@@ -36,20 +37,22 @@ typedef struct {
 
 static M_PRIV m_Priv;
 static const SAMPLE_ID m_StepSounds[14] = {
+    // clang-format off
     SFX_FOOTSTEPS_MUD,
     SFX_FOOTSTEPS_SNOW,
     SFX_FOOTSTEPS_SAND_OR_GRASS,
     SFX_FOOTSTEPS_GRAVEL,
     SFX_FOOTSTEPS_ICE,
-    NO_CATALOG_ID,
-    NO_CATALOG_ID,
+    SFX_FOOTSTEPS_WATER,
+    SFX_FOOTSTEPS_STONE,
     SFX_FOOTSTEPS_WOOD,
     SFX_FOOTSTEPS_METAL,
-    NO_CATALOG_ID,
+    SFX_FOOTSTEPS_MARBLE,
     SFX_FOOTSTEPS_SAND_OR_GRASS,
-    NO_CATALOG_ID,
-    SFX_FOOTSTEPS_WOOD,
-    SFX_FOOTSTEPS_METAL,
+    SFX_FOOTSTEPS_CONCRETE,
+    SFX_FOOTSTEPS_OLD_WOOD,
+    SFX_FOOTSTEPS_OLD_METAL,
+    // clang-format on
 };
 
 static void M_GetWorldPoint(
@@ -186,11 +189,17 @@ static void M_Draw(void)
         const RGBA_8888 color = { c, c, c, 255 };
         const RGBA_8888 tri_color[3] = { color, color, color };
 
+        // A footprint darkens the floor under it, so the fog fades it out
+        // rather than giving it the fog color.
+        RGBA_F tint = Output_GetTint();
+        tint.a *= 1.0f - Output_GetFogAmount(print->pos);
+        Output_PushTintOverride(tint);
         for (int32_t j = 0; j < passes; j++) {
             OutputSource_PolyFX_StageSpriteTriWorldDepth(
                 sprite_idx, world, tri_color, scale_flags,
                 M_FOOTPRINT_Z_DEPTH_ADJUST, DRAW_BLEND_SUB);
         }
+        Output_PopTintOverride();
     }
 }
 

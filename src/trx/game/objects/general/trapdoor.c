@@ -348,9 +348,7 @@ static void M_AssertCamera(
     if (clamp_to_ceiling) {
         CLAMPL(cam_pos.y, Room_Get(item->room_num)->max_ceiling);
     }
-    Camera_UpdateDynamicFixedObject(cam_pos, item->room_num);
-    g_Camera.num = Camera_GetDynamicFixedObjectIdx();
-    g_Camera.type = CAM_FIXED;
+    Camera_UseForcedFixed(cam_pos, item->room_num);
 }
 
 static void M_FloorCollision(
@@ -438,6 +436,15 @@ static void M_SetupCeiling(OBJECT *const obj)
 REGISTER_OBJECT(O_TRAPDOOR_1, M_SetupBase)
 REGISTER_OBJECT(O_TRAPDOOR_2, M_SetupBase)
 REGISTER_OBJECT(O_TRAPDOOR_3, M_SetupBase)
+REGISTER_OBJECT(O_TRAPDOOR_4, M_SetupBase)
+REGISTER_OBJECT(O_TRAPDOOR_5, M_SetupBase)
+REGISTER_OBJECT(O_TRAPDOOR_6, M_SetupBase)
+REGISTER_OBJECT(O_TRAPDOOR_7, M_SetupBase)
+REGISTER_OBJECT(O_TRAPDOOR_8, M_SetupBase)
+REGISTER_OBJECT(O_TRAPDOOR_9, M_SetupBase)
+REGISTER_OBJECT(O_TRAPDOOR_10, M_SetupBase)
+REGISTER_OBJECT(O_TRAPDOOR_11, M_SetupBase)
+REGISTER_OBJECT(O_TRAPDOOR_12, M_SetupBase)
 REGISTER_OBJECT(O_FLOOR_TRAPDOOR_1, M_SetupFloor)
 REGISTER_OBJECT(O_FLOOR_TRAPDOOR_2, M_SetupFloor)
 REGISTER_OBJECT(O_CEILING_TRAPDOOR_1, M_SetupCeiling)

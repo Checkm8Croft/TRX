@@ -160,6 +160,7 @@ typedef struct {
     // playing, which together decide whose lips move during it.
     struct {
         int32_t talk_timer;
+        int32_t track_frames;
         OBJECT_ID swapped_head;
     } flyby;
 } M_PRIV;
@@ -369,6 +370,25 @@ static bool M_HasSpeechEnded(M_PRIV *const p)
         return ++p->cut_timer >= p->cut_length;
     }
     return p->cut_heard && Music_GetCurrentPlayingTrack() != track;
+}
+
+// Reports whether the flyby's track still counts as playing. Its length comes
+// from the audio file, so that it takes the same number of frames however
+// fast those frames come: the sound card only ends it in real time.
+static bool M_IsFlybyTalkPlaying(M_PRIV *const p)
+{
+    if (Music_GetCurrentPlayingTrack() != M_FLYBY_TALK_TRACK) {
+        p->flyby.track_frames = 0;
+        return false;
+    }
+
+    const double length = Music_GetTrackDuration(M_FLYBY_TALK_TRACK);
+    if (length > 0.0
+        && p->flyby.track_frames >= (int32_t)(length * LOGIC_FPS)) {
+        return false;
+    }
+    p->flyby.track_frames++;
+    return true;
 }
 
 // Puts the ground he stands on back in step with where he stands. His scenes
@@ -620,11 +640,6 @@ static void M_RaceControl(const int16_t item_num)
     Creature_ProbeAhead(item, M_STEP_AHEAD, &probe);
 
     Creature_GetAITarget(creature);
-    // TR4's guides pick their marker by the OCB rather than by the tag the
-    // generic search matches on, so the pick is made again here.
-    if ((item->ai_bits & AI_FOLLOW) != 0) {
-        Creature_FindAITargetObject(creature, O_AI_FOLLOW, p->waypoint);
-    }
 
     ITEM *const enemy = creature->enemy;
 
@@ -665,8 +680,8 @@ static void M_RaceControl(const int16_t item_num)
 
     angle = Creature_Turn(item, creature->maximum_turn);
 
-    if (FlybyMode_IsActive()
-        && Music_GetCurrentPlayingTrack() == M_FLYBY_TALK_TRACK) {
+    const bool is_flyby_talk_playing = M_IsFlybyTalkPlaying(p);
+    if (FlybyMode_IsActive() && is_flyby_talk_playing) {
         if (Lara_GetLaraInfo()->water_status == LWS_CHEAT) {
             lara->speed = 0;
             lara->fall_speed = 0;
@@ -723,7 +738,7 @@ static void M_RaceControl(const int16_t item_num)
         if (Waypoint_Get() < p->waypoint
             // DIVERGENCE: the original also tests the audio stream's own
             // state here (XAFlag 5 or 6), which nothing in TRX reports.
-            || Music_GetCurrentPlayingTrack() == 80) {
+            || is_flyby_talk_playing) {
             item->goal_anim_state = M_STATE_STOP;
             break;
         }
@@ -1160,11 +1175,6 @@ static void M_GuideControl(const int16_t item_num)
 
     item->ai_bits = AI_FOLLOW;
     Creature_GetAITarget(creature);
-    // TR4's guides pick their marker by the OCB rather than by the tag the
-    // generic search matches on, so the pick is made again here.
-    if ((item->ai_bits & AI_FOLLOW) != 0) {
-        Creature_FindAITargetObject(creature, O_AI_FOLLOW, p->waypoint);
-    }
     ITEM *target = nullptr;
 
     if (Waypoint_Get() <= p->waypoint) {
@@ -1891,6 +1901,7 @@ static void M_Control(const int16_t item_num)
     if (p->waypoint == M_WAYPOINT_UNSET) {
         p->waypoint = item->ai_ocb;
     }
+    item->ai_ocb = p->waypoint;
 
     if (p->guides_lara) {
         M_GuideControl(item_num);

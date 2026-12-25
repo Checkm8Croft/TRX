@@ -240,6 +240,12 @@ void Output_Sky_SetLightningEnabled(const bool enabled)
     m_LightningEnabled = enabled;
 }
 
+void Output_Sky_StrikeLightning(void)
+{
+    m_LightningCount = (Random_GetDraw() & 0x1F) + 64;
+    m_dLightningRand = (Random_GetDraw() & 0xFF) + 256;
+}
+
 void Output_Sky_SetTexturePage(const int32_t page_idx)
 {
     m_TexturePage = page_idx;
@@ -260,6 +266,13 @@ int32_t Output_Sky_GetLayerPos(const int32_t layer_idx)
 {
     ASSERT(layer_idx >= 0 && layer_idx < OUTPUT_SKY_LAYER_COUNT);
     return m_LayerPos[layer_idx];
+}
+
+void Output_Sky_SetLayerPos(const int32_t layer_idx, const int32_t pos)
+{
+    ASSERT(layer_idx >= 0 && layer_idx < OUTPUT_SKY_LAYER_COUNT);
+    m_LayerPos[layer_idx] = pos;
+    m_LayerPosPrev[layer_idx] = pos;
 }
 
 // Returns the layer color (with any lightning flash applied) in the OG

@@ -21,6 +21,11 @@ void Sparks_TriggerUnderwaterExplosionAt(XYZ_32 pos, int16_t room_num);
 void Sparks_TriggerExplosionBubble(XYZ_32 pos, int16_t room_num);
 void Sparks_TriggerExplosionSparks(
     XYZ_32 pos, int32_t extras, int32_t dynamic, int32_t uw, int16_t room_num);
+// Starts one of the smaller explosions that an explosion spark releases as it
+// burns. Unlike Sparks_TriggerExplosionSparks, it is never reflected in a
+// mirror, because the reflected spark releases its own.
+void Sparks_TriggerChildExplosion(
+    XYZ_32 pos, int32_t extras, int32_t dynamic, int32_t uw, int16_t room_num);
 void Sparks_TriggerExplosionSmoke(XYZ_32 pos, bool uw, int16_t room_num);
 // Releases a puff of the bright smoke that a TR4 flash grenade gives off, or
 // a burst of bubbles under water.
@@ -30,6 +35,10 @@ void Sparks_TriggerExplosionSmokeEnd(XYZ_32 pos, bool uw, int16_t room_num);
 void Sparks_TriggerFireFlame(XYZ_32 pos, int32_t body_part, int32_t type);
 void Sparks_TriggerStaticFlame(XYZ_32 pos, int32_t size);
 void Sparks_TriggerFireSmoke(XYZ_32 pos, int32_t body_part, int32_t type);
+// Spawns one particle of a super-jet flame. A deadly particle sets Lara on fire
+// when it touches her.
+void Sparks_TriggerSuperJetFlame(
+    XYZ_32 pos, int16_t rot_y, int32_t y_vel, bool is_upright, bool is_deadly);
 void Sparks_TriggerSideFlame(
     XYZ_32 pos, int32_t angle, int32_t speed, bool pilot);
 
@@ -38,6 +47,8 @@ void Sparks_TriggerDartSmoke(XYZ_32 pos, XZ_32 vel, bool hit);
 void Sparks_TriggerPickupAid(XYZ_32 pos, XZ_32 vel);
 
 void Sparks_TriggerFlareSparks(XYZ_32 pos, XYZ_32 vel, bool smoke);
+// Lets off a flame from a burning TR4 torch that follows the node of the item.
+void Sparks_TriggerTorchFlame(int16_t item_num, int32_t node);
 
 void Sparks_TriggerRicochetTR3(GAME_VECTOR pos, int32_t angle, int32_t size);
 void Sparks_TriggerRicochetTR4(

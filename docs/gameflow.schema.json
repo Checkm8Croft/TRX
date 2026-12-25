@@ -245,6 +245,45 @@
           "type": "boolean",
           "description": "Enables PSX-style underwater water particles in this level. TR4 shows them in every water room and ignores this property."
         },
+        "train_ground": {
+          "type": "integer",
+          "description": "Marks the level as set on a moving train and gives the height of the ground beside it, with 256 representing 1 click and 1024 representing 1 sector. The game draws the ground and the track at this height, with the rocks and cliffs of Desert Railroad beside them, and moves them at the setup_uv_rotate speed. Enemies do not walk onto the ground, and Lara and henchmen that fall onto it die. Omit for a level without a train."
+        },
+        "train_death_camera": {
+          "type": "object",
+          "description": "Places the camera that watches Lara die on the ground beside a train. The camera follows Lara along the X axis. Between min_z and max_z, it is at mid_z, 384 units above the ground. At or below min_z, it is at near_z, and at or above max_z, it is at far_z, both 1024 units above the ground. Omit to keep the normal camera when Lara dies there.",
+          "properties": {
+            "min_z": {
+              "type": "integer"
+            },
+            "max_z": {
+              "type": "integer"
+            },
+            "near_z": {
+              "type": "integer"
+            },
+            "mid_z": {
+              "type": "integer"
+            },
+            "far_z": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "min_z",
+            "max_z",
+            "near_z",
+            "mid_z",
+            "far_z"
+          ],
+          "additionalProperties": false
+        },
+        "pulse_flip_group": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9,
+          "description": "Keeps the TR4 amber lights dark until the given flip group is flipped. Omit for amber lights that pulse as soon as they are triggered."
+        },
         "death_tile": {
           "type": "string",
           "description": "Defines death-tile behavior.",
@@ -485,6 +524,9 @@
           "$ref": "#/definitions/seq_remove_binoculars"
         },
         {
+          "$ref": "#/definitions/seq_remove_item"
+        },
+        {
           "$ref": "#/definitions/seq_reset_hub"
         },
         {
@@ -501,6 +543,9 @@
         },
         {
           "$ref": "#/definitions/seq_setup_lens_flare"
+        },
+        {
+          "$ref": "#/definitions/seq_setup_mirror"
         },
         {
           "$ref": "#/definitions/seq_enable_lightning"
@@ -612,8 +657,7 @@
         }
       },
       "required": [
-        "type",
-        "path"
+        "type"
       ],
       "additionalProperties": false
     },
@@ -838,7 +882,7 @@
     },
     "seq_reset_hub": {
       "type": "object",
-      "description": "Takes Lara's keys, puzzle items, pickup items and examine items away as she leaves this level for the given one. This only applies where the `inventory.keep_plot_items` rule is on, as it is in TR4.",
+      "description": "Takes Lara's keys, puzzle items, pickup items and examine items away as she leaves this level for the given one. This only applies where the `inventory.keep_plot_items` rule is on, as it is in TR4. The game also forgets the state of every level that Lara has left, so a later visit to one of them starts it fresh.",
       "properties": {
         "type": {
           "const": "reset_hub"
@@ -889,6 +933,26 @@
       },
       "required": [
         "type"
+      ],
+      "additionalProperties": false
+    },
+    "seq_remove_item": {
+      "type": "object",
+      "description": "Removes the specified item from Lara's inventory at the start of a level.",
+      "properties": {
+        "type": {
+          "const": "remove_item"
+        },
+        "object_id": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "object_id"
       ],
       "additionalProperties": false
     },
@@ -1008,6 +1072,29 @@
         "y",
         "z",
         "color"
+      ],
+      "additionalProperties": false
+    },
+    "seq_setup_mirror": {
+      "type": "object",
+      "description": "Makes one room a mirror room: while Lara is in it, she and the effects around her are drawn a second time, reflected across a wall at a fixed z position. The level must carry the reflected copy of the room behind the wall. Equivalent to the OG TR4 script's `Mirror` command.",
+      "properties": {
+        "type": {
+          "const": "setup_mirror"
+        },
+        "room": {
+          "type": "integer",
+          "description": "The room that holds the mirror."
+        },
+        "z_plane": {
+          "type": "integer",
+          "description": "The world z position of the mirror wall."
+        }
+      },
+      "required": [
+        "type",
+        "room",
+        "z_plane"
       ],
       "additionalProperties": false
     },

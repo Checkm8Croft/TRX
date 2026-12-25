@@ -68,6 +68,10 @@
             "heading_items": "ITEMS",
             "heading_option": "OPTION",
         },
+        "legal": {
+            "tr4_core": "(C) & TM Core Design Limited 1999.",
+            "tr4_eidos": "(C) & Published by Eidos Interactive Limited 1999. All Rights Reserved.",
+        },
         "misc": {
             "demo_mode": "Demo Mode",
             "empty_slot_fmt": "- EMPTY SLOT -",
@@ -333,6 +337,13 @@
                 "help": "Dries Lara off, stopping her dripping after a swim.",
                 "success": "Lara's been toweled off - no more dripping",
                 "underwater": "Lara's a bit busy being underwater right now",
+            },
+            "electric": {
+                "already_off": "Lara is not electrified currently",
+                "already_on": "Lara is already electrified",
+                "help": "Toggles electricity effects on Lara",
+                "off": "Lara is not electric anymore",
+                "on": "Lara is feeling electric",
             },
             "end_level": {
                 "help": "Ends the current level.",
@@ -919,6 +930,11 @@
         "stats_style": {
             "bare": "Bare",
             "bordered": "Bordered",
+        },
+        "stats_transition_style": {
+            "immediate": "Immediate",
+            "tr2": "TR2",
+            "tr3": "TR3",
         },
         "sunglasses_mode": {
             "off": "Off",
@@ -1963,6 +1979,10 @@
             "title": "Stats fade effects",
             "description": "Fine-tunes the fade effects to be enabled or disabled in the end of the level statistics screen. Needs the Fade Effects option to be enabled to work.",
         },
+        "ui.stats_transition_style": {
+            "title": "Stats transition style",
+            "description": "Controls when and how the end of level statistics appear. Immediate will show them before the fade effect has finished. The other two options will only show them after the fade effect has finished, with TR2 delaying the music cue as well, whereas TR3 plays the music immediately. Needs the Stats Fade Effects option to be enabled to work.",
+        },
         "ui.text_scale": {
             "title": "Text scale",
             "description": "Changes the size of UI text.",
@@ -2393,6 +2413,9 @@
         "big_pod": {
             "name": "Big Pod",
         },
+        "big_scorpion": {
+            "name": "Big Scorpion",
+        },
         "big_spider": {
             "name": "Giant Spider",
         },
@@ -2411,6 +2434,9 @@
         },
         "blade": {
             "name": "Wall-mounted Blade",
+        },
+        "blade_ring": {
+            "name": "Blade Ring",
         },
         "blood": {
             "name": "Blood",
@@ -2454,11 +2480,23 @@
         "bubble_emitter": {
             "name": "Bubble Emitter",
         },
+        "bull_guardian": {
+            "name": "Bull Guardian",
+        },
+        "burning_floor": {
+            "name": "Burning Floor",
+        },
+        "burning_torch_item": {
+            "name": "Burning Torch|Torch",
+        },
         "camera_target": {
             "name": "Camera Target",
         },
         "carcass": {
             "name": "Carcass",
+        },
+        "catwalk_blade": {
+            "name": "Catwalk Blade",
         },
         "ceiling_spikes": {
             "name": "Spiky Ceiling",
@@ -2526,6 +2564,9 @@
         "crocodile": {
             "name": "Crocodile",
         },
+        "crocodile_tr4": {
+            "name": "Crocodile (TR4)",
+        },
         "crossbow_ammo_1_item": {
             "name": "Crossbow Bolts",
         },
@@ -2580,6 +2621,9 @@
         },
         "dart_emitter": {
             "name": "Dart Emitter",
+        },
+        "demigod_3": {
+            "name": "Demigod 3",
         },
         "desert_eagle_ammo_item": {
             "name": "Desert Eagle Clips",
@@ -2636,6 +2680,18 @@
         },
         "door_8": {
             "name": "Door 8",
+        },
+        "door_9": {
+            "name": "Door 9",
+        },
+        "door_10": {
+            "name": "Door 10",
+        },
+        "door_11": {
+            "name": "Door 11",
+        },
+        "door_12": {
+            "name": "Door 12",
         },
         "double_doors": {
             "name": "Double Doors",
@@ -2736,6 +2792,9 @@
         "fire_head": {
             "name": "Fire Head",
         },
+        "fire_rope": {
+            "name": "Fire Rope",
+        },
         "fish_mutant": {
             "name": "Mutant Fish",
         },
@@ -2760,6 +2819,9 @@
         "flame_emitter_tr4_ground": {
             "name": "Flame Emitter (TR4 Ground)",
         },
+        "flame_emitter_tr4_spread": {
+            "name": "Flame Emitter (TR4 Spread)",
+        },
         "flame_emitter_tr4_wall": {
             "name": "Flame Emitter (TR4 Wall)",
         },
@@ -2775,6 +2837,9 @@
         "flares_box_option": "$objects/flare_item",
         "flickering_light": {
             "name": "Flickering Light",
+        },
+        "floor_blade": {
+            "name": "Floor blade",
         },
         "floor_trapdoor_1": {
             "name": "Floor Trapdoor 1",
@@ -2805,6 +2870,9 @@
         },
         "glow_reserved": {
             "name": "Map Glow",
+        },
+        "god_head": {
+            "name": "God Head",
         },
         "gondola": {
             "name": "Gondola",
@@ -2845,6 +2913,12 @@
         "gun_shell": {
             "name": "Gun Shell",
         },
+        "hammer": {
+            "name": "Hammer",
+        },
+        "hammerhead": {
+            "name": "Hammerhead",
+        },
         "harpoon_bolt": {
             "name": "Harpoon Bolt",
         },
@@ -2868,6 +2942,12 @@
         "hook": {
             "name": "Hook",
         },
+        "horus": {
+            "name": "Horus",
+        },
+        "horus_statue": {
+            "name": "Horus Statue",
+        },
         "hot_liquid": {
             "name": "Extra Fire",
         },
@@ -2885,6 +2965,9 @@
         },
         "jackal": {
             "name": "Dog|Jackal",
+        },
+        "jean_yves": {
+            "name": "Jean-Yves",
         },
         "jeep": {
             "name": "Jeep",
@@ -3179,6 +3262,9 @@
         "lift": {
             "name": "Lift",
         },
+        "lightning_conductor": {
+            "name": "Lightning Conductor",
+        },
         "lightning_emitter": {
             "name": "Lightning Emitter",
         },
@@ -3213,6 +3299,9 @@
             "name": "Magnums",
         },
         "magnums_option": "$objects/magnums_item",
+        "mapper": {
+            "name": "Mapper",
+        },
         "mesh_swap_1": {
             "name": "Mesh Swap 1",
         },
@@ -3264,6 +3353,9 @@
         "moored_boat": {
             "name": "Boat",
         },
+        "motorbike": {
+            "name": "Motorbike",
+        },
         "mounted_gun": {
             "name": "Mounted Gun",
         },
@@ -3310,6 +3402,9 @@
         },
         "natla_gun": {
             "name": "Natla's Gun",
+        },
+        "obelisk": {
+            "name": "Obelisk",
         },
         "on_off_light": {
             "name": "On/Off Light",
@@ -3430,6 +3525,9 @@
         },
         "player_10": {
             "name": "Cutscene Actor 10",
+        },
+        "plinth_blade": {
+            "name": "Plinth Blade",
         },
         "plough": {
             "name": "Plough",
@@ -3763,6 +3861,9 @@
         "rolling_spikes": {
             "name": "Rolling Spikes",
         },
+        "roof_blade": {
+            "name": "Roof blade",
+        },
         "rope": {
             "name": "Rope",
         },
@@ -3824,8 +3925,35 @@
         "security_laser_killer": {
             "name": "Security Laser (Killer)",
         },
+        "senet_enemy_piece": {
+            "name": "Senet Enemy Piece",
+        },
+        "senet_piece_1": {
+            "name": "Senet Piece 1",
+        },
+        "senet_piece_2": {
+            "name": "Senet Piece 2",
+        },
+        "senet_piece_3": {
+            "name": "Senet Piece 3",
+        },
+        "senet_spinner": {
+            "name": "Senet Spinner",
+        },
         "sentry_gun": {
             "name": "Sentry Gun",
+        },
+        "sequence_door": {
+            "name": "Sequence Door",
+        },
+        "sequence_switch_1": {
+            "name": "Sequence Switch 1",
+        },
+        "sequence_switch_2": {
+            "name": "Sequence Switch 2",
+        },
+        "sequence_switch_3": {
+            "name": "Sequence Switch 3",
         },
         "seth_sarcophagus": {
             "name": "Seth Sarcophagus",
@@ -3876,6 +4004,9 @@
         "sliding_pillar": {
             "name": "Sliding Pillar",
         },
+        "small_beetle": {
+            "name": "Small Beetle|Scarab",
+        },
         "small_medipack_item": {
             "name": "Small Medipack",
         },
@@ -3895,6 +4026,9 @@
         "smashable_4": {
             "name": "Smashable 4|Breakable Window 4",
         },
+        "smashable_switch_2": {
+            "name": "Smashable Switch 2|Shootable Switch 2|Switch",
+        },
         "smashable_vehicle_wall": {
             "name": "Smashable Vehicle Wall",
         },
@@ -3906,6 +4040,9 @@
         },
         "snow_sprite": {
             "name": "Snowmobile Wake",
+        },
+        "soldier_1": {
+            "name": "Soldier 1",
         },
         "sophia": {
             "name": "Sophia",
@@ -3925,6 +4062,9 @@
         "spider": {
             "name": "Spider",
         },
+        "spike_ball": {
+            "name": "Spike ball",
+        },
         "spike_wall": {
             "name": "Spike Wall",
         },
@@ -3942,6 +4082,9 @@
         },
         "springboard": {
             "name": "Springboard",
+        },
+        "sprinkler": {
+            "name": "Sprinkler",
         },
         "steam_emitter": {
             "name": "Steam Emitter",
@@ -4039,6 +4182,9 @@
         "tony": {
             "name": "Tony",
         },
+        "torch_anim": {
+            "name": "Torch Animation",
+        },
         "torso": {
             "name": "Torso|Adam|Giant Mutant",
         },
@@ -4053,6 +4199,33 @@
         },
         "trapdoor_3": {
             "name": "Trapdoor 3",
+        },
+        "trapdoor_4": {
+            "name": "Trapdoor 4",
+        },
+        "trapdoor_5": {
+            "name": "Trapdoor 5",
+        },
+        "trapdoor_6": {
+            "name": "Trapdoor 6",
+        },
+        "trapdoor_7": {
+            "name": "Trapdoor 7",
+        },
+        "trapdoor_8": {
+            "name": "Trapdoor 8",
+        },
+        "trapdoor_9": {
+            "name": "Trapdoor 9",
+        },
+        "trapdoor_10": {
+            "name": "Trapdoor 10",
+        },
+        "trapdoor_11": {
+            "name": "Trapdoor 11",
+        },
+        "trapdoor_12": {
+            "name": "Trapdoor 12",
         },
         "trex": {
             "name": "T-Rex",
@@ -4074,6 +4247,9 @@
         },
         "tropical_fish": {
             "name": "Tropical Fish",
+        },
+        "turn_switch": {
+            "name": "Turn Switch",
         },
         "twinkle": {
             "name": "Sparkles",
@@ -4170,6 +4346,18 @@
         },
         "worker_5": {
             "name": "Flamethrower Goon",
+        },
+        "wraith_1": {
+            "name": "Wraith 1",
+        },
+        "wraith_2": {
+            "name": "Wraith 2",
+        },
+        "wraith_3": {
+            "name": "Wraith 3",
+        },
+        "wraith_4": {
+            "name": "Wraith 4",
         },
         "xian_knight": {
             "name": "Xian Knight",

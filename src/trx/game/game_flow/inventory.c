@@ -18,6 +18,7 @@
 
 CATALOG_TABLE_DEFINE(m_SecretInvItems, CATALOG_OBJECTS, int8_t);
 CATALOG_TABLE_DEFINE(m_Add2InvItems, CATALOG_OBJECTS, int8_t);
+CATALOG_TABLE_DEFINE(m_RemoveInvItems, CATALOG_OBJECTS, bool);
 static bool m_RemoveWeapons = false;
 static bool m_RemoveAmmo = false;
 static bool m_RemoveFlares = false;
@@ -49,6 +50,11 @@ static int8_t *M_SecretInvItem(const OBJECT_ID object_id)
 static int8_t *M_Add2InvItem(const OBJECT_ID object_id)
 {
     return CatalogTable_Get(&m_Add2InvItems, object_id);
+}
+
+static bool *M_RemoveInvItem(const OBJECT_ID object_id)
+{
+    return CatalogTable_Get(&m_RemoveInvItems, object_id);
 }
 
 static bool M_CanHaveItem(const OBJECT_ID object_id)
@@ -205,6 +211,7 @@ void GF_InventoryModifier_Scan(const GF_LEVEL *const level)
     {
         *M_SecretInvItem(i) = 0;
         *M_Add2InvItem(i) = 0;
+        *M_RemoveInvItem(i) = false;
     }
     m_RemoveWeapons = false;
     m_RemoveAmmo = false;
@@ -241,6 +248,11 @@ void GF_InventoryModifier_Scan(const GF_LEVEL *const level)
             m_RemoveScions = true;
         } else if (event->type == GFS_REMOVE_BINOCULARS) {
             m_RemoveBinoculars = true;
+        } else if (event->type == GFS_REMOVE_ITEM) {
+            const GF_REMOVE_ITEM_DATA *const data = event->data;
+            if (Catalog_IsValidID(CATALOG_OBJECTS, data->object_id)) {
+                *M_RemoveInvItem(data->object_id) = true;
+            }
         }
     }
 }
@@ -347,6 +359,13 @@ void GF_InventoryModifier_ApplyToResumeInfo(const GF_LEVEL *const level)
         m_RemoveScions = false;
     }
 
+    CATALOG_FOR_EACH(CATALOG_OBJECTS, object_id)
+    {
+        if (*M_RemoveInvItem(object_id)) {
+            Inv_State_SetCount(&resume->inv, object_id, 0);
+        }
+    }
+
     if (m_RemoveFlares) {
         Inv_State_SetCount(&resume->inv, O_FLARE_ITEM, 0);
         m_RemoveFlares = false;
@@ -365,9 +384,10 @@ void GF_InventoryModifier_ApplyToResumeInfo(const GF_LEVEL *const level)
     }
 
     for (int32_t i = 0; i < Gun_Registry_GetCount(); i++) {
-        const LARA_GUN_TYPE gun_type = Gun_Registry_GetByIndex(i)->gun_type;
-        if (Gun_GetGunObject(gun_type) != NO_OBJECT) {
-            M_ModifyResumeInfo_GunOrAmmo(resume, gun_type);
+        const WEAPON_INFO *const weapon = Gun_Registry_GetByIndex(i);
+        if (!weapon->is_held_item
+            && Gun_GetGunObject(weapon->gun_type) != NO_OBJECT) {
+            M_ModifyResumeInfo_GunOrAmmo(resume, weapon->gun_type);
         }
     }
 
@@ -398,8 +418,9 @@ void GF_InventoryModifier_Apply(
 
         // The default weapon arrives without ammunition.
         for (int32_t i = 0; i < Gun_Registry_GetCount(); i++) {
-            const LARA_GUN_TYPE gun_type = Gun_Registry_GetByIndex(i)->gun_type;
-            if (gun_type != default_gun
+            const WEAPON_INFO *const weapon = Gun_Registry_GetByIndex(i);
+            const LARA_GUN_TYPE gun_type = weapon->gun_type;
+            if (gun_type != default_gun && !weapon->is_held_item
                 && Gun_GetGunObject(gun_type) != NO_OBJECT) {
                 M_ModifyInventory_GunOrAmmo(type, gun_type);
             }

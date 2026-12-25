@@ -18,6 +18,7 @@
 #include <trx/game/locale/path.h>
 #include <trx/game/objects/names.h>
 #include <trx/game/output/sky.h>
+#include <trx/game/rooms/const.h>
 #include <trx/game/shell.h>
 #include <trx/version.h>
 
@@ -65,9 +66,11 @@ static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleIntEvent);
 static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandlePictureEvent);
 static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleTotalStatsEvent);
 static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleAddItemEvent);
+static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleRemoveItemEvent);
 static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleGlobeSelectEvent);
 static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleSetupHorizonEvent);
 static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleSetupLensFlareEvent);
+static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleSetupMirrorEvent);
 static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleLoadingCameraEvent);
 
 static M_SEQUENCE_EVENT_HANDLER m_SequenceEventHandlers[] = {
@@ -102,8 +105,10 @@ static M_SEQUENCE_EVENT_HANDLER m_SequenceEventHandlers[] = {
     { GFS_TOTAL_STATS,       M_HandleTotalStatsEvent, nullptr },
     { GFS_ADD_ITEM,          M_HandleAddItemEvent, nullptr },
     { GFS_ADD_SECRET_REWARD, M_HandleAddItemEvent, nullptr },
+    { GFS_REMOVE_ITEM,       M_HandleRemoveItemEvent, nullptr },
     { GFS_SETUP_HORIZON,     M_HandleSetupHorizonEvent, nullptr },
     { GFS_SETUP_LENS_FLARE,  M_HandleSetupLensFlareEvent, nullptr },
+    { GFS_SETUP_MIRROR,      M_HandleSetupMirrorEvent, nullptr },
     { GFS_LOADING_CAMERA,    M_HandleLoadingCameraEvent, nullptr },
 
     // Sentinel to mark the end of the table
@@ -271,6 +276,30 @@ static RESULT M_LoadSettings(
             io, "sfx_path", false, GAME_DYNAMIC_PATH_SFX_FILE,
             &settings->sfx_path, false));
     }
+    return OK;
+}
+
+static RESULT M_LoadLevelTrainDeathCamera(
+    const M_CONTEXT *const ctx, GF_LEVEL *const level)
+{
+    JSON_READ_IO *const io = ctx->io;
+    GF_TRAIN_DEATH_CAMERA *const camera = &level->train_death_camera;
+    if (!JSON_ReadIO_HasKey(io, "train_death_camera")) {
+        return OK;
+    }
+
+    MUST(JSON_PUSH(io, "train_death_camera"));
+    MUST(JSON_READ(io, "min_z", &camera->min_z));
+    MUST(JSON_READ(io, "max_z", &camera->max_z));
+    MUST(JSON_READ(io, "near_z", &camera->near_z));
+    MUST(JSON_READ(io, "mid_z", &camera->mid_z));
+    MUST(JSON_READ(io, "far_z", &camera->far_z));
+    MUST(JSON_POP(io));
+    if (camera->min_z >= camera->max_z) {
+        return JSON_ReadIO_Fail(
+            io, "'train_death_camera' needs 'min_z' less than 'max_z'");
+    }
+    camera->enabled = true;
     return OK;
 }
 
@@ -463,9 +492,11 @@ static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandlePictureEvent)
 {
     JSON_READ_IO *const io = ctx->io;
     char *expanded_path = nullptr;
+    const bool is_path_optional =
+        event != nullptr && event->type == GFS_DISPLAY_PICTURE;
     SHOULD(M_ReadPath(
-        io, "path", false, GAME_DYNAMIC_PATH_IMAGE_FILE, &expanded_path,
-        event == nullptr));
+        io, "path", is_path_optional, GAME_DYNAMIC_PATH_IMAGE_FILE,
+        &expanded_path, event == nullptr));
 
     if (event != nullptr) {
         GF_DISPLAY_PICTURE_DATA *const event_data = extra_data;
@@ -550,6 +581,27 @@ fail:
     return -1;
 }
 
+static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleRemoveItemEvent)
+{
+    JSON_READ_IO *const io = ctx->io;
+    OBJECT_ID obj_id = NO_OBJECT;
+    if (!SHOULD(JSON_PUSH(io, "object_id"))) {
+        return -1;
+    }
+    if (!Result_Absorb(M_ReadObjectID(ctx, &obj_id))) {
+        return -1;
+    }
+    if (!Result_Absorb(JSON_POP(io))) {
+        return -1;
+    }
+    if (event != nullptr) {
+        GF_REMOVE_ITEM_DATA *const event_data = extra_data;
+        event_data->object_id = obj_id;
+        event->data = event_data;
+    }
+    return sizeof(GF_REMOVE_ITEM_DATA);
+}
+
 static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleSetupHorizonEvent)
 {
     JSON_READ_IO *const io = ctx->io;
@@ -603,6 +655,26 @@ static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleSetupLensFlareEvent)
     return sizeof(GF_SETUP_LENS_FLARE_DATA);
 fail:
     return -1;
+}
+
+static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleSetupMirrorEvent)
+{
+    JSON_READ_IO *const io = ctx->io;
+    int32_t room_num = 0;
+    int32_t z_plane = 0;
+    if (!Result_Absorb(JSON_READ(io, "room", &room_num))) {
+        return -1;
+    }
+    if (!Result_Absorb(JSON_READ(io, "z_plane", &z_plane))) {
+        return -1;
+    }
+    if (event != nullptr) {
+        GF_SETUP_MIRROR_DATA *const event_data = extra_data;
+        event_data->room_num = (int16_t)room_num;
+        event_data->z_plane = z_plane;
+        event->data = event_data;
+    }
+    return sizeof(GF_SETUP_MIRROR_DATA);
 }
 
 static M_DECLARE_SEQUENCE_EVENT_HANDLER_FUNC(M_HandleLoadingCameraEvent)
@@ -957,6 +1029,16 @@ static RESULT M_LoadLevel(
         }
     }
     MUST(JSON_READ_D(io, "water_particles", &level->water_particles, false));
+    MUST(JSON_READ_D(io, "train_ground", &level->train_ground, NO_HEIGHT));
+    MUST(M_LoadLevelTrainDeathCamera(ctx, level));
+    MUST(JSON_READ_D(
+        io, "pulse_flip_group", &level->pulse_flip_group, NO_FLIP_GROUP));
+    if (level->pulse_flip_group != NO_FLIP_GROUP
+        && (level->pulse_flip_group < 0
+            || level->pulse_flip_group >= MAX_FLIP_MAPS)) {
+        return JSON_ReadIO_Fail(
+            io, "'pulse_flip_group' must be in range 0..%d", MAX_FLIP_MAPS - 1);
+    }
 
     MUST(JSON_READ_D(
         io, "unobtainable_pickups", &level->unobtainable.pickups, 0));

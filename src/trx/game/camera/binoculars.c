@@ -387,8 +387,14 @@ void Camera_Binoculars_Control(void)
         M_HandleLookInput();
         M_HandleZoomInput();
         M_HandleLaserSightFire();
+        // Keeps the cycle ammo key, which a Lua script handles, so that it
+        // works in the laser sight view.
+        const bool cycle_ammo = g_Input.cycle_ammo;
+        const bool cycle_ammo_db = g_InputDB.cycle_ammo;
         g_Input = (INPUT_STATE) {};
         g_InputDB = (INPUT_STATE) {};
+        g_Input.cycle_ammo = cycle_ammo;
+        g_InputDB.cycle_ammo = cycle_ammo_db;
         return;
     }
 
@@ -465,7 +471,10 @@ void Camera_Binoculars_Update(void)
     Room_GetSector(g_Camera.pos.pos, &g_Camera.pos.room_num);
     g_Camera.mic_pos = g_Camera.pos;
 
-    if (m_TorchActive) {
+    if (m_TorchActive && Output_HasBeamLights()) {
+        Output_AddBeamLight(
+            g_Camera.pos.pos, g_Camera.target.pos, M_TORCH_BRIGHTNESS);
+    } else if (m_TorchActive) {
         M_EmitTorch(g_Camera.pos.pos, g_Camera.target.pos);
     }
     if (m_LaserSight) {

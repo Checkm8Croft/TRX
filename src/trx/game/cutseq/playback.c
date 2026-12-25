@@ -21,6 +21,7 @@
 #include <trx/game/interpolation.h>
 #include <trx/game/items.h>
 #include <trx/game/lara.h>
+#include <trx/game/lara/cutscene.h>
 #include <trx/game/lara/hair.h>
 #include <trx/game/lara/pose.h>
 #include <trx/game/lua/events.h>
@@ -81,6 +82,7 @@ typedef struct {
     CUTSEQ_POSE pose_curr;
     CUTSEQ_POSE pose_draw;
     bool is_hidden;
+    uint32_t hidden_nodes;
     M_MESH_OVERRIDE overrides[CUTSEQ_MAX_MESHES];
     ITEM dummy_item;
 } M_ACTOR;
@@ -105,8 +107,8 @@ static struct {
     M_ACTOR actors[CUTSEQ_MAX_ACTORS];
     LARA_POSE lara_pose;
     CAMERA_TYPE old_cam_type;
-    // Where the scene leaves Lara. Present once a script has named the place,
-    // rather than the request having taken where it found her.
+    // Where the scene leaves Lara, present once a script has named the place.
+    // Without it, she stays at the scene's origin, as in the original game.
     struct {
         XYZ_32 pos;
         int16_t rot;
@@ -336,6 +338,7 @@ static bool M_Begin(const int32_t num)
         actor->pose_draw = actor->pose_curr;
 
         actor->is_hidden = false;
+        actor->hidden_nodes = 0;
         for (int32_t j = 0; j < CUTSEQ_MAX_MESHES; j++) {
             actor->overrides[j].obj_id = NO_OBJECT;
         }
@@ -382,6 +385,8 @@ static bool M_Begin(const int32_t num)
     m_State.lara_shadow_bounds.is_present = false;
 
     M_ClearLaraHands();
+    Lara_Cutscene_CaptureState();
+    Lara_Cutscene_ResetGunFlashes();
     M_TeleportLara(info->origin, 0);
     M_SetLaraPose(&m_State.actors[0].pose_curr);
 
@@ -432,7 +437,13 @@ static void M_Finish(void)
 
     M_ReleaseNodes();
     Lara_Pose_SetOverride(nullptr);
-    M_TeleportLara(m_State.lara_return.pos, m_State.lara_return.rot);
+    Lara_Cutscene_ResetGunFlashes();
+    Lara_Cutscene_RestoreState();
+    if (m_State.lara_return.is_present) {
+        M_TeleportLara(m_State.lara_return.pos, m_State.lara_return.rot);
+    } else {
+        M_TeleportLara(info->origin, 0);
+    }
     if (Lara_GetLaraInfo()->water_status == LWS_CHEAT) {
         Lara_Cheat_ExitFlyMode();
         Lara_Cheat_EnterFlyMode();
@@ -443,6 +454,10 @@ static void M_Finish(void)
     Interpolation_CommitLara();
 
     g_Camera.type = m_State.old_cam_type;
+    g_Camera.target_angle = 0;
+    g_Camera.target_elevation = 0;
+    g_Camera.additional_angle = 0;
+    g_Camera.additional_elevation = 0;
     Viewport_AlterFOV(-1, FOV_MODE_GAME);
 
     m_State.phase = M_PHASE_INACTIVE;
@@ -509,6 +524,7 @@ static void M_Step(void)
     if (is_lara_cut) {
         Interpolation_CommitBraid();
     }
+    Lara_Cutscene_ControlGun();
 
     if (info->audio_track != -1
         && Music_GetCurrentPlayingTrack() == (MUSIC_SLOT)info->audio_track) {
@@ -574,6 +590,11 @@ bool CutSeq_IsPlaying(void)
         || m_State.phase == M_PHASE_FADE_END;
 }
 
+bool CutSeq_IsStarting(void)
+{
+    return m_State.phase == M_PHASE_FADE_OUT;
+}
+
 int32_t CutSeq_GetCurrent(void)
 {
     return CutSeq_IsPlaying() ? m_State.num : M_NO_CUTSCENE;
@@ -593,12 +614,6 @@ void CutSeq_Request(const int32_t num, const bool fade_out)
         return;
     }
 
-    // A script may name the place before asking for the scene as readily as
-    // during it.
-    if (!m_State.lara_return.is_present) {
-        m_State.lara_return.pos = Lara_GetItem()->pos;
-        m_State.lara_return.rot = Lara_GetItem()->rot.y;
-    }
     // A flyby that asks for a scene would otherwise run on behind the fade, and
     // one that has run out flies back to Lara through the void. Stopping it
     // holds the camera still while the screen fades out.
@@ -683,6 +698,16 @@ void CutSeq_SetActorVisible(const int32_t actor, const bool visible)
         return;
     }
     m_State.actors[actor].is_hidden = !visible;
+}
+
+void CutSeq_SetActorNodeVisible(
+    const int32_t actor, const int32_t node, const bool visible)
+{
+    if (actor < 0 || actor >= CUTSEQ_MAX_ACTORS || node < 0
+        || node >= CUTSEQ_MAX_MESHES) {
+        return;
+    }
+    TOGGLE_BIT(m_State.actors[actor].hidden_nodes, 1u << node, !visible);
 }
 
 void CutSeq_SetActorNodeMesh(
@@ -947,6 +972,9 @@ void CutSeq_DrawActors(void)
             },
             mesh_count - 1);
         while (Anim_Walk_Next(&walk)) {
+            if ((actor->hidden_nodes & (1u << walk.joint)) != 0) {
+                continue;
+            }
             const M_MESH_OVERRIDE *const override =
                 &actor->overrides[walk.joint];
             const OBJECT *const src_obj = override->obj_id == NO_OBJECT
@@ -965,6 +993,7 @@ void CutSeq_DrawActors(void)
 
         Matrix_Pop();
     }
+    Lara_Cutscene_DrawGunFlashes();
 }
 
 void CutSeq_DrawOverlay(void)

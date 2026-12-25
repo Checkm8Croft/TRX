@@ -41,6 +41,13 @@
         <property category="TRX" defaultValue="20" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
         <property category="TRX" defaultValue="500" description="Damage dealt by the big eel bite." displayName="Damage" internalName="damage" minValue="0" type="Int" />
     </moveable>
+    <!--placeholder for O_BIG_SCORPION-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="80" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
+        <property category="TRX" defaultValue="120" description="Damage dealt by the pincer." displayName="Pince Damage" internalName="pince_damage" minValue="0" type="Int" />
+        <property category="TRX" defaultValue="120" description="Damage dealt by the sting." displayName="Sting Damage" internalName="sting_damage" minValue="0" type="Int" />
+        <property category="TRX" defaultValue="true" description="Whether or not the sting poisons Lara." displayName="Is Venomous" internalName="is_venomous" type="Bool" />
+    </moveable>
     <!--placeholder for O_BIG_SPIDER-->
     <moveable id="-1">
         <property category="TRX" defaultValue="40" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
@@ -52,6 +59,7 @@
         <property category="TRX" defaultValue="true" description="Show a twinkle effect above the item; applies only to normal and pedestal pickup modes." displayName="Show Pickup Aid" internalName="show_pickup_aid" type="Bool" />
         <property category="TRX" defaultValue="true" description="Move the item to the middle of its sector where a carrier drops it." displayName="Snap To Sector" internalName="snap_to_sector" type="Bool" />
         <property category="TRX" defaultValue="false" description="Simulate the item again once it becomes visible, so that it goes on rotating, glowing and showing its twinkle after a carrier drops it or a trigger brings it back." displayName="Keep Simulated" internalName="keep_simulated" type="Bool" />
+        <property category="TRX" defaultValue="false" description="Put the item back in its place each time Lara has none of it. For ammo, this means no rounds of its kind left. TR4 levels set this with OCB 128." displayName="Respawn" internalName="respawn" type="Bool" />
         <property category="TRX" defaultValue="0" description="How much to rotate the item by each frame while it's active, in engine angle units." displayName="Rotation" internalName="rotation" maxValue="16384" minValue="-16384" type="Int" />
         <property category="TRX" defaultValue="TEN.Color(0, 0, 0)" description="The color of the item's glow while it's active. Black infers no glow." displayName="Glow Color" internalName="glow_color" type="Color" />
     </moveable>
@@ -64,6 +72,10 @@
     <moveable id="-1">
         <property category="TRX" defaultValue="100" description="Damage dealt while Lara is touching the blade trap." displayName="Damage" internalName="damage" minValue="0" type="Int" />
     </moveable>
+    <!--placeholder for O_BLADE_RING..O_CATWALK_BLADE-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="100" description="Damage dealt when Lara touches the blades." displayName="Damage" internalName="damage" minValue="0" type="Int" />
+    </moveable>
     <!--placeholder for O_BOAR-->
     <moveable id="-1">
         <property category="TRX" defaultValue="40" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
@@ -73,12 +85,22 @@
     <moveable id="-1">
         <property category="TRX" defaultValue="true" description="Whether or not this vehicle can activate heavy triggers." displayName="Is Heavy" internalName="is_heavy" type="Bool" />
     </moveable>
+    <!--placeholder for O_BULL_GUARDIAN-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="1000" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
+        <property category="TRX" defaultValue="false" description="Whether or not the guardian gets up at once; if disabled, it rests until Lara comes near." displayName="Always Aggressive" internalName="always_aggressive" type="Bool" />
+        <property category="TRX" defaultValue="200" description="Damage dealt by the run attack." displayName="Damage" internalName="damage" minValue="0" type="Int" />
+    </moveable>
+    <!--placeholder for O_BURNING_TORCH_ITEM-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="Normal" description="Pickup animation mode." displayName="Pickup Mode" entries="Normal, Low Pedestal, High Pedestal, Hidden Reach-in" internalName="pickup_mode" type="Enum" />
+    </moveable>
     <!--placeholder for O_CEILING_SPIKES-->
     <moveable id="-1">
         <property category="TRX" defaultValue="5" description="Offset applied each frame while the ceiling spikes descend." displayName="Speed" internalName="speed" minValue="0" type="Int" />
         <property category="TRX" defaultValue="20" description="Damage dealt while Lara is touching the ceiling spikes." displayName="Damage" internalName="damage" minValue="0" type="Int" />
     </moveable>
-    <!--placeholder for O_CEILING_TRAPDOOR_1..O_FLOOR_TRAPDOOR_2-->
+    <!--placeholder for O_CEILING_TRAPDOOR_1..O_TRAPDOOR_12-->
     <moveable id="-1">
         <property category="TRX" defaultValue="true" description="Whether the trapdoor opens automatically when triggered." displayName="Auto Open" internalName="auto_open" type="Bool" />
         <property category="TRX" defaultValue="false" description="Whether the trapdoor blocks any portals it sits on." displayName="Blocks Portal" internalName="blocks_portal" type="Bool" />
@@ -113,6 +135,11 @@
     <moveable id="-1">
         <property category="TRX" defaultValue="50" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
     </moveable>
+    <!--placeholder for O_CROCODILE_TR4-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="36" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
+        <property category="TRX" defaultValue="120" description="Damage dealt by the crocodile's bite." displayName="Damage" internalName="damage" minValue="0" type="Int" />
+    </moveable>
     <!--placeholder for O_CROW-->
     <moveable id="-1">
         <property category="TRX" defaultValue="15" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
@@ -146,6 +173,11 @@
         <property category="TRX" defaultValue="10" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
         <property category="TRX" defaultValue="100" description="Damage dealt by the dog bite." displayName="Bite Damage" internalName="bite_damage" minValue="0" type="Int" />
         <property category="TRX" defaultValue="100" description="Damage dealt by the dog's lunge attack." displayName="Lunge Damage" internalName="lunge_damage" minValue="0" type="Int" />
+    </moveable>
+    <!--placeholder for O_DOOR_9..O_DOOR_12-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="false" description="Whether the door must be pried open with the crowbar." displayName="Crowbar" internalName="crowbar" type="Bool" />
+        <property category="TRX" defaultValue="false" description="Whether the door rises vertically while activated instead of playing its open animation." displayName="Lift" internalName="lift" type="Bool" />
     </moveable>
     <!--placeholder for O_DRAGON_FRONT-->
     <moveable id="-1">
@@ -185,9 +217,18 @@
     <moveable id="-1">
         <property category="TRX" defaultValue="2.33" description="The number of seconds the firehead blows flames for before resetting its animation and starting again." displayName="Blow Time" internalName="blow_time" minValue="0" type="Float" />
     </moveable>
+    <!--placeholder for O_FIRE_ROPE-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="false" description="Whether the rope sets off its triggers, with the sound of a falling boulder, as soon as it catches fire, rather than once it has burnt away." displayName="Triggers On Light" internalName="triggers_on_light" type="Bool" />
+    </moveable>
     <!--placeholder for O_FLAME_EMITTER_SIDE-->
     <moveable id="-1">
         <property category="TRX" defaultValue="2" description="Interval between flame bursts, in seconds." displayName="Interval" internalName="interval" minValue="0" type="Float" />
+    </moveable>
+    <!--placeholder for O_FLOOR_BLADE..O_ROOF_BLADE-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="20" description="Damage dealt when Lara touches the blades." displayName="Touch Damage" internalName="touch_damage" minValue="0" type="Int" />
+        <property category="TRX" defaultValue="200" description="Damage dealt when the blades snap shut on Lara." displayName="Snap Damage" internalName="snap_damage" minValue="0" type="Int" />
     </moveable>
     <!--placeholder for O_GENERIC_TRAP_1..O_GENERIC_TRAP_10-->
     <moveable id="-1">
@@ -200,6 +241,11 @@
     <moveable id="-1">
         <property category="TRX" defaultValue="15" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
         <property category="TRX" defaultValue="true" description="Whether he guides Lara or navigates the level on his own." displayName="Guides Lara" internalName="guides_lara" type="Bool" />
+    </moveable>
+    <!--placeholder for O_HAMMERHEAD-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="45" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
+        <property category="TRX" defaultValue="120" description="Damage dealt by bite attacks." displayName="Damage" internalName="damage" minValue="0" type="Int" />
     </moveable>
     <!--placeholder for O_HENCHMAN_1-->
     <moveable id="-1">
@@ -329,6 +375,10 @@
     <!--placeholder for O_PLAYER_5..O_PLAYER_10-->
     <moveable id="-1">
         <property category="TRX" defaultValue="1" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
+    </moveable>
+    <!--placeholder for O_PLINTH_BLADE-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="200" description="Damage dealt when Lara touches the blades." displayName="Damage" internalName="damage" minValue="0" type="Int" />
     </moveable>
     <!--placeholder for O_PLOUGH-->
     <moveable id="-1">
@@ -471,6 +521,11 @@
         <property category="TRX" defaultValue="20" description="Damage dealt by the sting." displayName="Sting Damage" internalName="sting_damage" minValue="0" type="Int" />
         <property category="TRX" defaultValue="true" description="Whether or not the sting poisons Lara." displayName="Is Venomous" internalName="is_venomous" type="Bool" />
     </moveable>
+    <!--placeholder for O_SOLDIER_1-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="40" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
+        <property category="TRX" defaultValue="23" description="Damage dealt by each shot that hits." displayName="Damage" internalName="damage" minValue="0" type="Int" />
+    </moveable>
     <!--placeholder for O_SOPHIA-->
     <moveable id="-1">
         <property category="TRX" defaultValue="300" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
@@ -485,6 +540,11 @@
     <moveable id="-1">
         <property category="TRX" defaultValue="5" description="Maximum hit points." displayName="Max Hit Points" internalName="max_hit_points" minValue="0" type="Int" />
         <property category="TRX" defaultValue="25" description="Damage dealt by bite attacks." displayName="Damage" internalName="damage" minValue="0" type="Int" />
+    </moveable>
+    <!--placeholder for O_SPIKE_BALL-->
+    <moveable id="-1">
+        <property category="TRX" defaultValue="50" description="Damage dealt when Lara touches the ball." displayName="Touch Damage" internalName="touch_damage" minValue="0" type="Int" />
+        <property category="TRX" defaultValue="150" description="Damage dealt when the prongs hit Lara." displayName="Prong Damage" internalName="prong_damage" minValue="0" type="Int" />
     </moveable>
     <!--placeholder for O_SPIKE_WALL-->
     <moveable id="-1">

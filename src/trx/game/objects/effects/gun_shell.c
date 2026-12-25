@@ -36,17 +36,8 @@ static void M_Control(const int16_t effect_num)
 
     const ROOM *const room = Room_Get(room_num);
     if (room->flags.underwater) {
-        Sparks_TriggerSmallSplash(
-            (XYZ_32) { effect->pos.x, room->max_ceiling, effect->pos.z }, 8);
-        const XYZ_32 pos = { effect->pos.x, room->max_ceiling, effect->pos.z };
-        if (g_TRVersion == 4) {
-            FX_Water_SetupRipple(
-                pos, (Random_GetControl() & 3) + 8, FX_RIPPLE_SLOW);
-        } else {
-            FX_Water_SetupRipple(
-                pos, 8 + (Random_GetControl() & 3),
-                FX_RIPPLE_SLOW | FX_RIPPLE_DARK | FX_RIPPLE_JITTER);
-        }
+        FX_Water_SmallSplash(
+            (XYZ_32) { effect->pos.x, room->max_ceiling, effect->pos.z });
         Effect_Destroy(effect_num);
         return;
     }
@@ -66,8 +57,11 @@ static void M_Control(const int16_t effect_num)
         effect->pos.y = ceiling;
     }
 
+    const bool path_is_blocked = Room_IsPathBlocked(
+        (XYZ_32) { old_x, old_y, old_z }, effect->pos, room_num, MOVER_OTHER, 1,
+        1);
     const int32_t height = Room_GetHeight(sector, effect->pos);
-    if (effect->pos.y >= height) {
+    if (effect->pos.y >= height || path_is_blocked) {
         Sound_Effect(SFX_LARA_SHOTGUN_SHELL, &effect->pos, SPM_NORMAL);
         effect->speed -= 8;
         effect->counter--;
@@ -77,8 +71,8 @@ static void M_Control(const int16_t effect_num)
             return;
         }
 
-        if (old_y > height) {
-            effect->flag1 += 0x8000;
+        if (old_y > height || path_is_blocked) {
+            effect->flag1 += DEG_180;
             effect->pos.x = old_x;
             effect->pos.z = old_z;
         } else {

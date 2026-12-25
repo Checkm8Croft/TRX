@@ -14,6 +14,7 @@
 #include <trx/game/random.h>
 #include <trx/game/rooms.h>
 #include <trx/game/sound.h>
+#include <trx/game/sparks.h>
 #include <trx/version.h>
 
 #include <string.h>
@@ -168,15 +169,16 @@ static void M_DrawRipple(const FX_WATER_RIPPLE *r)
         Interpolation_IsActive() && ratio > 0.0 && ratio < 1.0;
     const int32_t size = do_interp ? (int32_t)LERP(r->prev_size, r->size, ratio)
                                    : (int32_t)r->size;
-    const int32_t init = do_interp ? (int32_t)LERP(r->prev_init, r->init, ratio)
-                                   : (int32_t)r->init;
     const int32_t life = do_interp ? (int32_t)LERP(r->prev_life, r->life, ratio)
                                    : (int32_t)r->life;
+    const int32_t prev_fade = r->prev_init != 0 ? r->prev_init : r->prev_life;
+    const int32_t cur_fade = r->init != 0 ? r->init : r->life;
+    const int32_t fade =
+        do_interp ? (int32_t)LERP(prev_fade, cur_fade, ratio) : cur_fade;
     const int32_t n = g_TRVersion == 4 ? size : size << 2;
     int32_t sprite_idx = Sparks_GetSpriteIndex(SPARK_TYPE_RIPPLE);
     RGBA_8888 color;
 
-    const int32_t fade = init != 0 ? init : life;
     if (g_TRVersion == 4) {
         if ((r->flags & FX_RIPPLE_BLOOD) != 0U) {
             sprite_idx = Sparks_GetSpriteIndex(SPARK_TYPE_EXPLOSION);
@@ -198,8 +200,7 @@ static void M_DrawRipple(const FX_WATER_RIPPLE *r)
     } else if ((r->flags & FX_RIPPLE_DARK) != 0U) {
         if ((r->flags & FX_RIPPLE_BLOOD) != 0U) {
             sprite_idx = Sparks_GetSpriteIndex(SPARK_TYPE_EXPLOSION);
-            const int32_t shade = g_TRVersion == 4 && init != 0 ? init : life;
-            if (!M_GetUnderwaterBloodColor(&color, shade)) {
+            if (!M_GetUnderwaterBloodColor(&color, life)) {
                 return;
             }
         } else {
@@ -496,6 +497,19 @@ FX_WATER_RIPPLE *FX_Water_SetupRipple(
     }
     M_RememberRipple(ripple);
     return ripple;
+}
+
+void FX_Water_SmallSplash(const XYZ_32 pos)
+{
+    Sparks_TriggerSmallSplash(pos, 8);
+    if (g_TRVersion == 4) {
+        FX_Water_SetupRipple(
+            pos, (Random_GetControl() & 3) + 8, FX_RIPPLE_SLOW);
+    } else if (g_TRVersion == 3) {
+        FX_Water_SetupRipple(
+            pos, 8 + (Random_GetControl() & 3),
+            FX_RIPPLE_SLOW | FX_RIPPLE_DARK | FX_RIPPLE_JITTER);
+    }
 }
 
 void FX_Water_SetupSplash(const FX_WATER_SPLASH_SETUP *const setup_)

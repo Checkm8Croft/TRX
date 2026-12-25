@@ -119,6 +119,31 @@ TEST(test_slerp_rot16_reads_back_a_locked_rotation)
     M_CHECK_NEAR(Matrix_SlerpRot16(rot, rot, 0.5), rot, M_TOLERANCE);
 }
 
+TEST(test_turn_rot16_measures_a_turn_on_one_axis)
+{
+    const XYZ_16 from = { .y = 0 };
+    CHECK(Matrix_GetTurnRot16(from, from) == 0);
+    CHECK(
+        ABS(Matrix_GetTurnRot16(from, (XYZ_16) { .y = DEG_90 }) - DEG_90)
+        <= DEG_1);
+    CHECK(Matrix_GetTurnRot16(from, (XYZ_16) { .x = DEG_180 }) >= DEG_135);
+}
+
+TEST(test_turn_rot16_takes_the_short_way_around)
+{
+    const XYZ_16 from = { .y = DEG_1 * -1 };
+    const XYZ_16 to = { .y = DEG_1 * 1 };
+    CHECK(ABS(Matrix_GetTurnRot16(from, to) - DEG_1 * 2) <= DEG_1);
+}
+
+TEST(test_turn_rot16_sees_two_spellings_as_one_rotation)
+{
+    // Half a turn apart on Y and Z, yet nearly the same rotation.
+    const XYZ_16 from = { .x = 15616, .y = 0, .z = 0 };
+    const XYZ_16 to = { .x = 15936, .y = 32704, .z = -32768 };
+    CHECK(Matrix_GetTurnRot16(from, to) < DEG_45);
+}
+
 TEST(the_view_matrix_undoes_the_rotation_the_camera_stands_at)
 {
     // A point straight ahead of a camera has to land on the view's own z, and
@@ -159,4 +184,43 @@ TEST(interpolating_keeps_the_scale_of_a_matrix)
     const double reach = sqrt(
         (double)far.x * far.x + (double)far.y * far.y + (double)far.z * far.z);
     CHECK(reach > 4096 * 4 / 3 - 8 && reach < 4096 * 4 / 3 + 8);
+}
+
+TEST(reflecting_a_mesh_mirrors_it_across_the_plane)
+{
+    // A point of a reflected mesh has to land where the mirror shows the
+    // point of the real one, both in the world and as the camera sees it.
+    const XYZ_16 view_rot = { .x = DEG_1 * 20, .y = -9000, .z = 0 };
+    const XYZ_32 eye = { .x = 43000, .y = -3500, .z = 32000 };
+    Matrix_GenerateW2V(&eye, &view_rot);
+
+    const int32_t z_plane = 29696;
+    const XYZ_32 pos = { .x = 43520, .y = -2816, .z = 30700 };
+    Matrix_ResetStack();
+    *g_MatrixPtr = g_ViewMatrix;
+    *g_WMatrixPtr = g_IDMatrix;
+    Matrix_TranslateAbs32(pos);
+    Matrix_RotY(DEG_45);
+    Matrix_RotX(DEG_1 * 30);
+
+    const XYZ_32 local = { .x = 100, .y = -700, .z = 250 };
+    const XYZ_32 real = Matrix_MulVec32_M(g_WMatrixPtr, local);
+    const XYZ_32 mirrored = { .x = real.x,
+                              .y = real.y,
+                              .z = 2 * z_plane - real.z };
+
+    MATRIX cwmatrix = *g_MatrixPtr;
+    MATRIX wmatrix = *g_WMatrixPtr;
+    Matrix_ReflectZ_M(&cwmatrix, &wmatrix, z_plane);
+
+    const XYZ_32 world = Matrix_MulVec32_M(&wmatrix, local);
+    CHECK(ABS(world.x - mirrored.x) <= 1);
+    CHECK(ABS(world.y - mirrored.y) <= 1);
+    CHECK(ABS(world.z - mirrored.z) <= 1);
+
+    const XYZ_32 seen = Matrix_MulVec32_M(&cwmatrix, local);
+    const XYZ_32 expected = Matrix_MulVec32_M(&g_ViewMatrix, mirrored);
+    CHECK(ABS(seen.x - expected.x) <= 2);
+    CHECK(ABS(seen.y - expected.y) <= 2);
+    CHECK(ABS(seen.z - expected.z) <= 2);
 }
