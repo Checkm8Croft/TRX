@@ -170,6 +170,11 @@ typedef struct MESH_BATCHER {
         GLuint shade;
     } vbo;
 
+    // A copy of the whole vbo.tex, so that animating textures can replace the
+    // buffer in one go.
+    M_MESH_TEXTURE *tex_mirror;
+    int32_t tex_mirror_count;
+
     VECTOR *transparent_sort; // M_FACE_SORT
     struct {
         GLuint opaque;
@@ -349,11 +354,16 @@ static void M_UploadInstance(
     M_SetWindingReversed(M_IsReflected(inst));
 }
 
-static void M_AnimateBinding(
-    const MESH_BATCHER *const batcher, const M_MESH_BUF_BINDING *const bind)
+// Returns whether the binding changed the mirror of the texture buffer.
+static bool M_AnimateBinding(
+    MESH_BATCHER *const batcher, const M_MESH_BUF_BINDING *const bind)
 {
     ASSERT(bind != nullptr);
-    glBindBuffer(GL_ARRAY_BUFFER, batcher->vbo.tex);
+    // A mesh added since the last seal has no place in the buffer yet.
+    if (bind->vertex_start + bind->vertex_count > batcher->tex_mirror_count) {
+        return false;
+    }
+
     const OUTPUT_MESH_VERTEX *const vertices =
         Vector_GetData(bind->mesh->vertices);
     for (int32_t i = 0; i < bind->mesh->animated_vertices->count; i++) {
@@ -363,12 +373,12 @@ static void M_AnimateBinding(
              j < range->vertex_start + range->vertex_count; j++) {
             M_FillTexture(&bind->tex_data[j], &vertices[j]);
         }
-        TRX_GL_TRACK_DATA(
-            glBufferSubData, GL_ARRAY_BUFFER,
-            (bind->vertex_start + range->vertex_start) * sizeof(M_MESH_TEXTURE),
-            range->vertex_count * sizeof(M_MESH_TEXTURE),
-            &bind->tex_data[range->vertex_start]);
+        memcpy(
+            &batcher->tex_mirror[bind->vertex_start + range->vertex_start],
+            &bind->tex_data[range->vertex_start],
+            range->vertex_count * sizeof(M_MESH_TEXTURE));
     }
+    return bind->mesh->animated_vertices->count > 0;
 }
 
 static void M_UpdateMeshGeometry(
@@ -1349,11 +1359,24 @@ static void M_RecalculateLayout(MESH_BATCHER *const batcher)
 static void M_AnimateTextures(const SCENE_SOURCE *const source)
 {
     MESH_BATCHER *const batcher = source->priv;
+    bool changed = false;
     for (int32_t i = 0; i < batcher->bindings->count; i++) {
         M_MESH_BUF_BINDING *const bind =
             *(M_MESH_BUF_BINDING **)Vector_Get(batcher->bindings, i);
-        M_AnimateBinding(batcher, bind);
+        changed |= M_AnimateBinding(batcher, bind);
     }
+    if (!changed) {
+        return;
+    }
+
+    // Replacing the whole store lets the driver hand out new memory. Writing
+    // into parts of a buffer that the card still reads can make it wait, which
+    // Apple's OpenGL does once per write.
+    glBindBuffer(GL_ARRAY_BUFFER, batcher->vbo.tex);
+    TRX_GL_TRACK_DATA(
+        glBufferData, GL_ARRAY_BUFFER,
+        batcher->tex_mirror_count * sizeof(M_MESH_TEXTURE), batcher->tex_mirror,
+        GL_DYNAMIC_DRAW);
 }
 
 static void M_SetupVertexArray(
@@ -1659,6 +1682,7 @@ void MeshBatcher_Destroy(MESH_BATCHER *const batcher)
             batcher->staged[pass] = nullptr;
         }
     }
+    Memory_FreePointer(&batcher->tex_mirror);
     Memory_Free(batcher);
 }
 
@@ -1765,6 +1789,10 @@ void MeshBatcher_Seal(MESH_BATCHER *const batcher)
         glBufferData, GL_ARRAY_BUFFER,
         batcher->vertex_count * sizeof(M_MESH_SHADE), nullptr, GL_DYNAMIC_DRAW);
 
+    batcher->tex_mirror = Memory_Realloc(
+        batcher->tex_mirror, batcher->vertex_count * sizeof(M_MESH_TEXTURE));
+    batcher->tex_mirror_count = batcher->vertex_count;
+
     // Upload vertex data
     for (int32_t i = 0; i < batcher->bindings->count; i++) {
         M_MESH_BUF_BINDING *const bind =
@@ -1774,6 +1802,9 @@ void MeshBatcher_Seal(MESH_BATCHER *const batcher)
             glBufferSubData, GL_ARRAY_BUFFER,
             bind->vertex_start * sizeof(M_MESH_GEOM),
             bind->vertex_count * sizeof(M_MESH_GEOM), bind->geom_data);
+        memcpy(
+            &batcher->tex_mirror[bind->vertex_start], bind->tex_data,
+            bind->vertex_count * sizeof(M_MESH_TEXTURE));
         glBindBuffer(GL_ARRAY_BUFFER, batcher->vbo.tex);
         TRX_GL_TRACK_SUBDATA(
             glBufferSubData, GL_ARRAY_BUFFER,
