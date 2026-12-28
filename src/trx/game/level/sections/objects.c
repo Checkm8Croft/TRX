@@ -69,6 +69,9 @@ RESULT Level_Section_ReadObjects(LEVEL_CONTEXT *const ctx, TRX_FILE *const file)
         obj->frame_base = nullptr;
         obj->anim_idx = File_ReadS16(file);
         obj->loaded = true;
+        if (loader->layout == LEVEL_FORMAT_LAYOUT_TR5) {
+            File_Skip(file, sizeof(uint16_t)); // padding
+        }
         if (!is_cataloged) {
             Object_StoreUncatalogedSlot(game_obj_id, obj);
         }

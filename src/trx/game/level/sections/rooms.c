@@ -282,6 +282,124 @@ static XYZ_16 M_ComputePortalNormal(PORTAL *const p)
     return (XYZ_16) { n.x, n.y, n.z };
 }
 
+void Level_Section_ReadRoomPortals(
+    TRX_FILE *const file, const int32_t i, const int32_t num_rooms,
+    const int32_t num_portals)
+{
+    ROOM *const room = Room_Get(i);
+    if (num_portals <= 0) {
+        room->portals = nullptr;
+    } else {
+        room->portals = GameBuf_Alloc(
+            sizeof(PORTAL) * num_portals + sizeof(PORTALS),
+            GBUF_ROOM_PORTALS);
+        room->portals->count = 0;
+        for (int32_t j = 0; j < num_portals; j++) {
+            PORTAL *const portal =
+                &room->portals->portal[room->portals->count];
+            portal->room_num = File_ReadS16(file);
+            M_ReadVertex(&portal->normal, file);
+            for (int32_t k = 0; k < 4; k++) {
+                M_ReadVertex(&portal->vertex[k], file);
+            }
+
+            if (portal->room_num >= 0 && portal->room_num < num_rooms) {
+                room->portals->count++;
+            } else {
+                LOG_WARNING(
+                    "Ignoring invalid portal from room %d to %d", i,
+                    portal->room_num);
+                *portal = (PORTAL) {};
+            }
+        }
+    }
+}
+
+void Level_Section_ReadRoomSectors(
+    LEVEL_CONTEXT *const ctx, TRX_FILE *const file, ROOM *const room,
+    const int32_t sector_count)
+{
+    const LEVEL_FORMAT_LOADER *const loader = ctx->loader;
+    for (int32_t j = 0; j < sector_count; j++) {
+        SECTOR *const sector = &room->sectors[j];
+        sector->idx = File_ReadU16(file);
+        if (loader->game_version >= 3) {
+            uint16_t misc_info = File_ReadU16(file);
+            sector->fx = (uint8_t)(misc_info & 0x0F);
+            sector->box = (int16_t)((misc_info & 0x7FF0) >> 4);
+            sector->stopper = (bool)((misc_info & 0x8000) >> 15);
+            if (sector->box == M_NO_BOX_TR3_LEGACY) {
+                sector->box = NO_BOX;
+            }
+        } else {
+            sector->fx = 0;
+            sector->box = File_ReadS16(file);
+            sector->stopper = false;
+        }
+        sector->portal_room.pit = File_ReadU8(file);
+        sector->floor.height = File_ReadS8(file) * STEP_L;
+        sector->portal_room.sky = File_ReadU8(file);
+        sector->ceiling.height = File_ReadS8(file) * STEP_L;
+        if (sector->portal_room.pit == M_NO_ROOM_LEGACY) {
+            sector->portal_room.pit = NO_ROOM;
+        }
+        if (sector->portal_room.sky == M_NO_ROOM_LEGACY) {
+            sector->portal_room.sky = NO_ROOM;
+        }
+        if (sector->ceiling.height == M_NO_HEIGHT_LEGACY
+            && sector->floor.height == M_NO_HEIGHT_LEGACY) {
+            sector->ceiling.height = NO_HEIGHT;
+        }
+        if (sector->floor.height == M_NO_HEIGHT_LEGACY) {
+            sector->floor.height = NO_HEIGHT;
+        }
+    }
+}
+
+void Level_Section_SetRoomFlags(ROOM *const room, const uint16_t flags)
+{
+    // clang-format off
+    room->flags.underwater    = (flags & 0x01) != 0;
+    room->flags.outside       = (flags & 0x08) != 0;
+    room->flags.dynamic_lit   = (flags & 0x10) != 0;
+    room->flags.wind          = (flags & 0x20) != 0;
+    room->flags.inside        = (flags & 0x40) != 0;
+    room->flags.swamp         = (flags & 0x80) != 0 && g_TRVersion < 4;
+    room->flags.no_lens_flare = (flags & 0x80) != 0 && g_TRVersion >= 4;
+    // clang-format on
+}
+
+void Level_Section_FinaliseRooms(TRX_FILE *const file, const int32_t num_rooms)
+{
+    for (int32_t i = 0; i < num_rooms; i++) {
+        ROOM *const room = Room_Get(i);
+        if (room->portals == nullptr) {
+            continue;
+        }
+        for (int32_t j = 0; j < room->portals->count; j++) {
+            PORTAL *const portal = &room->portals->portal[j];
+            const XYZ_16 new_normal = M_ComputePortalNormal(portal);
+            if (new_normal.x != portal->normal.x
+                || new_normal.y != portal->normal.y
+                || new_normal.z != portal->normal.z) {
+                LOG_WARNING("Fixed room %d, portal normal %d", i, j);
+                portal->normal = new_normal;
+            }
+        }
+    }
+
+    Room_InitialiseFlipStatus();
+
+    const int32_t floor_data_size = File_ReadS32(file);
+    int16_t *floor_data = Memory_Alloc(sizeof(int16_t) * floor_data_size);
+    File_ReadData(file, floor_data, sizeof(int16_t) * floor_data_size);
+
+    Room_ParseFloorData(floor_data, floor_data_size);
+    Memory_FreePointer(&floor_data);
+
+    Room_BuildOutsideTable();
+}
+
 RESULT Level_Section_ReadRooms(LEVEL_CONTEXT *const ctx, TRX_FILE *const file)
 {
     RESULT result = OK;
@@ -314,33 +432,8 @@ RESULT Level_Section_ReadRooms(LEVEL_CONTEXT *const ctx, TRX_FILE *const file)
             goto finish;
         }
 
-        const int16_t num_portals = File_ReadCountS16(file);
-        if (num_portals <= 0) {
-            room->portals = nullptr;
-        } else {
-            room->portals = GameBuf_Alloc(
-                sizeof(PORTAL) * num_portals + sizeof(PORTALS),
-                GBUF_ROOM_PORTALS);
-            room->portals->count = 0;
-            for (int32_t j = 0; j < num_portals; j++) {
-                PORTAL *const portal =
-                    &room->portals->portal[room->portals->count];
-                portal->room_num = File_ReadS16(file);
-                M_ReadVertex(&portal->normal, file);
-                for (int32_t k = 0; k < 4; k++) {
-                    M_ReadVertex(&portal->vertex[k], file);
-                }
-
-                if (portal->room_num >= 0 && portal->room_num < num_rooms) {
-                    room->portals->count++;
-                } else {
-                    LOG_WARNING(
-                        "Ignoring invalid portal from room %d to %d", i,
-                        portal->room_num);
-                    *portal = (PORTAL) {};
-                }
-            }
-        }
+        Level_Section_ReadRoomPortals(
+            file, i, num_rooms, File_ReadCountS16(file));
 
         room->size.z = File_ReadS16(file);
         room->size.x = File_ReadS16(file);
@@ -349,40 +442,7 @@ RESULT Level_Section_ReadRooms(LEVEL_CONTEXT *const ctx, TRX_FILE *const file)
         room->sectors = GameBuf_Alloc(
             sizeof(SECTOR) * (sector_count + inj_data.num_sectors),
             GBUF_ROOM_SECTORS);
-        for (int32_t j = 0; j < sector_count; j++) {
-            SECTOR *const sector = &room->sectors[j];
-            sector->idx = File_ReadU16(file);
-            if (loader->game_version >= 3) {
-                uint16_t misc_info = File_ReadU16(file);
-                sector->fx = (uint8_t)(misc_info & 0x0F);
-                sector->box = (int16_t)((misc_info & 0x7FF0) >> 4);
-                sector->stopper = (bool)((misc_info & 0x8000) >> 15);
-                if (sector->box == M_NO_BOX_TR3_LEGACY) {
-                    sector->box = NO_BOX;
-                }
-            } else {
-                sector->fx = 0;
-                sector->box = File_ReadS16(file);
-                sector->stopper = false;
-            }
-            sector->portal_room.pit = File_ReadU8(file);
-            sector->floor.height = File_ReadS8(file) * STEP_L;
-            sector->portal_room.sky = File_ReadU8(file);
-            sector->ceiling.height = File_ReadS8(file) * STEP_L;
-            if (sector->portal_room.pit == M_NO_ROOM_LEGACY) {
-                sector->portal_room.pit = NO_ROOM;
-            }
-            if (sector->portal_room.sky == M_NO_ROOM_LEGACY) {
-                sector->portal_room.sky = NO_ROOM;
-            }
-            if (sector->ceiling.height == M_NO_HEIGHT_LEGACY
-                && sector->floor.height == M_NO_HEIGHT_LEGACY) {
-                sector->ceiling.height = NO_HEIGHT;
-            }
-            if (sector->floor.height == M_NO_HEIGHT_LEGACY) {
-                sector->floor.height = NO_HEIGHT;
-            }
-        }
+        Level_Section_ReadRoomSectors(ctx, file, room, sector_count);
 
         if (loader->game_version == 4) {
             const uint32_t room_color = File_ReadU32(file);
@@ -483,16 +543,7 @@ RESULT Level_Section_ReadRooms(LEVEL_CONTEXT *const ctx, TRX_FILE *const file)
 
         room->flipped_room = File_ReadS16(file);
 
-        const uint16_t flags = File_ReadU16(file);
-        // clang-format off
-        room->flags.underwater    = (flags & 0x01) != 0;
-        room->flags.outside       = (flags & 0x08) != 0;
-        room->flags.dynamic_lit   = (flags & 0x10) != 0;
-        room->flags.wind          = (flags & 0x20) != 0;
-        room->flags.inside        = (flags & 0x40) != 0;
-        room->flags.swamp         = (flags & 0x80) != 0 && g_TRVersion < 4;
-        room->flags.no_lens_flare = (flags & 0x80) != 0 && g_TRVersion >= 4;
-        // clang-format on
+        Level_Section_SetRoomFlags(room, File_ReadU16(file));
 
         room->item_num = NO_ITEM;
         room->effect_num = NO_EFFECT;
@@ -511,33 +562,7 @@ RESULT Level_Section_ReadRooms(LEVEL_CONTEXT *const ctx, TRX_FILE *const file)
         }
     }
 
-    for (int32_t i = 0; i < num_rooms; i++) {
-        ROOM *const room = Room_Get(i);
-        if (room->portals == nullptr) {
-            continue;
-        }
-        for (int32_t j = 0; j < room->portals->count; j++) {
-            PORTAL *const portal = &room->portals->portal[j];
-            const XYZ_16 new_normal = M_ComputePortalNormal(portal);
-            if (new_normal.x != portal->normal.x
-                || new_normal.y != portal->normal.y
-                || new_normal.z != portal->normal.z) {
-                LOG_WARNING("Fixed room %d, portal normal %d", i, j);
-                portal->normal = new_normal;
-            }
-        }
-    }
-
-    Room_InitialiseFlipStatus();
-
-    const int32_t floor_data_size = File_ReadS32(file);
-    int16_t *floor_data = Memory_Alloc(sizeof(int16_t) * floor_data_size);
-    File_ReadData(file, floor_data, sizeof(int16_t) * floor_data_size);
-
-    Room_ParseFloorData(floor_data, floor_data_size);
-    Memory_FreePointer(&floor_data);
-
-    Room_BuildOutsideTable();
+    Level_Section_FinaliseRooms(file, num_rooms);
 
 finish:
     Benchmark_End(&benchmark, nullptr);

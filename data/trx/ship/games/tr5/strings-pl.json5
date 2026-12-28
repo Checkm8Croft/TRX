@@ -1,0 +1,95 @@
+{
+    // For usage, refer to the documentation here:
+    // https://lostartefacts.dev/trx/docs/stable/game_strings
+    "enums": {
+        "input_role": {
+            "equip_grenade_launcher": "\\{review}Wyposaż wyrzutnię granatów",
+            "equip_uzis": "\\{review}Wyposaż uzi",
+        }
+    },
+    "objects": {
+        "crossbow_ammo_1_item": {
+            "name": "\\{review}Zwykłe bełty do kuszy",
+        },
+        "crossbow_ammo_2_item": {
+            "name": "\\{review}Zatrute bełty do kuszy",
+        },
+        "crossbow_ammo_3_item": {
+            "name": "\\{review}Wybuchowe bełty do kuszy",
+        },
+        "flare_item": {
+            "name": "\\{review}Flary",
+        },
+        "grenade_ammo_2_item": {
+            "name": "\\{review}Wzmocnione granaty",
+        },
+        "grenade_ammo_3_item": {
+            "name": "\\{review}Granaty błyskowe",
+        },
+        "grenade_ammo_item": {
+            "name": "\\{review}Zwykłe granaty",
+        },
+        "grenade_gun_item": {
+            "name": "\\{review}Wyrzutnia granatów",
+        },
+        "pistols_ammo_item": {
+            "name": "\\{review}Magazynki do pistoletu",
+        },
+        "quest_item_1": {
+            "name": "\\{review}Amulet Horusa",
+        },
+        "shotgun_ammo_2_item": {
+            "name": "\\{review}Naboje do strzelby o szerokim rozrzucie",
+        },
+        "shotgun_ammo_item": {
+            "name": "\\{review}Zwykłe naboje do strzelby",
+        },
+        "uzis_ammo_item": {
+            "name": "\\{review}Magazynki do uzi",
+        },
+        "uzis_item": {
+            "name": "\\{review}Uzi",
+        }
+    },
+    "levels": [
+        {
+            "title": "Streets of Rome",
+        },
+        {
+            "title": "Trajan's Markets",
+        },
+        {
+            "title": "The Colosseum",
+        },
+        {
+            "title": "The Base",
+        },
+        {
+            "title": "The Submarine",
+        },
+        {
+            "title": "Deepsea Dive",
+        },
+        {
+            "title": "Sinking Submarine",
+        },
+        {
+            "title": "Gallows Tree",
+        },
+        {
+            "title": "Labyrinth",
+        },
+        {
+            "title": "Old Mill",
+        },
+        {
+            "title": "13th Floor",
+        },
+        {
+            "title": "Escape with the Iris",
+        },
+        {
+            "title": "Red Alert!",
+        },
+    ]
+}

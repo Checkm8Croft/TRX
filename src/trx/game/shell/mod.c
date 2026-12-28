@@ -46,6 +46,10 @@ static const M_KNOWN_MOD m_KnownModSeeds[] = {
     { .meta = { .name = "tr4", .engine = 4 }, .mod_type = MOD_BASE_GAME },
     { .meta = { .name = "tr4-level", .engine = 4, .extends = "tr4" },
       .mod_type = MOD_DIRECT_LEVEL },
+    // TR5 runs on the TR4 engine rules.
+    { .meta = { .name = "tr5", .engine = 4 }, .mod_type = MOD_BASE_GAME },
+    { .meta = { .name = "tr5-level", .engine = 4, .extends = "tr5" },
+      .mod_type = MOD_DIRECT_LEVEL },
 };
 
 static VECTOR *m_Mods = nullptr;

@@ -547,6 +547,7 @@ common_sources = [
   'trx/game/level/sections/objects.c',
   'trx/game/level/sections/pathing.c',
   'trx/game/level/sections/rooms.c',
+  'trx/game/level/sections/rooms_tr5.c',
   'trx/game/level/sections/textures.c',
   'trx/game/level/settings.c',
   'trx/game/locale/chain.c',

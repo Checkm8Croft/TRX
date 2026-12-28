@@ -8,7 +8,6 @@
 #include <trx/game/level/sections/append.h>
 #include <trx/game/level/sections/read.h>
 
-#define M_LAYOUT_TR4 LEVEL_FORMAT_LAYOUT_TR4
 
 static void M_ReadPosition(XYZ_32 *const pos, TRX_FILE *const file)
 {
@@ -63,7 +62,7 @@ void Level_Section_AppendAnims(
         anim->current_anim_state = File_ReadS16(file);
         anim->velocity = File_ReadS32(file);
         anim->acceleration = File_ReadS32(file);
-        if (loader->layout == M_LAYOUT_TR4) {
+        if (Level_Format_IsTR45(loader->layout)) {
             anim->lateral_velocity = File_ReadS32(file);
             anim->lateral_acceleration = File_ReadS32(file);
         } else {

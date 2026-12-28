@@ -1,0 +1,95 @@
+{
+    // For usage, refer to the documentation here:
+    // https://lostartefacts.dev/trx/docs/stable/game_strings
+    "enums": {
+        "input_role": {
+            "equip_grenade_launcher": "\\{review}Оснастить гранатомёт",
+            "equip_uzis": "\\{review}Оснастить узи",
+        }
+    },
+    "objects": {
+        "crossbow_ammo_1_item": {
+            "name": "\\{review}Обычные стрелы для арбалета",
+        },
+        "crossbow_ammo_2_item": {
+            "name": "\\{review}Отравленные стрелы для арбалета",
+        },
+        "crossbow_ammo_3_item": {
+            "name": "\\{review}Взрывные стрелы для арбалета",
+        },
+        "flare_item": {
+            "name": "\\{review}Вспышки",
+        },
+        "grenade_ammo_2_item": {
+            "name": "\\{review}Усиленные гранаты",
+        },
+        "grenade_ammo_3_item": {
+            "name": "\\{review}Светошумовые гранаты",
+        },
+        "grenade_ammo_item": {
+            "name": "\\{review}Обычные гранаты",
+        },
+        "grenade_gun_item": {
+            "name": "\\{review}Гранатомёт",
+        },
+        "pistols_ammo_item": {
+            "name": "\\{review}Магазины для пистолета",
+        },
+        "quest_item_1": {
+            "name": "\\{review}Амулет Гора",
+        },
+        "shotgun_ammo_2_item": {
+            "name": "\\{review}Патроны для дробовика с широким разлётом",
+        },
+        "shotgun_ammo_item": {
+            "name": "\\{review}Обычные патроны для дробовика",
+        },
+        "uzis_ammo_item": {
+            "name": "\\{review}Обоймы для узи",
+        },
+        "uzis_item": {
+            "name": "\\{review}Узи",
+        }
+    },
+    "levels": [
+        {
+            "title": "Streets of Rome",
+        },
+        {
+            "title": "Trajan's Markets",
+        },
+        {
+            "title": "The Colosseum",
+        },
+        {
+            "title": "The Base",
+        },
+        {
+            "title": "The Submarine",
+        },
+        {
+            "title": "Deepsea Dive",
+        },
+        {
+            "title": "Sinking Submarine",
+        },
+        {
+            "title": "Gallows Tree",
+        },
+        {
+            "title": "Labyrinth",
+        },
+        {
+            "title": "Old Mill",
+        },
+        {
+            "title": "13th Floor",
+        },
+        {
+            "title": "Escape with the Iris",
+        },
+        {
+            "title": "Red Alert!",
+        },
+    ]
+}

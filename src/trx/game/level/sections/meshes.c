@@ -34,7 +34,9 @@ static RESULT M_ReadFace(
         face->texture_zw[i].w = 1.0f;
     }
     const uint16_t texture_idx = File_ReadU16(file);
-    face->texture_idx = texture_idx & 0x7FFF;
+    // TR5 keeps a second flag in bit 14.
+    face->texture_idx = texture_idx
+        & (loader->layout == LEVEL_FORMAT_LAYOUT_TR5 ? 0x3FFF : 0x7FFF);
     face->double_sided = (texture_idx & 0x8000) != 0;
     face->effects = 0;
     face->enable_reflections = false;
@@ -132,7 +134,7 @@ static RESULT M_ReadObjectMesh(OBJECT_MESH *const mesh, TRX_FILE *const file)
         for (int32_t i = 0; i < mesh->tex_face3s.count; i++) {
             MUST(M_ReadFace(loader, face_ptr++, 3, mesh->num_vertices, file));
         }
-        if (loader->layout != LEVEL_FORMAT_LAYOUT_TR4) {
+        if (!Level_Format_IsTR45(loader->layout)) {
             File_Skip(file, 2);
 
             mesh->flat_faces.data = face_ptr;

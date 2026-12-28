@@ -58,7 +58,7 @@ static uint8_t M_GetAIBit(const OBJECT_ID object_id)
 // away from any creature stays behind as somewhere to walk to.
 static void M_MaterialiseTR4AIObjects(LEVEL_CONTEXT *const ctx)
 {
-    if (ctx->loader->layout != LEVEL_FORMAT_LAYOUT_TR4) {
+    if (!Level_Format_IsTR45(ctx->loader->layout)) {
         return;
     }
 
@@ -137,7 +137,7 @@ static void M_RecordLaraStartPositions(void)
 // removed object is kept in the list so that the places hold.
 static void M_RecordHubStartPoints(const LEVEL_CONTEXT *const ctx)
 {
-    if (ctx->loader->layout != LEVEL_FORMAT_LAYOUT_TR4) {
+    if (!Level_Format_IsTR45(ctx->loader->layout)) {
         M_RecordLaraStartPositions();
         return;
     }
@@ -165,7 +165,7 @@ static void M_RecordHubStartPoints(const LEVEL_CONTEXT *const ctx)
 
 static void M_NudgeTR4AIObjects(const LEVEL_CONTEXT *const ctx)
 {
-    if (ctx->loader->layout != LEVEL_FORMAT_LAYOUT_TR4) {
+    if (!Level_Format_IsTR45(ctx->loader->layout)) {
         return;
     }
     for (int32_t i = 0; i < Item_GetLevelCount(); i++) {
@@ -238,7 +238,7 @@ static void M_CloneTR4InvOptionObjects(void)
 
 static void M_PrepareTR4Items(LEVEL_CONTEXT *const ctx)
 {
-    if (ctx->loader->layout != LEVEL_FORMAT_LAYOUT_TR4) {
+    if (!Level_Format_IsTR45(ctx->loader->layout)) {
         return;
     }
 

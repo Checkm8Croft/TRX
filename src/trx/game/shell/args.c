@@ -79,6 +79,24 @@ static void M_ShowHelp(void)
     puts("These options are deprecated; please use --mod instead.");
 }
 
+// TR5 shares its engine version with TR4, so it has to be told apart by layout.
+static bool M_IsTR5Level(const char *const path)
+{
+    if (path == nullptr || !FS_Exists(path)) {
+        return false;
+    }
+
+    TRX_FILE *file = nullptr;
+    if (!SHOULD(File_OpenPathInMemory(path, &file))) {
+        return false;
+    }
+
+    const bool result =
+        Level_Format_GuessLayout(file) == LEVEL_FORMAT_LAYOUT_TR5;
+    File_Close(file);
+    return result;
+}
+
 static int32_t M_GuessEngineVersionFromLevelPath(const char *const path)
 {
     if (path == nullptr || !FS_Exists(path)) {
@@ -232,6 +250,9 @@ RESULT Shell_ParseArgs(VECTOR *const args, SHELL_ARGS **const out_args)
                     }
                     result->startup.mod = Shell_GetModByType(
                         MOD_DIRECT_LEVEL, result->startup.engine_version);
+                    if (M_IsTR5Level(result->startup.level_request.path)) {
+                        result->startup.mod = Shell_GetModByName("tr5-level");
+                    }
                     if (result->startup.mod == nullptr) {
                         const int32_t engine_version =
                             result->startup.engine_version;

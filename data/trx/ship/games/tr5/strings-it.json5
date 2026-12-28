@@ -1,0 +1,96 @@
+{
+    // For usage, refer to the documentation here:
+    // https://lostartefacts.dev/trx/docs/stable/game_strings
+    "enums": {
+        "input_role": {
+            "equip_grenade_launcher": "Equipaggia Lanciagranate",
+            "equip_uzis": "Equipaggia Uzi",
+        }
+    },
+    "objects": {
+        "crossbow_ammo_1_item": {
+            "name": "Dardi Normali per Balestra",
+        },
+        "crossbow_ammo_2_item": {
+            "name": "Dardi Avvelenati per Balestra",
+        },
+        "crossbow_ammo_3_item": {
+            "name": "Dardi Esplosivi per Balestra",
+        },
+        "flare_item": {
+            "name": "Razzi di Segnalazione",
+        },
+        "grenade_ammo_2_item": {
+            "name": "Granate Potenziate per Lanciagranate",
+        },
+        "grenade_ammo_3_item": {
+            "name": "Granate Accecanti per Lanciagranate",
+        },
+        "grenade_ammo_item": {
+            "name": "Granate Normali per Lanciagranate",
+        },
+        "grenade_gun_item": {
+            "name": "Lanciagranate",
+        },
+        "pistols_ammo_item": {
+            "name": "Caricatori per Pistole",
+        },
+        "quest_item_1": {
+            "name": "Amuleto di Horus",
+        },
+        "shotgun_ammo_2_item": {
+            "name": "Cartucce a Rosata Ampia per Fucile a Pompa",
+        },
+        "shotgun_ammo_item": {
+            "name": "Cartucce Normali per Fucile a Pompa",
+        },
+        "uzis_ammo_item": {
+            "name": "Caricatori per Uzi",
+        },
+        "uzis_item": {
+            "name": "Uzi",
+        }
+    },
+    "cutscenes": [],
+    "levels": [
+        {
+            "title": "Streets of Rome",
+        },
+        {
+            "title": "Trajan's Markets",
+        },
+        {
+            "title": "The Colosseum",
+        },
+        {
+            "title": "The Base",
+        },
+        {
+            "title": "The Submarine",
+        },
+        {
+            "title": "Deepsea Dive",
+        },
+        {
+            "title": "Sinking Submarine",
+        },
+        {
+            "title": "Gallows Tree",
+        },
+        {
+            "title": "Labyrinth",
+        },
+        {
+            "title": "Old Mill",
+        },
+        {
+            "title": "13th Floor",
+        },
+        {
+            "title": "Escape with the Iris",
+        },
+        {
+            "title": "Red Alert!",
+        },
+    ]
+}

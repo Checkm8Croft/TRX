@@ -1,0 +1,101 @@
+{
+    // For usage, refer to the documentation here:
+    // https://lostartefacts.dev/trx/docs/stable/game_strings
+    "enums": {
+        "input_role": {
+            "equip_grenade_launcher": "Equip Grenade Gun",
+            "equip_uzis": "Equip Uzi",
+        }
+    },
+    "objects": {
+        "crossbow_ammo_1_item": {
+            "name": "Crossbow Normal Ammo",
+        },
+        "crossbow_ammo_2_item": {
+            "name": "Crossbow Poison Ammo",
+        },
+        "crossbow_ammo_2_option": "$objects/crossbow_ammo_2_item",
+        "crossbow_ammo_3_item": {
+            "name": "Crossbow Explosive Ammo",
+        },
+        "crossbow_ammo_3_option": "$objects/crossbow_ammo_3_item",
+        "flare_item": {
+            "name": "Flares",
+        },
+        "grenade_ammo_2_item": {
+            "name": "Grenade Gun Super Ammo",
+        },
+        "grenade_ammo_2_option": "$objects/grenade_ammo_2_item",
+        "grenade_ammo_3_item": {
+            "name": "Grenade Gun Flash Ammo",
+        },
+        "grenade_ammo_3_option": "$objects/grenade_ammo_3_item",
+        "grenade_ammo_item": {
+            "name": "Grenade Gun Normal Ammo",
+        },
+        "grenade_gun_item": {
+            "name": "Grenade Gun",
+        },
+        "pistols_ammo_item": {
+            "name": "Pistol Ammo",
+        },
+        "quest_item_1": {
+            "name": "Amulet of Horus",
+        },
+        "shotgun_ammo_2_item": {
+            "name": "Shotgun Wideshot Ammo",
+        },
+        "shotgun_ammo_2_option": "$objects/shotgun_ammo_2_item",
+        "shotgun_ammo_item": {
+            "name": "Shotgun Normal Ammo",
+        },
+        "uzis_ammo_item": {
+            "name": "Uzi Ammo",
+        },
+        "uzis_item": {
+            "name": "Uzi",
+        }
+    },
+    "cutscenes": [],
+    "levels": [
+        {
+            "title": "Streets of Rome",
+        },
+        {
+            "title": "Trajan's Markets",
+        },
+        {
+            "title": "The Colosseum",
+        },
+        {
+            "title": "The Base",
+        },
+        {
+            "title": "The Submarine",
+        },
+        {
+            "title": "Deepsea Dive",
+        },
+        {
+            "title": "Sinking Submarine",
+        },
+        {
+            "title": "Gallows Tree",
+        },
+        {
+            "title": "Labyrinth",
+        },
+        {
+            "title": "Old Mill",
+        },
+        {
+            "title": "13th Floor",
+        },
+        {
+            "title": "Escape with the Iris",
+        },
+        {
+            "title": "Red Alert!",
+        },
+    ]
+}

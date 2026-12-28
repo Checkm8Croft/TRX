@@ -183,6 +183,9 @@ static void M_ReadSpriteTexturesTR4(
     if (signature[0] != 'S' || signature[1] != 'P' || signature[2] != 'R') {
         LOG_WARNING("Unexpected TR4 sprite texture signature");
     }
+    if (ctx->loader->layout == LEVEL_FORMAT_LAYOUT_TR5) {
+        File_Skip(file, 1); // TR5 ends the marker with a zero
+    }
 
     const int32_t num_textures = File_ReadCountS32(file);
     LEVEL_CONTEXT_INFO *const info = &ctx->info;
@@ -289,7 +292,11 @@ static void M_ReadSampleData(LEVEL_CONTEXT *const ctx, TRX_FILE *const file)
 {
     LEVEL_CONTEXT_INFO *const info = &ctx->info;
     const int32_t num_samples = File_ReadCountS32(file);
-    ASSERT(info->samples.offset_count == num_samples);
+    if (ctx->loader->layout == LEVEL_FORMAT_LAYOUT_TR5) {
+        ASSERT(num_samples <= info->samples.offset_count);
+    } else {
+        ASSERT(info->samples.offset_count == num_samples);
+    }
 
     const size_t start_pos = File_Pos(file);
     int32_t data_size = 0;
@@ -342,9 +349,14 @@ static RESULT M_ProbeLevelChunk(
     LEVEL_CONTEXT probe_ctx = {
         .loader = loader,
     };
+    const bool is_tr5 = loader->layout == LEVEL_FORMAT_LAYOUT_TR5;
     LEVEL_FORMAT_SKIP_OR_FAIL(4); // unused version number
 
-    MUST(Level_Section_ReadRooms(&probe_ctx, file));
+    if (is_tr5) {
+        MUST(Level_Section_ReadRoomsTR5(&probe_ctx, file));
+    } else {
+        MUST(Level_Section_ReadRooms(&probe_ctx, file));
+    }
 
     LEVEL_FORMAT_SKIP_ARR_S32_OR_FAIL(2); // object meshes
     LEVEL_FORMAT_SKIP_ARR_S32_OR_FAIL(4); // object mesh pointers
@@ -358,7 +370,7 @@ static RESULT M_ProbeLevelChunk(
     MUST(Level_Section_ReadObjects(&probe_ctx, file));
 
     LEVEL_FORMAT_SKIP_ARR_S32_OR_FAIL(32); // static objects
-    LEVEL_FORMAT_SKIP_OR_FAIL(3); // SPR marker
+    LEVEL_FORMAT_SKIP_OR_FAIL(is_tr5 ? 4 : 3); // SPR marker
     LEVEL_FORMAT_SKIP_ARR_S32_OR_FAIL(16); // sprite textures
     LEVEL_FORMAT_SKIP_ARR_S32_OR_FAIL(8); // sprites sequences
     LEVEL_FORMAT_SKIP_ARR_S32_OR_FAIL(16); // cameras/sinks
@@ -373,8 +385,8 @@ static RESULT M_ProbeLevelChunk(
 
     LEVEL_FORMAT_SKIP_ARR_S32_OR_FAIL(2); // animated texture ranges
     LEVEL_FORMAT_SKIP_OR_FAIL(1); // uv rotate count
-    LEVEL_FORMAT_SKIP_OR_FAIL(3); // TEX marker
-    LEVEL_FORMAT_SKIP_ARR_S32_OR_FAIL(38); // object textures
+    LEVEL_FORMAT_SKIP_OR_FAIL(is_tr5 ? 4 : 3); // TEX marker
+    LEVEL_FORMAT_SKIP_ARR_S32_OR_FAIL(is_tr5 ? 40 : 38); // object textures
 
     MUST(M_ReadItemsTR4(&probe_ctx, file));
 
@@ -462,3 +474,202 @@ static const LEVEL_FORMAT_LOADER m_LevelLoaderTR4 = {
 };
 
 REGISTER_LEVEL_FORMAT_LOADER(320, m_LevelLoaderTR4)
+
+// TR5 files share the TR4 version marker. They differ in that a Lara type, a
+// weather type and 28 bytes of zeros follow the images, the level data is not
+// compressed, and the level data layout has small differences.
+#define M_TR5_FILLER_SIZE 28
+
+static TRX_FILE *M_ReadRawChunkTR5(TRX_FILE *const file)
+{
+    const uint32_t size = File_ReadU32(file);
+    File_Skip(file, sizeof(uint32_t)); // same size again
+
+    size_t left;
+    const char *const data = File_PeekBytes(file, &left);
+    if (size == 0 || size > left) {
+        return nullptr;
+    }
+    TRX_FILE *const result = File_OpenBuffer((char *)data, size);
+    File_Skip(file, size);
+    return result;
+}
+
+static RESULT M_ReadImagesTR5(LEVEL_CONTEXT *const ctx, TRX_FILE *const file)
+{
+    const uint16_t room_pages = File_ReadU16(file);
+    const uint16_t object_pages = File_ReadU16(file);
+    File_Skip(file, sizeof(uint16_t)); // bump pages, unused
+    const int32_t page_count = room_pages + object_pages;
+
+    TRX_FILE *const images32 = M_ReadChunk(file, "images32");
+    if (images32 == nullptr) {
+        return FAIL("the 32-bit images could not be read");
+    }
+
+    LEVEL_CONTEXT_INFO *const info = &ctx->info;
+    info->textures.page_count = page_count;
+    // One extra page for the sky image from the "sky/font" chunk.
+    const int32_t alloc_page_count =
+        page_count + 1 + Inject_GetDataCount(IDT_TEXTURE_PAGES);
+    info->textures.pages_8 =
+        Memory_Alloc(sizeof(uint8_t) * alloc_page_count * TEXTURE_PAGE_SIZE);
+    info->textures.pages_32 =
+        Memory_Alloc(sizeof(RGBA_8888) * alloc_page_count * TEXTURE_PAGE_SIZE);
+    memset(info->textures.pages_8, 0, alloc_page_count * TEXTURE_PAGE_SIZE);
+    memset(
+        info->textures.pages_32, 0,
+        sizeof(RGBA_8888) * alloc_page_count * TEXTURE_PAGE_SIZE);
+    File_ReadData(
+        images32, info->textures.pages_32,
+        sizeof(RGBA_8888) * page_count * TEXTURE_PAGE_SIZE);
+    File_Close(images32);
+
+    for (int32_t i = 0; i < page_count * TEXTURE_PAGE_SIZE; i++) {
+        SWAP(info->textures.pages_32[i].r, info->textures.pages_32[i].b);
+    }
+
+    TRX_FILE *const images16 = M_ReadChunk(file, "images16");
+    if (images16 == nullptr) {
+        return FAIL("the 16-bit images could not be read");
+    }
+    File_Close(images16);
+
+    TRX_FILE *const sky_font = M_ReadChunk(file, "sky/font");
+    if (sky_font == nullptr) {
+        return FAIL("the sky and font images could not be read");
+    }
+    // Three raw 256x256 BGRA images: shine, font and sky.
+    File_Skip(sky_font, 2 * sizeof(RGBA_8888) * TEXTURE_PAGE_SIZE);
+    const int32_t sky_page = info->textures.page_count;
+    RGBA_8888 *const sky_pixels =
+        &info->textures.pages_32[sky_page * TEXTURE_PAGE_SIZE];
+    File_ReadData(sky_font, sky_pixels, sizeof(RGBA_8888) * TEXTURE_PAGE_SIZE);
+    for (int32_t i = 0; i < TEXTURE_PAGE_SIZE; i++) {
+        SWAP(sky_pixels[i].r, sky_pixels[i].b);
+        sky_pixels[i].a = 255;
+    }
+    info->textures.page_count++;
+    Output_Sky_SetTexturePage(sky_page);
+    File_Close(sky_font);
+
+    M_InitialiseDummyPalette(ctx);
+    return OK;
+}
+
+static void M_ReadObjectTexturesTR5(
+    LEVEL_CONTEXT *const ctx, TRX_FILE *const file)
+{
+    File_Skip(file, 4); // "TEX\0"
+    const int32_t num_textures = File_ReadCountS32(file);
+    ctx->info.textures.object_count = num_textures;
+    LOG_INFO("object textures: %d", num_textures);
+    Output_InitialiseObjectTextures(
+        num_textures + Inject_GetDataCount(IDT_OBJECT_TEXTURES));
+    for (int32_t i = 0; i < num_textures; i++) {
+        Level_Section_AppendObjectTextures(i, 0, 1, file);
+        File_Skip(file, sizeof(uint16_t)); // padding
+    }
+}
+
+// Reads everything from the rooms up to and including the items.
+static RESULT M_ReadLevelDataTR5(
+    LEVEL_CONTEXT *const ctx, TRX_FILE *const file)
+{
+    File_ReadU32(file); // level number
+    MUST(Level_Section_ReadRoomsTR5(ctx, file));
+    MUST(Level_Section_ReadObjectMeshes(ctx, file));
+    MUST(Level_Section_ReadAnims(ctx, file));
+    MUST(Level_Section_ReadAnimChanges(ctx, file));
+    MUST(Level_Section_ReadAnimRanges(ctx, file));
+    MUST(Level_Section_ReadAnimCommands(ctx, file));
+    MUST(Level_Section_ReadAnimBones(ctx, file));
+    MUST(Level_Section_ReadAnimFrames(ctx, file));
+    MUST(Level_Section_ReadObjects(ctx, file));
+    MUST(Level_Section_ReadStaticObjects(ctx, file));
+    M_ReadSpriteTexturesTR4(ctx, file);
+    MUST(Level_Section_ReadSpriteSequences(ctx, file));
+    MUST(Level_Section_ReadCamerasAndSinks(ctx, file));
+    MUST(Level_Section_ReadFlybyCameras(ctx, file));
+    MUST(Level_Section_ReadSoundSources(ctx, file));
+    MUST(Level_Section_ReadPathingData(ctx, file));
+    M_ReadAnimatedTextureRangesTR4(ctx, file);
+    M_ReadObjectTexturesTR5(ctx, file);
+    MUST(M_ReadItemsTR4(ctx, file));
+    return OK;
+}
+
+static RESULT M_ProbeTR5(
+    const LEVEL_FORMAT_LOADER *const loader, TRX_FILE *const file,
+    const LEVEL_FORMAT_PROBE_MODE mode)
+{
+    File_Seek(file, 0, FILE_SEEK_SET);
+    uint32_t version;
+    LEVEL_FORMAT_TRY_OR_FAIL(File_TryReadU32(file, &version));
+    if (version != M_VERSION_TR45) {
+        return ERR;
+    }
+
+    LEVEL_FORMAT_SKIP_OR_FAIL(6); // page counts
+    for (int32_t i = 0; i < 3; i++) {
+        LEVEL_FORMAT_SKIP_OR_FAIL(4); // inflated size
+        int32_t size;
+        LEVEL_FORMAT_TRY_OR_FAIL(File_TryReadS32(file, &size));
+        LEVEL_FORMAT_SKIP_OR_FAIL(size);
+    }
+
+    LEVEL_FORMAT_SKIP_OR_FAIL(4); // Lara and weather types
+    for (int32_t i = 0; i < M_TR5_FILLER_SIZE / 4; i++) {
+        int32_t filler;
+        LEVEL_FORMAT_TRY_OR_FAIL(File_TryReadS32(file, &filler));
+        if (filler != 0) {
+            return ERR;
+        }
+    }
+    if (mode == LEVEL_FORMAT_PROBE_MINIMAL) {
+        return OK;
+    }
+
+    TRX_FILE *const level_data = M_ReadRawChunkTR5(file);
+    if (level_data == nullptr) {
+        return ERR;
+    }
+    const RESULT result = M_ProbeLevelChunk(loader, level_data, mode);
+    File_Close(level_data);
+    return result;
+}
+
+static RESULT M_LoadTR5(
+    const LEVEL_FORMAT_LOADER *const loader, TRX_FILE *const file)
+{
+    LEVEL_CONTEXT *const ctx = Level_Context_Get();
+    File_Seek(file, sizeof(uint32_t), FILE_SEEK_SET);
+
+    MUST(M_ReadImagesTR5(ctx, file));
+    File_Skip(file, 4 + M_TR5_FILLER_SIZE);
+
+    TRX_FILE *const level_data = M_ReadRawChunkTR5(file);
+    if (level_data == nullptr) {
+        return FAIL("the level data could not be read");
+    }
+
+    MUST(M_ReadLevelDataTR5(ctx, level_data));
+    M_ReadAIItemsTR4(ctx, level_data);
+    MUST(Level_Section_ReadDemoData(ctx, level_data));
+    MUST(Level_Section_ReadSamples(ctx, level_data));
+
+    File_Close(level_data);
+
+    M_ReadSampleData(ctx, file);
+    return OK;
+}
+
+static const LEVEL_FORMAT_LOADER m_LevelLoaderTR5 = {
+    .game_version = 4, // runs on the TR4 engine rules
+    .layout = LEVEL_FORMAT_LAYOUT_TR5,
+    .probe = M_ProbeTR5,
+    .load = M_LoadTR5,
+};
+
+// Ahead of TR4, whose minimal probe only looks at the version marker.
+REGISTER_LEVEL_FORMAT_LOADER(310, m_LevelLoaderTR5)

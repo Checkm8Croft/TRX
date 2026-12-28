@@ -1,0 +1,147 @@
+{
+    // Initial TR5 support: levels load and can be explored. Level scripting,
+    // cutscenes, FMVs and TR5 specific objects are not implemented yet.
+
+    "engine": 4,
+    "name": "Tomb Raider V",
+
+    "savegame_file_fmt": "save_tr5_%02d.dat",
+
+    "enable_tr2_item_drops": true,
+    "convert_dropped_guns": true,
+
+    "injections": [
+        "font.bin",
+        "lara_outfits.bin",
+        "lara_animations.bin",
+        "shadow_sprite.bin",
+    ],
+
+    "title": {
+        "path": "title.trc",
+        "music_track": -1,
+        "sequence": [
+            {"type": "exit_to_title"},
+        ],
+    },
+
+    "levels": [
+        {
+            "path": "andrea1.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "andrea2.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "andrea3.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "joby2.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "joby3.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "joby4.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "joby5.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "andy1.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "andy2.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "andy3.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "rich1.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "rich2.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+        {
+            "path": "rich3.trc",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_complete"},
+            ],
+        },
+    ],
+}

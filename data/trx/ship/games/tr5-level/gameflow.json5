@@ -1,0 +1,31 @@
+{
+    // This file is used to enable the -l argument support.
+
+    "engine": 4,
+    "extends": "tr5",
+    "name": "TR5 Direct Level",
+
+    "savegame_file_fmt": "save_tr5_custom_%02d.dat",
+
+    "enable_tr2_item_drops": true,
+    "convert_dropped_guns": true,
+
+    "injections": [
+        "font.bin",
+        "lara_outfits.bin",
+        "lara_animations.bin",
+        "shadow_sprite.bin",
+    ],
+
+    "levels": [
+        {
+            "path": "%direct_level%",
+            "music_track": -1,
+            "lara_outfit": "tr4_classic",
+            "sequence": [
+                {"type": "loop_game"},
+                {"type": "level_stats"},
+            ],
+        },
+    ],
+}

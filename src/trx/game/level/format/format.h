@@ -19,6 +19,7 @@ typedef enum {
     LEVEL_FORMAT_LAYOUT_TR3,
     LEVEL_FORMAT_LAYOUT_TR3X,
     LEVEL_FORMAT_LAYOUT_TR4,
+    LEVEL_FORMAT_LAYOUT_TR5,
     LEVEL_FORMAT_LAYOUT_NUMBER_OF,
 } LEVEL_FORMAT_LAYOUT;
 
@@ -30,6 +31,13 @@ typedef struct LEVEL_FORMAT_LOADER {
         LEVEL_FORMAT_PROBE_MODE mode);
     RESULT (*load)(const struct LEVEL_FORMAT_LOADER *, TRX_FILE *file);
 } LEVEL_FORMAT_LOADER;
+
+// TR5 shares the object, mesh and animation layouts of TR4.
+static inline bool Level_Format_IsTR45(const LEVEL_FORMAT_LAYOUT layout)
+{
+    return layout == LEVEL_FORMAT_LAYOUT_TR4
+        || layout == LEVEL_FORMAT_LAYOUT_TR5;
+}
 
 LEVEL_FORMAT_LAYOUT Level_Format_GuessLayout(TRX_FILE *file);
 const LEVEL_FORMAT_LOADER *Level_Format_GuessLoader(TRX_FILE *file);

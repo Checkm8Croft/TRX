@@ -1,0 +1,96 @@
+{
+    // For usage, refer to the documentation here:
+    // https://lostartefacts.dev/trx/docs/stable/game_strings
+    "enums": {
+        "input_role": {
+            "equip_grenade_launcher": "Equipar lanzagranadas",
+            "equip_uzis": "Equipar Uzi",
+        }
+    },
+    "objects": {
+        "crossbow_ammo_1_item": {
+            "name": "Munición normal de ballesta",
+        },
+        "crossbow_ammo_2_item": {
+            "name": "Munición de veneno de ballesta",
+        },
+        "crossbow_ammo_3_item": {
+            "name": "Munición explosiva de ballesta",
+        },
+        "flare_item": {
+            "name": "Bengalas",
+        },
+        "grenade_ammo_2_item": {
+            "name": "Munición super de lanzagranadas",
+        },
+        "grenade_ammo_3_item": {
+            "name": "Munición cegadora de lanzagranadas",
+        },
+        "grenade_ammo_item": {
+            "name": "Munición normal de lanzagranadas",
+        },
+        "grenade_gun_item": {
+            "name": "Lanzagranadas",
+        },
+        "pistols_ammo_item": {
+            "name": "Munición de pistola",
+        },
+        "quest_item_1": {
+            "name": "Amuleto de Horus",
+        },
+        "shotgun_ammo_2_item": {
+            "name": "Cartuchos de perdigones de escopeta",
+        },
+        "shotgun_ammo_item": {
+            "name": "Munición normal de escopeta",
+        },
+        "uzis_ammo_item": {
+            "name": "Munición de Uzi",
+        },
+        "uzis_item": {
+            "name": "Uzi",
+        }
+    },
+    "cutscenes": [],
+    "levels": [
+        {
+            "title": "Streets of Rome",
+        },
+        {
+            "title": "Trajan's Markets",
+        },
+        {
+            "title": "The Colosseum",
+        },
+        {
+            "title": "The Base",
+        },
+        {
+            "title": "The Submarine",
+        },
+        {
+            "title": "Deepsea Dive",
+        },
+        {
+            "title": "Sinking Submarine",
+        },
+        {
+            "title": "Gallows Tree",
+        },
+        {
+            "title": "Labyrinth",
+        },
+        {
+            "title": "Old Mill",
+        },
+        {
+            "title": "13th Floor",
+        },
+        {
+            "title": "Escape with the Iris",
+        },
+        {
+            "title": "Red Alert!",
+        },
+    ]
+}

@@ -1,0 +1,95 @@
+{
+    // For usage, refer to the documentation here:
+    // https://lostartefacts.dev/trx/docs/stable/game_strings
+    "enums": {
+        "input_role": {
+            "equip_grenade_launcher": "\\{review}Équiper le lance-grenades",
+            "equip_uzis": "\\{review}Équiper les Uzis",
+        }
+    },
+    "objects": {
+        "crossbow_ammo_1_item": {
+            "name": "\\{review}Flèches d'arbalète normales",
+        },
+        "crossbow_ammo_2_item": {
+            "name": "\\{review}Flèches d'arbalète empoisonnées",
+        },
+        "crossbow_ammo_3_item": {
+            "name": "\\{review}Flèches d'arbalète explosives",
+        },
+        "flare_item": {
+            "name": "\\{review}Fusées éclairantes",
+        },
+        "grenade_ammo_2_item": {
+            "name": "\\{review}Super grenades",
+        },
+        "grenade_ammo_3_item": {
+            "name": "\\{review}Grenades éclairantes",
+        },
+        "grenade_ammo_item": {
+            "name": "\\{review}Grenades normales",
+        },
+        "grenade_gun_item": {
+            "name": "\\{review}Lance-grenades",
+        },
+        "pistols_ammo_item": {
+            "name": "\\{review}Munitions de pistolet",
+        },
+        "quest_item_1": {
+            "name": "\\{review}Amulette d'Horus",
+        },
+        "shotgun_ammo_2_item": {
+            "name": "\\{review}Cartouches de fusil à pompe à dispersion",
+        },
+        "shotgun_ammo_item": {
+            "name": "\\{review}Cartouches de fusil à pompe normales",
+        },
+        "uzis_ammo_item": {
+            "name": "\\{review}Munitions d'Uzi",
+        },
+        "uzis_item": {
+            "name": "\\{review}Uzis",
+        }
+    },
+    "levels": [
+        {
+            "title": "Streets of Rome",
+        },
+        {
+            "title": "Trajan's Markets",
+        },
+        {
+            "title": "The Colosseum",
+        },
+        {
+            "title": "The Base",
+        },
+        {
+            "title": "The Submarine",
+        },
+        {
+            "title": "Deepsea Dive",
+        },
+        {
+            "title": "Sinking Submarine",
+        },
+        {
+            "title": "Gallows Tree",
+        },
+        {
+            "title": "Labyrinth",
+        },
+        {
+            "title": "Old Mill",
+        },
+        {
+            "title": "13th Floor",
+        },
+        {
+            "title": "Escape with the Iris",
+        },
+        {
+            "title": "Red Alert!",
+        },
+    ]
+}
