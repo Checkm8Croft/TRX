@@ -147,3 +147,9 @@ on TRX and its documentation as well as other Tomb Raider projects.
 - Endless GitHub contributors.
 - TR1 title screen image by Kidd Bowyer. HD assets by goblan and posix.
 - TR2 HD images by Arsunt.
+
+
+## NOTE
+
+This is an unofficial version of TRX, with the TR5 level loader,
+if you encount a bug, **don't report them** to LostArtefacts team
