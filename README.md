@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<a href="https://github.com/LostArtefacts/TRX/releases?q=prerelease%3Afalse&expanded=true">
+<a href="https://github.com/Checkm8Croft/TRX/releases/tag/ios">
     <img src="data/download_trx.svg"/>
 </a>
 </div>
@@ -21,7 +21,7 @@ The **TRX** iOS fork, a porting of the orignal TRX repo from GLEW to GLES, for m
 
 Download the latest TRX release:
 
-<a href="https://github.com/Checkm8Croft/TRX/releases?q=prerelease%3Afalse&expanded=true">
+<a href="https://github.com/Checkm8Croft/TRX/releases/tag/ios">
     <img src="data/download_trx.svg"/>
 </a>
 
