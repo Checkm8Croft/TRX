@@ -56,7 +56,8 @@ class PackageOptions(BaseOptions):
     def release_zip_files(self) -> list[tuple[Path, str]]:
         if self.platform == "linux":
             return [(self.build_root / "TRX", "TRX")]
-
+        elif self.platform == "ios":
+            return [(self.build_root / "TRX", "TRX")]
         elif self.platform in ("win", "win32"):
             return [(self.build_root / "TRX.exe", "TRX.exe")]
         elif self.platform == "win-installer":
@@ -91,19 +92,24 @@ class BuildOptions(BaseOptions):
                 f"/app/tools/shared/docker/{docker_dir[self.platform]}"
                 "/meson_linux_mingw32.txt",
             ]
+        elif self.platform == "ios":
+            return [
+                "--cross",
+                "/app/tools/shared/ios/arm64_device_cross_file.txt",
+            ]
         return []
 
     @property
     def compressable_exes(self) -> list[Path]:
         if self.platform == "linux":
-            return [self.build_root / f"TRX"]
+            return [self.build_root / "TRX"]
         elif self.platform in ("win", "win32"):
-            return [self.build_root / f"TRX.exe"]
+            return [self.build_root / "TRX.exe"]
         return []
 
     @property
     def build_target(self) -> Path:
-        return Path(f"src/")
+        return Path("src/")
 
 
 def compress_exe(options: BuildOptions, path: Path) -> None:
@@ -159,7 +165,7 @@ class BuildCommand(BaseCommand):
             if pkg_config_path:
                 command.extend(["--pkg-config-path", pkg_config_path])
             check_call(command)
-        check_call(["meson", "compile", f"TRX"], cwd=options.build_root)
+        check_call(["meson", "compile", "TRX"], cwd=options.build_root)
 
         if options.target == "release":
             for exe_path in options.compressable_exes:

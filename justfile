@@ -50,11 +50,13 @@ _docker_run tag *args:
 image-win force="1": (_docker_build "tools/shared/docker/game-win/Dockerfile" "rrdash/trx-win" force)
 image-win32 force="1": (_docker_build "tools/shared/docker/game-win32/Dockerfile" "rrdash/trx-win32" force)
 image-linux force="1": (_docker_build "tools/shared/docker/game-linux/Dockerfile" "rrdash/trx-linux" force)
+image-ios force="1": (_docker_build "tools/shared/docker/game-ios/Dockerfile" "checkm8croft/trx-ios" force)
 image-win-installer force="1": (_docker_build "tools/shared/docker/installer/Dockerfile" "rrdash/trx-installer" force)
 
 push-image-linux: (image-linux "0") (_docker_push "rrdash/trx-linux")
 push-image-win: (image-win "0") (_docker_push "rrdash/trx-win")
 push-image-win32: (image-win32 "0") (_docker_push "rrdash/trx-win32")
+push-image-ios: (image-ios "0") (_docker_push "checkm8croft/trx-ios")
 
 download-assets tr_version='all':
     tools/download_assets {{tr_version}}
@@ -82,12 +84,7 @@ lint:
 
 trx-build-linux target='debug': (image-linux "0") (_docker_run "rrdash/trx-linux" "build" "--target" target)
 trx-build-win target='debug': (image-win "0") (_docker_run "rrdash/trx-win" "build" "--target" target)
-trx-build-ios target='debug': 
-    #!/usr/bin/env zsh
-    meson setup build-ios-arm64 src \
-    --cross-file tools/shared/ios/arm64_device_cross_file.txt --buildtype release
-    ninja -C build-ios-arm64
-
+trx-build-ios target='debug': (image-ios "0") (_docker_run "checkm8croft/trx-ios" "build" "--target" target)
 trx-build-win32 target='debug': (image-win32 "0") (_docker_run "rrdash/trx-win32" "build" "--target" target)
 trx-build-win-installer target='release' *args: \
     (trx-build-win target) \
@@ -108,6 +105,7 @@ trx-package-win-installer target='release' *args: \
 trx-package-ios:
     #!/usr/bin/env zsh
     python3 tools/shared/ios/gen_ipa.py
+
 # Run the unit tests. The tests are a separate meson project.
 [group('test')]
 test *args='--suite unit':
